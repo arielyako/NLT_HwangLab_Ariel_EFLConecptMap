@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme={{ theme }}>
+<head>
+  <title>Bootstrap Example</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='customCSS/customCSS.css') }}">
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top navbar-custom">
+  <div class="container-fluid">
+    <a class="navbar-brand add-margin-right" href="#">CM-proto</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" href="/">Dashboard</a>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Menu 2
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+            <li><a class="dropdown-item" href="#">Page 1-1</a></li>
+            <li><a class="dropdown-item" href="#">Page 1-2</a></li>
+            <li><a class="dropdown-item" href="#">Page 1-3</a></li>
+          </ul>
+        </li>
+      </ul>
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person-fill"></i> {{ username }}
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+            <li>
+              <div class="dropdown-item">
+            <div class="form-check form-switch">
+              {% if theme == "dark": %}
+                <input class="form-check-input" type="checkbox" role="switch" id="darkModeSwitch" checked>
+              {% else %}
+                <input class="form-check-input" type="checkbox" role="switch" id="darkModeSwitch">
+              {% endif %}              
+              <label class="form-check-label" for="darkModeSwitch">Dark mode</label>
+            </div>
+          </div>
+          </li>
+            <li><a class="dropdown-item" href="{{ url_for('logout') }}">Logout</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<script>
+  function toggleTheme(){
+  var saveButton = document.getElementById("darkModeSwitch");
+    // Add a click event listener to the button
+    saveButton.addEventListener("click", function(event) {
+      $.ajax({ 
+            url: '/toggleTheme',
+            success: function(response) {
+            document.documentElement.setAttribute('data-bs-theme', response);
+      }
+        });
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+  toggleTheme();
+  });
+</script>
+
+</body>
+</html>

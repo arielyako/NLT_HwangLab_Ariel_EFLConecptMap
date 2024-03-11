@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Write Essay</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="{{ url_for('static', filename='javascripts/essay.js') }}"></script>
+    <script>
+        window.onload = function() {
+            // Get the button element
+            saveEssay();
+            finalizeEssay();
+            clearEssay();
+            albumBrowse_essayWriting1();
+            countWords();
+        };
+    </script>
+
+    {%if album.albumID is none%}
+        {%set haveAlbumButtonStat='disabled'%}
+    {%else%}
+        {%set haveAlbumWindowButtonStat=''%}
+    {%endif%}
+</head>
+<body>
+    {% include "navbar.html" %}
+    <div class="container-fluid" style="margin-top: 120px;">
+        <div class="col-md-6" style="margin: auto auto auto auto">
+            <div class="row">
+                <h1>Instructions</h1>
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi iaculis sollicitudin libero, at finibus neque fermentum ac. Etiam blandit rutrum nulla, et efficitur leo pretium sed. Pellentesque sollicitudin faucibus sem ac sagittis. Aliquam varius nunc non erat egestas maximus. Cras mauris mauris, venenatis sed elit at, accumsan tincidunt dolor. Cras consectetur quam non augue hendrerit, vitae aliquet dolor imperdiet. Mauris pulvinar felis suscipit sem vulputate, quis varius erat congue.</p>
+                <hr class="hr hr-blurry" style="margin-top: 40px;"/>
+            </div>
+            <div class="row">
+                
+            </div>
+            <div class="row" style="margin-top: 40px;">
+                
+                <div class="bg-image p-3 shadow-1-strong rounded mb-2 text-white" id="essayCover" style="background: linear-gradient(180deg,rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.55)), url({%if album.coverPhoto%}/cmphotos/{{album.coverPhoto}}{%else%}https://wallpapercave.com/wp/wp2532971.jpg{%endif%});
+                background-size: cover;
+                background-repeat: no-repeat;
+                background-position: center;">
+                
+                <div class="dropdown justify-content-end">
+                    <button class="btn p-0 end-50" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-three-dots-vertical h3 text-white" style="text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);"></i>
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                        <li><a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#albumSelectWindow" href="#"><i class="bi bi-journal-album" alt="upload essay photo"></i> Select Album</a></li>
+                        <li><a class="dropdown-item {{haveAlbumButtonStat}}" id="photoViewingWindowButton" href="#" data-bs-toggle="offcanvas" data-bs-target="#photoViewingWindow" aria-controls="offcanvasScrolling" {{photoViewingWindowButtonStat}}><i class="bi bi-images"></i> View Photos</a></li>
+                    </ul>
+                </div>
+
+                <!-- <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#albumSelectWindow"><i class="bi bi-journal-album" alt="upload essay photo"></i> Select Album</button> -->
+                
+                <div contenteditable="true" id="essayTitle" placeholder="Essay Title" class="mt-5 display-6 w-75 essay-writing-title" spellcheck="false">{%if essayTitle is not none%}{{essayTitle|safe}}{%endif%}</div>
+                <div>by {{username}}</div>
+                </div>
+                
+            </div>
+            <div class="row">
+                <div contenteditable="true" id="essayContent" class="form-control essay-writing-body" oninput="countWords()" placeholder="Start to write your essay here..." spellcheck="false">{%if essayContent is not none%}{{essayContent|safe}}{%endif%}</div>
+            </div>
+            <div class="row">
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <div class="d-flex border rounded-pill p-2 px-3">
+                        <div class="flex-fill border-end pe-2 bg">
+                          words
+                        </div>
+                        <div class="flex-fill ps-2" id="wordCount">
+                          0
+                        </div>
+                      </div>
+                    <button class="btn btn-outline-danger me-md-2" type="button" data-bs-toggle="modal" data-bs-target="#clearConfirmation"><i class="bi bi-trash3-fill"></i> Clear Essay</button>
+                    <button class="btn btn-outline-primary" id="saveButton" type="button"><i class="bi bi-floppy-fill"></i> Save</button>
+                    {%if albumCoverID%}
+                    <button class="btn btn-primary bigger-button" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#finalizeConfirmation"><i class="bi bi-check-circle-fill"></i> Finalize</button>
+                    {%else%}
+                    <button class="btn btn-primary bigger-button" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#finalizeConfirmation" disabled>Finalize</button>
+                    {%endif%}
+                </div>
+            </div>
+                            
+        </div>
+    </div>
+            <!-- Modal -->
+
+                            <!--Confirmation window-->
+                            <div class="modal fade" id="finalizeConfirmation" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                    <h5 class="modal-title" id="exampleModalLabel">Finalize</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        Have you checked the content of your essay? are you sure you want to finalize your essay?
+                                    </div>
+                                    <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No, I want to check my essay</button>
+                                    <button type="button" id="finalizeButton" class="btn btn-primary">Yes, finalize my essay</button>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+
+                            <div class="modal fade" id="clearConfirmation" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                    <h5 class="modal-title" id="exampleModalLabel">Clear essay <span class="badge bg-warning">Warning</span></h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        Are you sure you want to clear your essay? Clearing your essay means you will lose what you have wrote here. You still can recover your essay if you don't save it after you clear it.
+                                    </div>
+                                    <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
+                                    <button type="button" id="clearButton" class="btn btn-outline-danger" data-bs-dismiss="modal">Yes, I want to clear my essay</button>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+
+                            <!--Album selection window-->
+
+                            <div class="modal fade" id="albumSelectWindow" tabindex="-1" aria-labelledby="album selection" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl modal-fullscreen-sm-down">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Select album and write your essay about it!</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row row-cols-1 row-cols-sm-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-3">
+                                        {%for albumItem in albumList%}
+                                            <div class="col"><div class="card clickable-card h-100" title="{{albumItem['albumName']}}" id="album-{{albumItem['albumID']}}" albumID="{{albumItem['albumID']}}">
+                                                {%if albumItem['photoDirectory']%}
+                                                    <img class="card-img-top object-fit-cover album-cover" src="/cmphotos/{{albumItem['photoDirectory']}}" alt="Card image cap">
+                                                {%else%}
+                                                    <img class="card-img-top object-fit-cover album-cover" src="https://i.redd.it/vjq21zpzqr491.png" alt="Card image cap">
+                                                {%endif%}
+
+                                                {%if album.albumID%}
+                                                    {%if albumItem['albumID']==album.albumID%}
+                                                        {%set albumOverlayClass="card-img-overlay album-cover d-flex flex-column justify-content-end darken-bg cover-hover-effect1 pb-4 album-select-effect1"%}
+                                                    {%else%}
+                                                        {%set albumOverlayClass="card-img-overlay album-cover d-flex flex-column justify-content-end darken-bg cover-hover-effect1 pb-4 deselect-album-bg1"%}
+                                                    {%endif%}
+                                                {%else%}
+                                                    {%set albumOverlayClass="card-img-overlay album-cover d-flex flex-column justify-content-end darken-bg cover-hover-effect1 pb-4"%}
+                                                {%endif%}
+
+                                                <div class="{{albumOverlayClass}}" id="albumOverlay-{{albumItem['albumID']}}">
+                                                    <h4 class="card-title text-white text-truncate">
+                                                        {{albumItem['albumName']}}
+                                                    </h4>
+                                                    <p class="card-text text-truncate text-white fw-lighter opacity-50">
+                                                        date created: {{albumItem['dateCreated']}}
+                                                    </p>
+                                                </div>
+                                            </div></div>
+                                        {%endfor%}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">close</button>
+                                        <button type="button" id="selectAlbum" class="btn btn-primary" disabled>Select</button>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+
+                            <!--off canvas viewing photo-->
+                            <div class="offcanvas offcanvas-start" data-bs-scroll="true" data-bs-backdrop="false" tabindex="-1" id="photoViewingWindow" aria-labelledby="photoViewingWindowLabel">
+                            <div class="offcanvas-header">
+                                <h5 class="offcanvas-title" id="photoViewingWindowLabel">{{album.albumName}}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                            </div>
+                            <div class="offcanvas-body" id="photoViewingWindowBody">
+
+                                <div class="row row-cols-1 g-2">
+                                    {%if album%}
+                                    {%for photo in album.photos.values()%}
+                                    <div class="col">
+                                        <div class="card clickable-card">
+                                            <img src="/cmphotos/{{photo.photoDirectory}}" class="card-img-top object-fit-cover album-cover">
+                                            <div class="card-body">
+                                                <p>
+                                                {%if photo.photoDescription_byStudent%}
+                                                    {{photo.photoDescription_byStudent}}
+                                                {%else%}
+                                                    {{photo.photoDescription_byModel}}
+                                                {%endif%}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {%endfor%}
+                                    {%endif%}
+                                </div>
+                                
+                            </div>
+                            </div>
+</body>
+</html>

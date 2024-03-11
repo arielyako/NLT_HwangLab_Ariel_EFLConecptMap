@@ -1,0 +1,78 @@
+{%for photo in photos%}
+<div class="col" photoId="{{photo.photoID}}">
+    <div class="card clickable-card h-100">
+        <img class="card-img-top object-fit-cover album-cover" src="/cmphotos/{{photo.photoDirectory}}" alt="Card image cap">
+        <div class="card-img-overlay album-cover p-2">
+            <!-- <div class="dropdown justify-content-end">
+                <button class="btn p-0 end-50" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-three-dots-vertical h3" style="text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);"></i>
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                    <li><a class="dropdown-item" href="#">Action</a></li>
+                    <li><a class="dropdown-item" href="#">Another action</a></li>
+                    <li><a class="dropdown-item" href="#">Something else here</a></li>
+                </ul>
+            </div> -->
+        </div>
+        <div class="card-body">
+            <p class="card-text" contenteditable="true" style="height:100px; overflow-y: auto;" id="photoDescription-{{photo.photoID}}">
+                {%if photo.photoDescription_byStudent%}
+                    {{photo.photoDescription_byStudent}}
+                {%else%}
+                    {{photo.photoDescription_byModel}}
+                {%endif%}
+            </p>
+
+            <!-- buttons -->
+            <div class="row justify-content-center">
+                <div class="row w-100 g-2 g-sm-col-2" id="editButtonContainer-{{photo.photoID}}">
+                    <button class="btn btn-primary w-100" id="editDescirptionButton-{{photo.photoID}}">edit description</button>
+                </div>
+                
+                
+
+                <!-- edit buttons and save/cancel -->
+                <div class="row w-100 row-cols-1 row-cols-sm-2 justify-content-between px-0 d-none g-2 g-sm-col-2" id="editButtonContainerActive-{{photo.photoID}}">
+                    <div class="col"><button class="btn btn-primary w-100" id="saveEdit-{{photo.photoID}}"><i class="bi bi-floppy2"></i> save</button></div>
+                    <div class="col"><button class="btn btn-secondary w-100" id="cancelEdit-{{photo.photoID}}">cancel</button></div>
+                </div>
+
+                <!-- delete and set cover -->
+                <div class="row w-100 row-cols-1 row-cols-sm-2 justify-content-between p-0 g-2 g-sm-col-2">
+                    {%if photo.cover=='True'%}
+                        <div class="col"><button class="btn btn-primary w-100" id="setCover-{{photo.photoID}}"><i class="bi bi bi-check" id="coverCheck-{{a}}"></i> cover</button></div>
+                    {%else%}
+                        <div class="col"><button class="btn btn-outline-primary w-100" id="setCover-{{photo.photoID}}"><i class="bi bi bi-check d-none" id="coverCheck-{{photo.photoID}}"></i> set cover</button></div>
+                    {%endif%}
+
+                    <div class="col"><button class="btn btn-secondary w-100" id="deletePhoto-{{photo.photoID}}"><i class="bi bi-trash3-fill"></i> delete</button></div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+{%endfor%}
+
+{%if requiredPhoto>photos|length%}
+{%for requiredPhoto in range(requiredPhoto-photos|length)%}
+    <div class="col">
+        <div class="card add-essay clickable-card h-100" data-bs-toggle="modal" data-bs-target="#photoUploadWindow">
+            <div class="card-body add-essay">
+                <i class="bi bi-image-fill"></i></i>+
+            </div>
+        </div>
+    </div>
+{%endfor%}
+{%else%}
+    <div class="col">
+        <div class="card add-essay clickable-card h-100 d-none d-md-flex" data-bs-toggle="modal" data-bs-target="#photoUploadWindow">
+            <div class="card-body add-essay">
+                <i class="bi bi-image-fill"></i></i>+
+            </div>
+        </div>
+    </div>
+
+    <button data-bs-toggle="modal" data-bs-target="#photoUploadWindow" class="btn btn-primary d-md-none position-fixed bottom-0 z-3 mb-3 w-auto start-50 translate-middle-x shadow"><i class="bi bi-file-earmark-image-fill"></i>+ add photo</button>
+{%endif%}

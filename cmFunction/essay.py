@@ -1,0 +1,185 @@
+from flask import Flask, render_template, request, session, redirect, url_for,jsonify
+from MySQLdb._exceptions import OperationalError
+import time
+import json
+import datetime
+from cmFunction.commonFunction import fetchToDict
+from cmFunction.album_photo import cmAlbumClass
+
+# def fetchToDict(cur,fetch):
+#     container=[]
+#     for essay in fetch:
+#         d = {}
+#         for i, col in enumerate(cur.description):
+#             if isinstance(essay[i],datetime.datetime):
+#                 d[col[0]] = essay[i].strftime("%Y-%m-%d %H:%M:%S")
+#             else:
+#                 d[col[0]] = essay[i]
+#         container.append(d)
+#     return container
+
+class cmEssayClass:
+    def __init__(self,mysql=None):
+        self.mysql=mysql
+        self.essayID=None
+        self.essayTitle=None
+        self.essayContent=None
+        self.essayStatus=None
+        self.album=None
+    
+    def writeEssay(self):
+        title=self.essayTitle
+        content=self.essayContent
+        return title,content
+
+    def _save(self,essayTitle,essayContent):
+        self.essayTitle=essayTitle
+        self.essayContent=essayContent
+        try:
+            cur=self.mysql.connection.cursor()
+            cur.execute(f"insert into cmessay_version (essayID,essayTitle,essayContent) values (%s, %s, %s)",(self.essayID,self.essayTitle,self.essayContent))
+            self.mysql.connection.commit()
+            cur.close()
+            status=True
+        except OperationalError as e:
+            print("error: "+str(e))
+            status=False
+        time.sleep(1)
+
+        return jsonify({'saveStatus':status})
+
+    def _browse(self,essayStatus):
+        try:
+            cur=self.mysql.connection.cursor()
+            # cur.execute(f"select * from cmessay_version where essayID IN (select essayID from cmessay where username=%s)  order by lastModified desc",(session["username"],))
+            #cur.execute(f"select * from cmessay a join ( select *, row_number() over (partition by essayID order by lastModified desc) as rn from cmessay_version) b on a.essayID=b.essayID where b.rn=1 and a.username=%s and a.essayStatus in %s order by b.lastModified desc",(session["username"],essayStatus,))
+            cur.execute(f"SELECT a.*, b.*, c.photoDirectory FROM cmessay a JOIN ( SELECT *, ROW_NUMBER() OVER (PARTITION BY essayID ORDER BY lastModified DESC) AS rn FROM cmessay_version ) b ON a.essayID = b.essayID LEFT JOIN cmphoto c ON a.albumID = c.albumID AND c.cover = 'True' WHERE b.rn = 1 AND a.username = %s AND a.essayStatus IN %s ORDER BY b.lastModified DESC ",(session["username"],essayStatus,))
+            self.mysql.connection.commit()
+            essayList=cur.fetchall()
+            essayListContainer=fetchToDict(cur,essayList,outputMany=True)
+            cur.close()
+            essayList=essayListContainer
+        except OperationalError as e:
+            print("error: "+str(e))
+            print(essayList)
+        return essayList
+
+    def _load(self,essayID): #progress
+        self.essayID=essayID
+        try:
+            cur=self.mysql.connection.cursor()
+            cur.execute(f"SELECT essayVer.essayTitle, essayVer.essayContent, essayDetail.albumID FROM ( SELECT * FROM cmessay_version WHERE essayID = %s ORDER BY lastModified DESC LIMIT 1 ) AS essayVer LEFT JOIN ( SELECT cmessay.albumID,cmessay.essayID FROM cmessay ) AS essayDetail ON essayVer.essayID = essayDetail.essayID;",(self.essayID,))
+            self.mysql.connection.commit()
+            essayList=cur.fetchall()
+            essayDetail=fetchToDict(cur,essayList,outputMany=False)
+            cur.close()
+
+            self.essayTitle=essayDetail['essayTitle']
+            self.essayContent=essayDetail['essayContent']
+            # self.essayStatus=essayDetail["essayStatus"]
+            self.album=cmAlbumClass(self.mysql)
+            if essayDetail['albumID']:
+                self.album._load(essayDetail['albumID'])
+        except OperationalError as e:
+            print("error: "+str(e))
+        
+        
+        print("essay loaded: ",self.essayID)
+    
+    def _new(self):
+        #insert new essay instance
+        try:
+            cur=self.mysql.connection.cursor()
+            cur.execute(f"insert into cmessay (username) values (%s)",(session["username"],))
+            self.mysql.connection.commit()
+            cur.close()
+        except OperationalError as e:
+            print("error: "+str(e))
+
+        #select the latest instance
+        try:
+            cur=self.mysql.connection.cursor()
+            cur.execute(f"select essayID from cmessay where username=%s order by essayID desc limit 1",(session["username"],))
+            self.mysql.connection.commit()
+            newID=cur.fetchall()
+            newID=fetchToDict(cur,newID,outputMany=False)
+            cur.close()
+            newID=newID['essayID']
+        except OperationalError as e:
+            print("error: "+str(e))
+            
+        #insert the first blank version of essay version
+        try:
+            cur=self.mysql.connection.cursor()
+            cur.execute(f"insert into cmessay_version (essayID) values (%s)",(newID,))
+            self.mysql.connection.commit()
+            cur.close()
+        except OperationalError as e:
+            print("error: "+str(e))
+        
+        #load the essay object
+        self.essayID=newID
+        self.essayContent=None
+        self.essayTitle=None
+        self.album=cmAlbumClass(self.mysql)
+    
+    def _finalize(self,essayTitle,essayContent):
+        saveB4Finalize=self._save(essayTitle,essayContent)
+        if saveB4Finalize.json["saveStatus"]==True:
+            try:
+                cur=self.mysql.connection.cursor()
+                cur.execute(f"update cmessay set essayStatus=%s where essayID=%s",("finalized",self.essayID))
+                self.mysql.connection.commit()
+                cur.close()
+                status=True
+            except OperationalError as e:
+                print("error: "+str(e))
+                status=False
+        else:
+            status=False
+
+        return jsonify({"finalizeStatus":status})
+    
+    def _unfinalize(self):
+        try:
+            cur=self.mysql.connection.cursor()
+            cur.execute(f"update cmessay set essayStatus=%s where essayID=%s",("working",self.essayID))
+            self.mysql.connection.commit()
+            cur.close()
+        except OperationalError as e:
+            print("error: "+str(e))
+    
+    def _unload(self):
+        self.essayID=None
+        self.essayTitle=None
+        self.essayContent=None
+        self.essayStatus=None
+
+    def autoSave(self):
+        pass
+
+    def displayEssay(self):
+        return "test bro"
+    
+    def _selectAlbum(self,albumID):
+        try:
+            #update database first
+            cur=self.mysql.connection.cursor()
+            cur.execute(f"update cmessay set albumID=%s where essayID=%s",(albumID,self.essayID))
+            self.mysql.connection.commit()
+            cur.close()
+
+            if self.album is None:
+                self.album=cmAlbumClass(self.mysql)
+
+            #add or change the album object
+            self.album._load(albumID)
+            coverPhotoDirectory=self.album.coverPhoto
+
+            #return new cover photo from album if success
+            return jsonify({'newCoverPhoto':coverPhotoDirectory})
+        except OperationalError as e:
+            print("error: "+str(e))
+            return jsonify({'errorMessage':str(e)})
+
+

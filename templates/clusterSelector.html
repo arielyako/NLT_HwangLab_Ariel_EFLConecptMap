@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Index</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+</head>
+<body>
+    {% include "navbar.html" %}
+    <div class="container-fluid" style="margin-top:80px;">    
+        <div class="col-sm-9" style="margin:0 auto auto auto">
+            <div class="'row">
+                <h1>Cluster selection</h1>
+                <p>AI has structured your writing and grouped them into clusters. Please select the proper name for it</p>
+                <hr class="hr hr-blurry" style="margin-top: 40px;"/>
+            </div>
+            <div class="row">
+                {%set colors=["#2f8cdc", "#6a54b4", "#1c5c84", "#242c44", "#008B8B", "#39805a", "#68c45c", "#abb344", "#b5983a", "#804a2d", "#BDB76B", "#A9A9A9", "#228B22", "#9400D3", "#6B8E23", "#CD5C5C", "#008080", "#6CA6CD", "#CD5B45", "#8B4513"]%}
+                {%for level2 in test%}
+                <div class="col-sm-3">
+                    {%set color=colors[(loop.index%20)-1]%}
+                    <div id="clusterNames{{loop.index}}" class="d-flex flex-column mb-2" role="group" aria-label="Button group with nested dropdown">
+                        {%for item in level2%}
+                        {%if loop.index==1%}
+                            <button type="button" class="btn btn-outline-primary mb-2 active" style="background-color:{{color}}; border-color:{{color}}">{{item}}</button>
+                        {%else%}
+                            <button type="button" class="btn btn-outline-primary mb-2" style="border-color:{{color}};">{{item}}</button>
+                        {%endif%}
+                        {%endfor%}
+                    </div>
+                    Topic Accent: <input type="color" class="clusterColorPicker" id="colorpicker{{loop.index}}" value={{colors[(loop.index%20)-1]}}>
+                </div>
+                {%endfor%}
+
+            <div class="row" style="margin-top:30px;">
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <button class="btn btn-primary bigger-button" type="button" data-bs-toggle="modal" data-bs-target="#finalizeConfirmation">next</button>
+                </div>
+            </div>
+            </div>
+        
+            <!-- Add Bootstrap JS and jQuery -->       
+            <script>
+                $(document).ready(function(){
+                    let numCluster="{{test|length}}";
+                    var selectedValues = [];
+                    var selectedColors = [];
+                    console.log(numCluster);
+                    for(let i = 0; i <= numCluster; i++) {
+                        $('#clusterNames' + i + ' .btn').click(function(){
+                            // Reset the color of all buttons in the group
+                            $('#clusterNames' + i + ' .btn').css('background-color', '').removeClass('active');
+                            $(this).addClass('active');
+                            // selectedValues.push($(this).text());
+                            // Get the selected color from the input
+                            var selectedColor = $('#colorpicker'+ i).val();
+                            // Change the color of the active button
+                            $(this).css('background-color', selectedColor);
+                            $(this).css('border-color', selectedColor);
+                        });
+
+                        // Add an event listener for the color input field
+                        $('#colorpicker' + i).on('input', function() {
+                            var newColor = $(this).val();
+                            // Change the color of the active button
+                            $('#clusterNames' + i + ' .btn.active').css('background-color', newColor);
+                            $('#clusterNames' + i + ' .btn.active').css('border-color', newColor);
+                            $('#clusterNames' + i + ' .btn').css('border-color', newColor);
+                        });
+                        
+                        }
+                    });
+                </script>
+                
+        </div>
+    </div>
+     
+      
+
+
+</body>
+</html>

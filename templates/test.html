@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        div[contenteditable]:empty:before {
+            content: attr(placeholder);
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div contenteditable="true" placeholder="Enter text here..."></div>
+</body>
+</html>
