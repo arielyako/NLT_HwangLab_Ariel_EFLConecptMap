@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Index</title>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <title>My Albums</title>
 </head>
 <body>
     {% include "navbar.html" %}
@@ -26,7 +25,7 @@
             {%for album in albumList%}
                 <a href="/loadAlbum?albumID={{album['albumID']}}"><div class="card clickable-card h-100" title="{{album['albumName']}}" data-bs-toggle="modal" data-bs-target="#modelLoadingNotification"  id="albums" albumid="{{album['albumID']}}">
                     {%if album['photoDirectory']%}
-                        <img class="card-img-top object-fit-cover album-cover" src="/cmphotos/{{album['photoDirectory']}}" alt="Card image cap">
+                        <img class="card-img-top object-fit-cover album-cover" src="{{album['photoDirectory']}}" alt="Card image cap">
                     {%else%}
                         <img class="card-img-top object-fit-cover album-cover" src="https://i.redd.it/vjq21zpzqr491.png" alt="Card image cap">
                     {%endif%}

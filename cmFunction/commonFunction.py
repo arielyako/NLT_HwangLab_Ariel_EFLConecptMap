@@ -1,4 +1,5 @@
 import datetime
+from cmFunction import configFile
 
 def fetchToDict(cur,fetch,outputMany=False):
     container=[]
@@ -24,3 +25,9 @@ def showDIV(content):
     else:
         return content
 
+def imageDataHandling(list):
+    for ele in list:
+        if ele["photoDirectory"]:
+            ele["photoDirectory"]=f"/cmphotos/{ele['photoDirectory']}"
+        else:
+            ele["photoDirectory"]=configFile.visualConfig['imagePlaceholder']

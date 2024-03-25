@@ -35,7 +35,7 @@
             </div>
             <div class="row" style="margin-top: 40px;">
                 
-                <div class="bg-image p-3 shadow-1-strong rounded mb-2 text-white" id="essayCover" style="background: linear-gradient(180deg,rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.55)), url({%if album.coverPhoto%}/cmphotos/{{album.coverPhoto}}{%else%}https://wallpapercave.com/wp/wp2532971.jpg{%endif%});
+                <div class="bg-image p-3 shadow-1-strong rounded mb-2 text-white" id="essayCover" style="background: linear-gradient(180deg,rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.55)), url({{album.coverPhoto}});
                 background-size: cover;
                 background-repeat: no-repeat;
                 background-position: center;">
@@ -72,11 +72,7 @@
                       </div>
                     <button class="btn btn-outline-danger me-md-2" type="button" data-bs-toggle="modal" data-bs-target="#clearConfirmation"><i class="bi bi-trash3-fill"></i> Clear Essay</button>
                     <button class="btn btn-outline-primary" id="saveButton" type="button"><i class="bi bi-floppy-fill"></i> Save</button>
-                    {%if albumCoverID%}
-                    <button class="btn btn-primary bigger-button" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#finalizeConfirmation"><i class="bi bi-check-circle-fill"></i> Finalize</button>
-                    {%else%}
-                    <button class="btn btn-primary bigger-button" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#finalizeConfirmation" disabled>Finalize</button>
-                    {%endif%}
+                    <button class="btn btn-primary bigger-button" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#finalizeConfirmation" {{haveAlbumButtonStat}}><i class="bi bi-check-circle-fill"></i> Finalize</button>
                 </div>
             </div>
                             

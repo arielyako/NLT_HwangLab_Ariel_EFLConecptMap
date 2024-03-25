@@ -21,3 +21,7 @@ fileStorageConfig={
 experimentalConfig={
     "minPhoto":3
 }
+
+visualConfig={
+    "imagePlaceholder":"https://w.wallha.com/ws/14/J29NK3F6.png"
+}

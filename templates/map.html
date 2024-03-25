@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>My Albums</title>
+    <script src="https://d3js.org/d3.v5.min.js"></script>
+    <script src="{{ url_for('static', filename='javascripts/d3CTreemapper.js') }}"></script>
+</head>
+
+<body>
+    {% include "navbar.html" %}
+    <div class="container-xxl mb-5" style="margin-top:80px;">
+        Instruction
+    </div>
+    <div class="container-xxl">
+        <div class="row">
+            <div class="col-md-6 g-2">
+                <div class="position-relative mb-4 m-2">
+                    <div id="mapContainer" class="border rounded-4 overflow-hidden" style="height:420px;"></div>
+                    <div class="position-absolute top-0 start-0 p-2">
+                        <h6 class="m-0 rounded-pill bg-secondary p-2 px-4">Your Concept Map</h6>
+                    </div>
+                </div>
+
+                <div class="position-relative m-2">
+                    <div id="mapContainer2" class="border rounded-4 overflow-hidden" style="height:420px;"></div>
+                    <div class="position-absolute top-0 start-0 p-2">
+                        <h6 class="m-0 rounded-pill bg-primary p-2 px-4 image-placeholder"><i
+                                class="bi bi-hand-thumbs-up-fill"></i> Expert Concept Map</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col d-flex flex-column m-2">
+                <div class="row pb-0">
+                    <ul class="nav nav-tabs" id="myTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="essayButton" data-bs-toggle="tab"
+                                data-bs-target="#essayPane" type="button" role="tab" aria-controls="essayPane"
+                                aria-selected="true">Your essay</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="interacionButton" data-bs-toggle="tab"
+                                data-bs-target="#interactionPane" type="button" role="tab"
+                                aria-controls="interactionPane" aria-selected="true">Interaction</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="notesButton" data-bs-toggle="tab" data-bs-target="#notePane"
+                                type="button" role="tab" aria-controls="notePane" aria-selected="false">Note</button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="row tab-content border border-top-0 rounded-bottom-4 flex-grow-1 p-3" id="myTabContent">
+                    <div class="tab-pane fade show active" id="essayPane" role="tabpanel" aria-labelledby="essayButton"
+                        tabindex="0">
+                        essay content
+                    </div>
+                    <div class="tab-pane fade" id="interactionPane" role="tabpanel" aria-labelledby="interacionButton"
+                        tabindex="0">
+                        guided interaction with AI based on map comparison
+                    </div>
+                    <div class="tab-pane fade" id="notePane" role="tabpanel" aria-labelledby="profile-tab" tabindex="0">
+                        their own note after comparing both maps
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // var treeData = {
+        //     "name": "essay title","color":"#3cb55c",
+        //     "children": [
+        //         {
+        //             "name": "intro",
+        //             "color":"#3c91b5",
+        //             "children": [
+        //                 { "name": "concept 1", "children":[{ "name": "concept 3" }] },
+        //                 { "name": "concept 2" }
+        //             ]
+        //         },
+        //         { "name": "body 1","color":"#712f80" },
+        //         { "name": "body 2","color":"#61a4ad" },
+        //         { "name": "conclusion","color":"#d99055", "children": [
+        //                 { "name": "concept 1" },
+        //                 { "name": "concept 2" }
+        //             ] }
+        //     ]
+        // };
+
+        // @ts-ignore
+        let testData = JSON.parse({{test|tojson|safe}})
+        console.log(testData)
+        treeGraphing("#mapContainer", testData)
+        treeGraphing("#mapContainer2", testData)
+    </script>
+
+
+
+
+</body>
+
+</html>

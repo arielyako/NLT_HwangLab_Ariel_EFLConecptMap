@@ -1,7 +1,7 @@
 from cmFunction import configFile
 from flask import Flask, render_template, request, session, redirect, url_for,jsonify, Response
 from MySQLdb._exceptions import OperationalError
-from cmFunction.commonFunction import fetchToDict
+from cmFunction.commonFunction import fetchToDict, imageDataHandling
 import torch
 from transformers import BlipProcessor, BlipForConditionalGeneration
 import os
@@ -21,7 +21,7 @@ class cmAlbumClass:
         self.photos={}
         self.minPhotos=configFile.experimentalConfig['minPhoto']
         self.status=None
-        self.coverPhoto=None
+        self.coverPhoto=configFile.visualConfig['imagePlaceholder']
 
         if torch.cuda.is_available():
             self.device="cuda"
@@ -54,6 +54,8 @@ class cmAlbumClass:
             albumListContainer=fetchToDict(cur,albumList,outputMany=True)
             cur.close()
             albumList=albumListContainer
+            imageDataHandling(albumList)
+
             self.userAlbumCount=len(albumListContainer)
         except OperationalError as e:
             print("error: "+str(e))
@@ -87,7 +89,7 @@ class cmAlbumClass:
             for photo in photoList:
                 self.photos[photo['photoID']]=cmPhotoClass(photo['photoID'],photo['photoDescription_byModel'],photo['photoDescription_byStudent'],photo['photoDirectory'],photo['cover'],self.mysql)
                 if photo['cover']=="True":
-                    self.coverPhoto=photo['photoDirectory']
+                    self.coverPhoto="/cmphotos/"+photo['photoDirectory']
             
         except OperationalError as e:
             print("error: "+str(e))      

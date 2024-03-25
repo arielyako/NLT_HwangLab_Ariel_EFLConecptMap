@@ -3,7 +3,7 @@ from MySQLdb._exceptions import OperationalError
 import time
 import json
 import datetime
-from cmFunction.commonFunction import fetchToDict
+from cmFunction.commonFunction import fetchToDict, imageDataHandling
 from cmFunction.album_photo import cmAlbumClass
 
 # def fetchToDict(cur,fetch):
@@ -59,6 +59,7 @@ class cmEssayClass:
             essayListContainer=fetchToDict(cur,essayList,outputMany=True)
             cur.close()
             essayList=essayListContainer
+            imageDataHandling(essayList)
         except OperationalError as e:
             print("error: "+str(e))
             print(essayList)

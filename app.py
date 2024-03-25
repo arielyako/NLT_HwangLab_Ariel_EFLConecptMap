@@ -5,6 +5,7 @@ import time
 from flask import g
 from cmFunction.commonFunction import showDIV
 import os
+import json
 
 
 from cmFunction import configFile
@@ -212,8 +213,26 @@ def essayBrowserMap():
 
 @app.route("/temporaryUITest")
 def uitest():
-    testVar=[['challenging EFL writing'],['related lexical resource','meaningful writing'],['personalized feedback','improve writing ability'],['smart RoamLingo app','writing meaningful content','revision suggestion'],['experimental group','control group','smart RoamLingo app']]
-    return render_template('clusterSelector.html',test=testVar)
+    testVar={
+            "name": "essay title","color":"#3cb55c",
+            "children": [
+                {
+                    "name": "intro",
+                    "color":"#3c91b5",
+                    "children": [
+                        { "name": "concept 1", "children":[{ "name": "concept 3" }] },
+                        { "name": "concept 2" }
+                    ]
+                },
+                { "name": "body 1","color":"#712f80" },
+                { "name": "body 2","color":"#61a4ad" },
+                { "name": "conclusion","color":"#d99055", "children": [
+                        { "name": "concept 1" },
+                        { "name": "concept 2" }
+                    ] }
+            ]
+        }
+    return render_template('map.html',test=json.dumps(testVar))
 
 
 
