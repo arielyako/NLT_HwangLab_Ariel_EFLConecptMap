@@ -131,7 +131,7 @@
                                         {%for albumItem in albumList%}
                                             <div class="col"><div class="card clickable-card h-100" title="{{albumItem['albumName']}}" id="album-{{albumItem['albumID']}}" albumID="{{albumItem['albumID']}}">
                                                 {%if albumItem['photoDirectory']%}
-                                                    <img class="card-img-top object-fit-cover album-cover" src="/cmphotos/{{albumItem['photoDirectory']}}" alt="Card image cap">
+                                                    <img class="card-img-top object-fit-cover album-cover" src="{{albumItem['photoDirectory']}}" alt="Card image cap">
                                                 {%else%}
                                                     <img class="card-img-top object-fit-cover album-cover" src="https://i.redd.it/vjq21zpzqr491.png" alt="Card image cap">
                                                 {%endif%}

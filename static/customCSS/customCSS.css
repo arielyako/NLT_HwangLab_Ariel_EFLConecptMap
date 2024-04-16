@@ -302,6 +302,7 @@ div[contenteditable]:empty:before {
     border-color:#8BC6EC;
     transition:0.5s;
     background-image: radial-gradient(at 27% 24%, hsla(236,55%,73%,0.41) 0px, transparent 50%), radial-gradient(at 64% 0%, hsla(203,69%,73%,0.24) 0px, transparent 50%);
+    cursor: pointer;
 }
 
 .image-placeholder{

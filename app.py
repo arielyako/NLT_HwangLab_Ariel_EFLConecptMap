@@ -13,6 +13,11 @@ from cmFunction import configFile
 from cmFunction.userSessions import cmUserClass
 from cmFunction.essay import cmEssayClass
 from cmFunction.album_photo import cmAlbumClass
+from cmFunction.expertEssay import cmExpertEssayClass
+
+from cmFunction.guidedInteraction import cmGuidedInteractionHandlerClass,cmGuidedInteractionClass
+
+import concurrent.futures
 
 app = Flask(__name__)
 app.config['SECRET_KEY']=configFile.flaskAppConfig["secretKey"]
@@ -31,6 +36,7 @@ mysql=MySQL(app)
 cmUser=cmUserClass(mysql)
 cmEssay=cmEssayClass(mysql)
 cmAlbum=cmAlbumClass(mysql)
+
 
 print("app has been started")
 
@@ -211,28 +217,144 @@ def essayBrowserMap():
     essayList=cmEssay._browse(("finalized",))
     return render_template('essayBrowserMap.html',essayList=essayList)
 
-@app.route("/temporaryUITest")
-def uitest():
+@app.route('/loadToAIInteraction',methods=["GET"])
+def getActiveEssayForAIInteraction():
+    selectedID=request.args['id']
+    session["activeEssay_AIInteraction"]=selectedID
+    return redirect("/conceptMapInteractionAI")
+
+@app.route("/conceptMapInteractionAI")
+def conceptMapInteractionAI():
     testVar={
-            "name": "essay title","color":"#3cb55c",
+            "name": "my favorite food in kura sushi","color":"#3cb55c",
             "children": [
                 {
-                    "name": "intro",
+                    "name": "introduction",
                     "color":"#3c91b5",
                     "children": [
                         { "name": "concept 1", "children":[{ "name": "concept 3" }] },
                         { "name": "concept 2" }
                     ]
                 },
-                { "name": "body 1","color":"#712f80" },
-                { "name": "body 2","color":"#61a4ad" },
+                { "name": "the noodle bowl","color":"#712f80" },
+                { "name": "the green tea","color":"#61a4ad" },
+                { "name": "the red soup","color":"#61a4ad" },
                 { "name": "conclusion","color":"#d99055", "children": [
                         { "name": "concept 1" },
                         { "name": "concept 2" }
                     ] }
             ]
         }
+
+    #this is to run conncurrent
+
+    # def package_one_function(sTim,string):
+    #   time.sleep(sTim)
+    #   return string
+
+    # def package_two_function(sTim):
+    #     time.sleep(sTim)
+    #     return "Finished package two function"
+
+    # def process_results(result_one, result_two):
+    #     # Process the results here
+    #     print(result_one, result_two)
+
+    # with concurrent.futures.ThreadPoolExecutor() as executor:
+    #     future_one = executor.submit(package_one_function,1,"kontol")
+    #     future_two = executor.submit(package_two_function,2)
+        
+    #     result_one = future_one.result()
+    #     result_two = future_two.result()
+        
+    #     process_results(result_one, result_two)
     return render_template('map.html',test=json.dumps(testVar))
+
+@app.route('/ConceptMapInteractionAI/loadConceptMap',methods=["GET"])
+def loadConceptMap():
+    testVar={
+            "name": "my favorite food in kura sushi","color":"#3cb55c",
+            "children": [
+                {
+                    "name": "introduction",
+                    "color":"#3c91b5",
+                    "children": [
+                        { "name": "concept 1", "children":[{ "name": "concept 3" }] },
+                        { "name": "concept 2" }
+                    ]
+                },
+                { "name": "the noodle bowl","color":"#712f80" },
+                { "name": "the green tea","color":"#61a4ad" },
+                { "name": "the red soup","color":"#61a4ad" },
+                { "name": "conclusion","color":"#d99055", "children": [
+                        { "name": "concept 1" },
+                        { "name": "concept 2" }
+                    ] }
+            ]
+        }
+    return jsonify({'conceptMap':json.dumps(testVar)})
+
+@app.route('/ConceptMapInteractionAI/loadExpertConceptMap',methods=["GET"])
+def loadExpertConceptMap():
+    testVar={
+            "name": "my favorite food in kura sushi","color":"#3cb55c",
+            "children": [
+                {
+                    "name": "introduction",
+                    "color":"#3c91b5",
+                    "children": [
+                        { "name": "concept 1", "children":[{ "name": "concept 3" }] },
+                        { "name": "concept 2" }
+                    ]
+                },
+                { "name": "the noodle bowl","color":"#712f80" },
+                { "name": "the green tea","color":"#61a4ad" },
+                { "name": "the red soup","color":"#61a4ad" },
+                { "name": "conclusion","color":"#d99055", "children": [
+                        { "name": "concept 1" },
+                        { "name": "concept 2" }
+                    ] }
+            ]
+        }
+    return jsonify({'expertConceptMap':json.dumps(testVar)})
+
+@app.route('/ConceptMapInteractionAI/loadGuidedInteraction',methods=["POST","GET"])
+def loadGuidedInteraction():
+    if request.method=="GET":
+        cmGuidedInteractionHandler=cmGuidedInteractionHandlerClass(mysql)
+        guidedInteractionList=cmGuidedInteractionHandler._new_load(session["activeEssay_AIInteraction"]) #instead of passing from js, use session variable instead
+        return jsonify({"guidedInteractions":guidedInteractionList})
+
+@app.route('/ConceptMapInteractionAI/saveGuidedInteractionAnswer',methods=["POST"])
+def saveGuidedInteractionAnswer():
+    if request.method=="POST":
+        targetedGuidedInteractionId=int(request.form.get('guidedInteractionID'))
+        answer=request.form.get('guidedInteractionAnswer')
+
+        cmGuidedInteraction=cmGuidedInteractionClass(targetedGuidedInteractionId,None,answer,mysql)
+        
+        return cmGuidedInteraction._saveAnswer()
+
+@app.route('/ConceptMapInteractionAI/newGuidedInteraction',methods=["GET"])
+def newGuidedInteraction():
+    if request.method=="GET":
+        cmGuidedInteractionHandler=cmGuidedInteractionHandlerClass(mysql)
+        newID,newGuidedInteractionQuestion=cmGuidedInteractionHandler._new(session["activeEssay_AIInteraction"])
+        return jsonify({'newID': newID, 'newGuidedInteractionQuestion':newGuidedInteractionQuestion})
+
+@app.route("/testRoute3",methods=["POST","GET"])
+def testroute3():
+    selectedID=request.args['id']
+    expertEssay=cmExpertEssayClass(mysql)
+    expertEssay._loadReferenceEssay(selectedID)
+    return expertEssay._generateExpertEssay()
+    
+@app.route("/testRoute4",methods=["POST","GET"])
+def testroute4():
+    selectedID=request.args['id']
+    expertEssay=cmExpertEssayClass(mysql)
+    return expertEssay._new_load(selectedID)
+    
 
 
 

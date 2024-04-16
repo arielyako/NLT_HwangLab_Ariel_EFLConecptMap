@@ -40,7 +40,7 @@
                 <!-- delete and set cover -->
                 <div class="row w-100 row-cols-1 row-cols-sm-2 justify-content-between p-0 g-2 g-sm-col-2">
                     {%if photo.cover=='True'%}
-                        <div class="col"><button class="btn btn-primary w-100" id="setCover-{{photo.photoID}}"><i class="bi bi bi-check" id="coverCheck-{{a}}"></i> cover</button></div>
+                        <div class="col"><button class="btn btn-primary w-100" id="setCover-{{photo.photoID}}"><i class="bi bi bi-check" id="coverCheck-{{photo.photoID}}"></i> cover</button></div>
                     {%else%}
                         <div class="col"><button class="btn btn-outline-primary w-100" id="setCover-{{photo.photoID}}"><i class="bi bi bi-check d-none" id="coverCheck-{{photo.photoID}}"></i> set cover</button></div>
                     {%endif%}

@@ -16,7 +16,7 @@
             <div class="row row-cols-1 row-cols-md-4 g-4">
                 {%for essay in essayList%}
                 <div class="col essay-selection-card-col">
-                    <a href="/temporaryUITest"><div class="card clickable-card h-100" title="{{essay['essayTitle']}}">
+                    <a href="/loadToAIInteraction?id={{essay['essayID']}}"><div class="card clickable-card h-100" title="{{essay['essayTitle']}}">
                         <img class="card-img-top essay-cover" src="{{essay['photoDirectory']}}" alt="Card image cap">
                         <div class="card-img-overlay"><span class="badge text-bg-primary">{{essay['essayStatus']}}</span></div>
                         <div class="card-body">

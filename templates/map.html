@@ -16,21 +16,26 @@
         <div class="row">
             <div class="col-md-6 g-2">
                 <div class="position-relative mb-4 m-2">
-                    <div id="mapContainer" class="border rounded-4 overflow-hidden" style="height:420px;"></div>
+                    <div id="mapContainer" class="border rounded-4 overflow-hidden" style="height:420px;">
+                        <div class="d-flex flex-fill h-100 justify-content-center align-items-center" id="mapPlaceholder1"><span class="spinner-border" aria-hidden="true" style="width:70px;height:70px;"></span></div>
+                    </div>
                     <div class="position-absolute top-0 start-0 p-2">
-                        <h6 class="m-0 rounded-pill bg-secondary p-2 px-4">Your Concept Map</h6>
+                        <h6 class="m-0 rounded-pill bg-secondary p-2 px-4 text-light">Your Concept Map</h6>
                     </div>
                 </div>
 
                 <div class="position-relative m-2">
-                    <div id="mapContainer2" class="border rounded-4 overflow-hidden" style="height:420px;"></div>
+                    <div id="mapContainer2" class="border rounded-4 overflow-hidden" style="height:420px;">
+                        <div class="d-flex flex-fill h-100 justify-content-center align-items-center" id="mapPlaceholder2"><span class="spinner-border" aria-hidden="true" style="width:70px;height:70px;"></span></div>
+                    </div>
                     <div class="position-absolute top-0 start-0 p-2">
-                        <h6 class="m-0 rounded-pill bg-primary p-2 px-4 image-placeholder"><i
+                        <h6 class="m-0 rounded-pill bg-primary p-2 px-4 image-placeholder text-light"><i
                                 class="bi bi-hand-thumbs-up-fill"></i> Expert Concept Map</h6>
                     </div>
                 </div>
             </div>
-            <div class="col d-flex flex-column m-2">
+
+            <div class="col d-flex flex-column m-2" style="min-height:500px;">
                 <div class="row pb-0">
                     <ul class="nav nav-tabs" id="myTab" role="tablist">
                         <li class="nav-item" role="presentation">
@@ -50,17 +55,71 @@
                     </ul>
                 </div>
 
-                <div class="row tab-content border border-top-0 rounded-bottom-4 flex-grow-1 p-3" id="myTabContent">
+                <div class="row tab-content border border-top-0 rounded-bottom-4 flex-fill p-3" id="myTabContent">
+                    
+                    <!-- essay content pane -->
                     <div class="tab-pane fade show active" id="essayPane" role="tabpanel" aria-labelledby="essayButton"
                         tabindex="0">
-                        essay content
+                        <p class="placeholder-glow">
+                            <span class="placeholder col-5"></span>
+                        </p>
+
+                        <p class="placeholder-glow">
+                            {%for x in range(50)%}
+                                <span class="placeholder col-{{ range(2, 8) | random }}"></span>
+                            {%endfor%}
+
+                          </p>
                     </div>
-                    <div class="tab-pane fade" id="interactionPane" role="tabpanel" aria-labelledby="interacionButton"
-                        tabindex="0">
-                        guided interaction with AI based on map comparison
+                    
+                    
+                    <!-- interaction pane -->
+                    <div class="tab-pane fade p-0 " id="interactionPane" role="tabpanel" aria-labelledby="interacionButton" tabindex="0">
+                        <div class="overflow-auto d-none" style="max-height:772px;" id="guidedInteractionContainer">
+                            try your best to answer these questions and suggestions  
+                            <div class="card add-essay clickable-card w-100" id="newGuidedInteraction">
+                                <div class="card-body add-essay">
+                                    <i class="bi bi-card-text"></i>+
+                                </div>
+                            </div>
+    
+                        </div>
+
+                        <div class="overflow-auto" style="max-height:772px;" id="guidedInteractionPlaceholder">
+                            <p class="placeholder-glow">
+                                <span class="placeholder col-2"></span>
+                                <span class="placeholder col-1"></span>
+                                <span class="placeholder col-4"></span>
+                                <span class="placeholder col-5"></span>
+                                <span class="placeholder col-6"></span>
+                              </p>
+                           {%for x in range(4)%}
+                                <div class="border rounded p-2 py-4 shadow-sm my-4 border-opacity-50">
+                                    <p class="placeholder-glow">
+                                        <span class="placeholder col-3"></span>
+                                        <span class="placeholder col-4"></span>
+                                        <span class="placeholder col-3"></span>
+                                        <span class="placeholder col-7"></span>
+                                        <span class="placeholder col-2"></span>
+                                      </p>
+                                      <p class="placeholder-glow">
+                                        <span class="placeholder col-12 placeholder-lg"></span>
+                                      </p>
+                                </div>
+                           {%endfor%}
+                        </div>
                     </div>
-                    <div class="tab-pane fade" id="notePane" role="tabpanel" aria-labelledby="profile-tab" tabindex="0">
-                        their own note after comparing both maps
+
+                    <!-- free note pane -->
+                    <div class="tab-pane fade" id="notePane" role="tabpanel" aria-labelledby="notesButton" tabindex="0">
+                        <div class="overflow-auto d-flex flex-column" id="freeNoteContainer" style="height:772px;">
+                            <label for="freeNoteArea" class="form-label">
+                                You can write                             </label>
+                            <textarea class="form-control flex-grow-1 mb-auto" id="freeNoteArea"></textarea>
+                            <div class="d-flex justify-content-end mt-3">
+                                <button class="btn btn-sm btn-primary" id="freeNoteSave">save</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -68,31 +127,214 @@
     </div>
 
     <script>
-        // var treeData = {
-        //     "name": "essay title","color":"#3cb55c",
-        //     "children": [
-        //         {
-        //             "name": "intro",
-        //             "color":"#3c91b5",
-        //             "children": [
-        //                 { "name": "concept 1", "children":[{ "name": "concept 3" }] },
-        //                 { "name": "concept 2" }
-        //             ]
-        //         },
-        //         { "name": "body 1","color":"#712f80" },
-        //         { "name": "body 2","color":"#61a4ad" },
-        //         { "name": "conclusion","color":"#d99055", "children": [
-        //                 { "name": "concept 1" },
-        //                 { "name": "concept 2" }
-        //             ] }
-        //     ]
-        // };
+        // let testData = JSON.parse({{test|tojson|safe}})
+        // console.log(testData)
+        // treeGraphing("#mapContainer", testData)
+        // treeGraphing("#mapContainer2", testData)
 
-        // @ts-ignore
-        let testData = JSON.parse({{test|tojson|safe}})
-        console.log(testData)
-        treeGraphing("#mapContainer", testData)
-        treeGraphing("#mapContainer2", testData)
+        function loadConceptMap(){
+            $.ajax({
+                url:"/ConceptMapInteractionAI/loadConceptMap",
+                method:"GET",
+                success:function(response){
+                    document.getElementById("mapPlaceholder1").remove();
+                    conceptMap=JSON.parse(response["conceptMap"]);
+                    treeGraphing("#mapContainer", conceptMap)
+                }
+            });
+        }
+
+        function loadExpertConceptMap(){
+            $.ajax({
+                url:"/ConceptMapInteractionAI/loadExpertConceptMap",
+                method:"GET",
+                success:function(response){
+                    document.getElementById("mapPlaceholder2").remove();
+                    expertConceptMap=JSON.parse(response["expertConceptMap"]);
+                    treeGraphing("#mapContainer2", expertConceptMap)
+                }
+            });
+        }
+
+        //GUIDED INTERATION FUNCTION (AKA. GPT TALK??)
+        
+        function guidedInteractionBoxTemplate(guidedInteractionID,guidedInteractionInner){
+            return `
+            <div class="border rounded p-2 py-4 shadow-sm my-4 border-opacity-50" id="guidedInteractionBox-${guidedInteractionID}" guidedInteractionID="${guidedInteractionID}">
+                ${guidedInteractionInner}
+            </div>
+                `;
+        };
+        
+        function guidedInteractionInnerTemplate(guidedInteractionID,guidedInteractionQuestion,guidedInteractionAnswer){
+            return `
+                <label for="guidedInteractionAnswer-${guidedInteractionID}" class="form-label">${guidedInteractionQuestion}</label>
+                <textarea class="form-control" id="guidedInteractionAnswer-${guidedInteractionID}" rows="3" placeholder="answer here">${guidedInteractionAnswer}</textarea>
+                <div class="d-flex justify-content-end mt-2 d-none" id="guidedInteractionSubmitAnswerContainer-${guidedInteractionID}">
+                    <button class="btn btn-sm btn-primary" id="guidedInteractionSubmitAnswer-${guidedInteractionID}">save</button>
+                </div>
+            `;
+        }
+
+
+        function editingInterface(){
+            //let guidedInteractionAnswers = document.querySelectorAll('[id*="guidedInteractionAnswer"]');
+            let guidedInteractionIDs = Array.from(document.querySelectorAll('[guidedInteractionID]')).map(el => el.getAttribute('guidedInteractionID'));
+            
+            guidedInteractionIDs.forEach((guidedInteractionID) => {
+                document.getElementById("guidedInteractionAnswer-"+guidedInteractionID).addEventListener("click",function(event){
+                    let buttonContainer=document.getElementById("guidedInteractionSubmitAnswerContainer-"+guidedInteractionID);
+                    buttonContainer.classList.remove("d-none");
+                    saveGuidedInteractionAnswer(guidedInteractionID);
+                });
+            });
+    
+        }
+
+        function saveGuidedInteractionAnswer(guidedInteractionID){
+            let guidedInteractionSubmitAnswer=document.getElementById("guidedInteractionSubmitAnswer-"+guidedInteractionID);
+            let guidedInteractionSubmitAnswerContainer=document.getElementById("guidedInteractionSubmitAnswerContainer-"+guidedInteractionID);
+
+            guidedInteractionSubmitAnswer.addEventListener("click",function(){
+                guidedInteractionSubmitAnswer.innerHTML='<div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Loading...</span></div>';
+                guidedInteractionSubmitAnswer.disabled=true;
+                let guidedInteractionAnswer=document.getElementById("guidedInteractionAnswer-"+guidedInteractionID).value;
+                //set ajax request here
+                $.ajax({
+                    url:"/ConceptMapInteractionAI/saveGuidedInteractionAnswer",
+                    type:"POST",
+                    data:{
+                        "guidedInteractionID":guidedInteractionID,
+                        "guidedInteractionAnswer":guidedInteractionAnswer,},
+                    success: function(){
+                        guidedInteractionSubmitAnswerContainer.classList.add("d-none");
+                    },
+                    error:function(){
+                        console.log("eee")
+                    },
+                    complete:function(){
+                        guidedInteractionSubmitAnswer.disabled=false;
+                        guidedInteractionSubmitAnswer.innerHTML="save";
+                    }
+                });
+            });
+        }
+
+        function newGuidedInteraction(){
+            let newGuidedInteractionButton=document.getElementById('newGuidedInteraction');
+            newGuidedInteractionButton.addEventListener('click', function() {
+                newGuidedInteractionButton.style.pointerEvents='none';
+
+                var loading=`<div class="d-flex justify-content-center my-5"><div class="spinner-border spinner-border-sm" role="status" style="width: 30px; height: 30px;"><span class="visually-hidden">Loading...</span></div></div>`
+
+                // document.getElementById('guidedInteractionContainer').innerHTML += html;
+
+                document.getElementById("newGuidedInteraction").insertAdjacentHTML('beforebegin', guidedInteractionBoxTemplate("temporary",loading));
+
+                let guidedInteractionBox=document.getElementById("guidedInteractionBox-temporary");
+
+                $.ajax({
+                    url:"/ConceptMapInteractionAI/newGuidedInteraction",
+                    type:"GET",
+                    success: function(response){
+                        var guidedInteractionID = response["newID"]; // replace with your actual ID
+                        var guidedInteractionQuestion = response["newGuidedInteractionQuestion"]; // replace with your actual content
+                        console.log(guidedInteractionQuestion);
+
+                        // var html = `
+                        //     <label for="guidedInteractionAnswer-${guidedInteractionID}" class="form-label">${guidedInteractionContent}</label>
+                        //     <textarea class="form-control" id="guidedInteractionAnswer-${guidedInteractionID}" rows="3" placeholder="answer here"></textarea>
+                        //     <div class="d-flex justify-content-end mt-2 d-none" id="guidedInteractionSubmitAnswerContainer-${guidedInteractionID}">
+                        //         <button class="btn btn-sm btn-primary" id="guidedInteractionSubmitAnswer-${guidedInteractionID}">save</button>
+                        //     </div>`;
+                        
+
+                        // guidedInteractionBox.innerHTML = html;
+                        // guidedInteractionBox.setAttribute("guidedInteractionID",guidedInteractionID)
+                        // guidedInteractionBox.id="guidedInteractionBox-"+guidedInteractionID
+                        // editingInterface();
+                        guidedInteractionBox.innerHTML=guidedInteractionInnerTemplate(guidedInteractionID,guidedInteractionQuestion,"");
+                        guidedInteractionBox.setAttribute("guidedInteractionID",guidedInteractionID)
+                        guidedInteractionBox.id="guidedInteractionBox-"+guidedInteractionID;
+
+                        editingInterface();
+
+                        newGuidedInteractionButton.style.pointerEvents = 'auto';
+                    },
+                    error:function(){
+                        guidedInteractionBox.remove();
+                        alert("generation error: please contact the teacher");
+                    },
+                });
+                
+            });
+
+        }
+        
+        function loadGuidedInteraction(){
+            $.ajax({
+                url:"/ConceptMapInteractionAI/loadGuidedInteraction",
+                type:"GET",
+                success: function(response){
+                    response["guidedInteractions"].forEach((guidedInteraction)=>{
+                        //get the datas
+                        var guidedInteractionID = guidedInteraction["guidedInteractionID"];
+                        var guidedInteractionQuestion = guidedInteraction["question"];
+                        var guidedInteractionAnswer = guidedInteraction["answer"];
+                        if(guidedInteractionAnswer==null){
+                            guidedInteractionAnswer="";
+                        }
+
+                        //make a container
+                        document.getElementById("newGuidedInteraction").insertAdjacentHTML('beforebegin', guidedInteractionBoxTemplate(guidedInteractionID,guidedInteractionInnerTemplate(guidedInteractionID,guidedInteractionQuestion,guidedInteractionAnswer)));
+                    });
+                    document.getElementById("guidedInteractionPlaceholder").remove();
+                    document.getElementById("guidedInteractionContainer").classList.remove("d-none");
+                    editingInterface();
+                }
+            })
+        }
+
+        window.onload=function(){
+
+            loadGuidedInteraction();
+            newGuidedInteraction();
+
+            loadConceptMap();
+
+            loadExpertConceptMap();
+
+            // Check if the browser supports Web Workers
+        //     if (window.Worker) {
+        //         const workerCode = `
+        //             self.onmessage = function(e) {
+        //                 // Import the scripts
+        //                 self.importScripts(e.data.script1);
+
+        //                 // Call your functions
+        //                 loadGuidedInteraction();
+        //                 newGuidedInteraction();
+        //                 loadConceptMap();
+        //                 loadExpertConceptMap();
+        //             };
+        //         `;
+
+        //         const blob = new Blob([workerCode], { type: 'text/javascript' });
+        //         const worker = new Worker(URL.createObjectURL(blob));
+        //         const jsurl='/static/javascripts/guidedInteraction.js'
+
+        //         worker.postMessage({
+        //             script1: jsurl,
+
+        //         });
+
+        //         worker.onmessage = function(e) {
+        //             console.log('Message received from worker', e.data);
+        //         };
+        //     } else {
+        //         console.log('Your browser doesn\'t support web workers.');
+        //     }
+        }
     </script>
 
 

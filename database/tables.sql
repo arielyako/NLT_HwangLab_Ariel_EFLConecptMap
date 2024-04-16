@@ -46,3 +46,11 @@ CREATE TABLE cmessay_version(
     FOREIGN KEY (essayID) references cmessay(essayID)
 )
 
+CREATE TABLE cmguidedinteraction(
+    guidedInteractionID int NOT NULL AUTO_INCREMENT,
+    essayID int,
+    question text,
+    answer text,
+    PRIMARY KEY (guidedInteractionID),
+    FOREIGN KEY (essayID) references cmessay(essayID)
+)

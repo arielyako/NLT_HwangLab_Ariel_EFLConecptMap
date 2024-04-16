@@ -1,0 +1,26 @@
+{% set guidedInteractionlist = {
+    1: 'Introduction: The essay currently discusses sushi in general. It could be improved by specifically introducing your favorite food at Kura Sushi.',
+    2: 'The Noodle Bowl: The essay does not currently describe a bowl of noodles with meat and vegetables.',
+    3: 'The Green Tea: The essay does not currently discuss a bowl of green tea.',
+    4: 'The Red Soup: The essay does not currently describe a red bowl of soup with meat and vegetables.',
+    5: 'Conclusion: The essay concludes by discussing the sensory experience of eating sushi.'
+} %}
+
+{%set guidedInteractionAnswer=""%}
+try your best to answer these questions and suggestions
+{%for guidedInteractionID,guidedInteractionContent in guidedInteractionlist.items()%}
+
+<div class="border rounded p-2 py-4 shadow-sm my-4 border-opacity-50" id="guidedInteractionBox-{{guidedInteractionID}}" guidedInteractionId="{{guidedInteractionID}}">
+    <label for="guidedInteractionAnswer-{{guidedInteractionID}}" class="form-label">{{guidedInteractionContent}}</label>
+    <textarea class="form-control" id="guidedInteractionAnswer-{{guidedInteractionID}}" rows="3" placeholder="answer here">{{guidedInteractionAnswer}}</textarea>
+    <div class="d-flex justify-content-end mt-2 d-none" id="guidedInteractionSubmitAnswerContainer-{{guidedInteractionID}}">
+        <button class="btn btn-sm btn-primary" id="guidedInteractionSubmitAnswer-{{guidedInteractionID}}">save</button>
+    </div>
+</div>
+{%endfor%}
+
+<div class="card add-essay clickable-card w-100">
+    <div class="card-body add-essay">
+        <i class="bi bi-card-text"></i>+
+    </div>
+</div>
