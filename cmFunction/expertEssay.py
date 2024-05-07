@@ -7,7 +7,10 @@ from langchain.chains import LLMChain, SequentialChain
 import datetime
 from cmFunction.essay import cmEssayClass
 
+from cmFunction.commonFunction import fetchToDict 
+
 from langchain_openai import ChatOpenAI
+from MySQLdb._exceptions import OperationalError
 
 
 class cmExpertEssayClass:
@@ -84,33 +87,65 @@ class cmExpertEssayClass:
         structure=LLMOutput["structure"]
         expertContent=LLMOutput["expertEssay"]
 
-        parsedOutput = []
+        # parsedOutput = []
 
-        #process structure
+        # #process structure
+        # structureItems = structure.split("\n")
+        # for structureItem in structureItems:
+        #     subtitle, explanation = structureItem.split(": ", 1)
+        #     subtitle = subtitle.split(". ", 1)[1]
+        #     parsedOutput.append({"subtitle": subtitle, "explanation": explanation})
+        
+        # #process expertEssay to the structured output
+        # expertContentItems=expertContent.split("\n\n")
+        # expertContentItems=expertContentItems[1::2]
+        # for i,(structure, expertContentItem) in enumerate(zip(parsedOutput,expertContentItems)):
+        #     structure["expertParagraphContent"]=expertContentItem
+        #     parsedOutput[i]=structure
+
+        subtitles=[]
+        info=[]
+        expertEssayContent=[]
+
         structureItems = structure.split("\n")
         for structureItem in structureItems:
             subtitle, explanation = structureItem.split(": ", 1)
             subtitle = subtitle.split(". ", 1)[1]
-            parsedOutput.append({"subtitle": subtitle, "explanation": explanation})
-        
-        #process expertEssay to the structured output
+            subtitles.append(subtitle)
+            info.append(explanation)
+
         expertContentItems=expertContent.split("\n\n")
         expertContentItems=expertContentItems[1::2]
-        for i,(structure, expertContentItem) in enumerate(zip(parsedOutput,expertContentItems)):
-            structure["expertParagraphContent"]=expertContentItem
-            parsedOutput[i]=structure
 
-        return parsedOutput
 
-    def _new_load(self,selectedId):
-        #retrieve result from the database
+        return subtitles,info,expertContentItems
+
+    def _new_load(self,):
+        #query the database
+        try:
+            cur=self.mysql.connection.cursor()
+            cur.execute(f"select expertEssayID,expertEssayContent from cmexpertessay where essayID=%s",(1,))
+            self.mysql.connection.commit()
+            expertEssay=cur.fetchall()
+            expertEssayContainer=fetchToDict(cur,expertEssay,outputMany=False)
+            cur.close()
+            expertEssay=expertEssayContainer
+        except OperationalError as e:
+            print("error: "+str(e))
+            print(e)
+        
+        print(expertEssay["expertEssayContent"].replace("\\n","\n"))
+
+        
 
         #if there is no, do generation function
         #maybe do the reverse.. more resource friendly
         # self._generateExpertEssay()
         structure=self.testOutput
-        parsedStructure=self.outputParser(structure)
-        return parsedStructure
+        subtitles,info,expertContentItems=self.outputParser(structure)
+        print(subtitles,info,expertContentItems)
+        # return parsedStructure
+        return expertEssay["expertEssayContent"].replace("\\n","<br><br>")
     
         #else, load value from database
 

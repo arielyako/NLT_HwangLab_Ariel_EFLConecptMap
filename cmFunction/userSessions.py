@@ -1,14 +1,14 @@
 from flask_mysqldb import MySQL
 import time
-from flask import Flask, render_template, request, session, redirect, url_for
+from flask import Flask, render_template, request, session, redirect, url_for, current_app
 import cmFunction.essay as essay
 from MySQLdb._exceptions import OperationalError
 
 class cmUserClass():
-    def __init__(self,mysql):
+    def __init__(self):
         # self.username=username
         # self.app=app
-        self.mysql=mysql
+        self.mysql=current_app.config['database']
 
     def _login(self,username):
         
@@ -21,6 +21,8 @@ class cmUserClass():
             session['username']=activeUser[0]
             session['logged_in']=True
             session["userTheme"]=activeUser[2]
+            
+
             userSession=cmSession(activeUser[0])
             userSession.saveSession()
             self.username=username
@@ -43,11 +45,6 @@ class cmUserClass():
             except OperationalError as e:
                 print("error: "+str(e))
             return session["userTheme"]
-
-
-    def createEssay(self):
-        essayObj=essay.cmEssay(self.username)
-        return essayObj
          
 
 class cmSession():

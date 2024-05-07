@@ -187,7 +187,7 @@ function selectAlbum(albumID){
                 preFinalizeButton.disabled=false;
                 photoViewingWindowButton.classList.remove("disabled");
                 let newCoverPhoto=FlaskResponse['newCoverPhoto']
-                essayCover.style.background="linear-gradient(180deg,rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.55)), url(/cmphotos/"+newCoverPhoto+")";
+                essayCover.style.background="linear-gradient(180deg,rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.55)), url("+newCoverPhoto+")";
                 essayCover.style.backgroundSize = "cover";
                 essayCover.style.backgroundRepeat = "no-repeat";
                 essayCover.style.backgroundPosition = "center";

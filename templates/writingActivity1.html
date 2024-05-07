@@ -53,7 +53,7 @@
                 <!-- <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#albumSelectWindow"><i class="bi bi-journal-album" alt="upload essay photo"></i> Select Album</button> -->
                 
                 <div contenteditable="true" id="essayTitle" placeholder="Essay Title" class="mt-5 display-6 w-75 essay-writing-title" spellcheck="false">{%if essayTitle is not none%}{{essayTitle|safe}}{%endif%}</div>
-                <div>by {{username}}</div>
+                <div>by {{session['username']}}</div>
                 </div>
                 
             </div>

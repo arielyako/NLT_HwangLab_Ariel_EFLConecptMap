@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, session, redirect, url_for,jsonify
+from flask import Flask, render_template, request, session, redirect, url_for,jsonify,current_app
 from MySQLdb._exceptions import OperationalError
 import time
 import json
@@ -19,9 +19,17 @@ from cmFunction.album_photo import cmAlbumClass
 #     return container
 
 class cmEssayClass:
-    def __init__(self,mysql=None):
-        self.mysql=mysql
-        self.essayID=None
+    def __init__(self,**kwargs):
+        self.mysql=current_app.config["database"]
+
+        if "essayID" in kwargs:
+            self.essayID=kwargs["essayID"]
+        elif "activeEssayID_writingActivity1" in session:
+            self.essayID=session["activeEssayID_writingActivity1"]
+        else:
+            self.essayID=None
+
+
         self.essayTitle=None
         self.essayContent=None
         self.essayStatus=None
@@ -33,11 +41,9 @@ class cmEssayClass:
         return title,content
 
     def _save(self,essayTitle,essayContent):
-        self.essayTitle=essayTitle
-        self.essayContent=essayContent
         try:
             cur=self.mysql.connection.cursor()
-            cur.execute(f"insert into cmessay_version (essayID,essayTitle,essayContent) values (%s, %s, %s)",(self.essayID,self.essayTitle,self.essayContent))
+            cur.execute(f"insert into cmessay_version (essayID,essayTitle,essayContent) values (%s, %s, %s)",(self.essayID,essayTitle,essayContent))
             self.mysql.connection.commit()
             cur.close()
             status=True
@@ -65,8 +71,7 @@ class cmEssayClass:
             print(essayList)
         return essayList
 
-    def _load(self,essayID): #progress
-        self.essayID=essayID
+    def _load(self): #progress
         try:
             cur=self.mysql.connection.cursor()
             cur.execute(f"SELECT essayVer.essayTitle, essayVer.essayContent, essayDetail.albumID FROM ( SELECT * FROM cmessay_version WHERE essayID = %s ORDER BY lastModified DESC LIMIT 1 ) AS essayVer LEFT JOIN ( SELECT cmessay.albumID,cmessay.essayID FROM cmessay ) AS essayDetail ON essayVer.essayID = essayDetail.essayID;",(self.essayID,))
@@ -78,9 +83,10 @@ class cmEssayClass:
             self.essayTitle=essayDetail['essayTitle']
             self.essayContent=essayDetail['essayContent']
             # self.essayStatus=essayDetail["essayStatus"]
-            self.album=cmAlbumClass(self.mysql)
+            
             if essayDetail['albumID']:
-                self.album._load(essayDetail['albumID'])
+                self.album=cmAlbumClass(albumID=essayDetail['albumID'])
+                self.album._load()
         except OperationalError as e:
             print("error: "+str(e))
         
@@ -120,9 +126,10 @@ class cmEssayClass:
         
         #load the essay object
         self.essayID=newID
+        session["activeEssayID_writingActivity1"]=newID
         self.essayContent=None
         self.essayTitle=None
-        self.album=cmAlbumClass(self.mysql)
+        self.album=None
     
     def _finalize(self,essayTitle,essayContent):
         saveB4Finalize=self._save(essayTitle,essayContent)
@@ -171,10 +178,10 @@ class cmEssayClass:
             cur.close()
 
             if self.album is None:
-                self.album=cmAlbumClass(self.mysql)
+                self.album=cmAlbumClass(albumID=albumID)
 
             #add or change the album object
-            self.album._load(albumID)
+            self.album._load()
             coverPhotoDirectory=self.album.coverPhoto
 
             #return new cover photo from album if success

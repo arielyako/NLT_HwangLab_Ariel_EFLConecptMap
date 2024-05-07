@@ -1,4 +1,4 @@
-from flask import Flask, render_template as real_render_template, request, session, redirect, url_for,jsonify, send_from_directory, Response
+from flask import Flask, render_template as render_template, request, session, redirect, url_for,jsonify, send_from_directory, Response
 from flask_mysqldb import MySQL
 from MySQLdb._exceptions import OperationalError
 import time
@@ -12,8 +12,9 @@ from cmFunction import configFile
 
 from cmFunction.userSessions import cmUserClass
 from cmFunction.essay import cmEssayClass
-from cmFunction.album_photo import cmAlbumClass
+from cmFunction.album_photo import cmAlbumClass,cmPhotoClass
 from cmFunction.expertEssay import cmExpertEssayClass
+from cmFunction.conceptMap import nodeClass, expertConceptMapClass
 
 from cmFunction.guidedInteraction import cmGuidedInteractionHandlerClass,cmGuidedInteractionClass
 
@@ -31,31 +32,26 @@ app.config['MYSQL_DB']=configFile.databaseConfiguration["database"]
 #file storage configuration
 app.config['UPLOAD_FOLDER'] = configFile.fileStorageConfig["rootFolder"]
 
+
 #class initialization
 mysql=MySQL(app)
-cmUser=cmUserClass(mysql)
-cmEssay=cmEssayClass(mysql)
-cmAlbum=cmAlbumClass(mysql)
+app.config["database"]=mysql
 
 
 print("app has been started")
 
 
 
-
-
-
-
-
-
 #utilities
-def render_template(template,**kwargs):
-    kwargs.update({'username': session['username'], 'theme': session["userTheme"]})
-    return real_render_template(template,**kwargs)
 
 @app.before_request
 def make_session_permanent():
     session.permanent = False
+
+@app.before_request
+def checkLogin():
+    if "logged_in" not in session or session['logged_in']==False:
+        redirect(url_for('login'))
 
 @app.route('/cmphotos/<filename>')
 def retreiveImage(filename):
@@ -64,13 +60,10 @@ def retreiveImage(filename):
 
 
 
-
-
-
-
 #user and home
 @app.route('/')
 def home():
+    
     if session.get('logged_in')==None:
         return redirect(url_for("login"))
     else:
@@ -78,23 +71,24 @@ def home():
 
 @app.route('/toggleTheme',methods=['GET','POST'])
 def toggleTheme():
+    cmUser=cmUserClass()
     return cmUser._toggleTheme()
     
 @app.route("/login",methods=["GET","POST"])
 def login():
+    cmUser=cmUserClass()
     if request.method=="POST":
         cmUser._login(request.form['username'])
 
     if session.get('logged_in')==True:
         return redirect(url_for("home"))
-    return real_render_template("login.html")
+    return render_template("login.html")
 
 @app.route("/logout")
 def logout():
+    cmUser=cmUserClass()
     cmUser._logout()
     return redirect(url_for("login"))
-
-
 
 
 
@@ -104,32 +98,43 @@ def logout():
 
 @app.route('/myalbums',methods=["GET","POST"])
 def browseAlbum():
+    cmAlbum=cmAlbumClass()
     albumList=cmAlbum._browse(("working","good"))
     return render_template('albumBrowser.html',albumList=albumList)
 
 @app.route("/newAlbum",methods=["GET","POST"])
 def newAlbum():
+    cmAlbum=cmAlbumClass()
     cmAlbum._initializeModel()
     cmAlbum._new()
     return redirect(url_for("albumCompose"))
 
 @app.route('/loadAlbum',methods=["POST","GET"])
 def loadAlbum():
+    cmAlbum=cmAlbumClass()
     cmAlbum._initializeModel()
     time.sleep(0.75)
-    cmAlbum._load(request.args['albumID'])
+    session["activeAlbumID"]=request.args['albumID']
     return redirect(url_for("albumCompose"))
 
 @app.route('/albumCompose',methods=["GET","POST"])
 def albumCompose():
-    return render_template('albumCompose.html',albumName=cmAlbum.albumName,photos=cmAlbum.photos)
+    cmAlbum=cmAlbumClass()
+    if "activeAlbumID" in session:
+        cmAlbum._load()
+        return render_template('albumCompose.html',albumName=cmAlbum.albumName,photos=cmAlbum.photos)
+    else:
+        return redirect(url_for("browseAlbum"))
 
 @app.route('/albumCompose/photoListHandler',methods=["GET","POST"])
 def photoListHandler():
+    cmAlbum=cmAlbumClass()
+    cmAlbum._load()
     return render_template('photoListHandler.html',albumName=cmAlbum.albumName,photos=cmAlbum.photos.values(),requiredPhoto=cmAlbum.minPhotos)
 
 @app.route('/albumCompose/uploadPhoto',methods=["GET","POST"])
 def uploadPhoto():
+    cmAlbum=cmAlbumClass()
     if request.method=="POST":
         if 'photoFile' not in request.files:
             return redirect(request.url)
@@ -139,18 +144,23 @@ def uploadPhoto():
 
 @app.route('/albumCompose/saveEditDescription',methods=["GET","POST"])
 def saveEditDescription():
+    
     if request.method=="POST":
         targetedPhotoID=int(request.form.get('targetedPhotoID'))
-        return cmAlbum.photos[targetedPhotoID]._saveEditDescription(request.form.get('photoDescription_byStudent'))
+        cmphoto=cmPhotoClass(photoID=targetedPhotoID)
+        # return cmAlbum.photos[targetedPhotoID]._saveEditDescription(request.form.get('photoDescription_byStudent'))
+        return cmphoto._saveEditDescription(request.form.get('photoDescription_byStudent'))
 
 @app.route('/albumCompose/setCover',methods=["GET","POST"])
 def setCover():
     if request.method=="POST":
         targetedPhotoID=int(request.form.get('targetedPhotoID'))
-        return cmAlbum.photos[targetedPhotoID]._setCover()
+        cmphoto=cmPhotoClass(photoID=targetedPhotoID)
+        return cmphoto._setCover()
 
 @app.route('/albumCompose/updateAlbumName',methods=["GET","POST"])
 def updateAlbumName():
+    cmAlbum=cmAlbumClass(mysql)
     if request.method=="POST":
         return cmAlbum._updateAlbumName(request.form.get('albumName'))
 
@@ -158,7 +168,8 @@ def updateAlbumName():
 def deletePhoto():
     if request.method=="POST":
         targetedPhotoID=int(request.form.get('targetedPhotoID'))
-        return cmAlbum._deletePhoto(targetedPhotoID)
+        cmphoto=cmPhotoClass(photoID=targetedPhotoID)
+        return cmphoto._deletePhoto()
 
 
 
@@ -169,42 +180,51 @@ def deletePhoto():
 #writing activity 1
 
 @app.route('/writingActivity1')
-def writingActivity1():      
+def writingActivity1():
+    cmEssay=cmEssayClass()
+    cmAlbum=cmAlbumClass()
+    cmEssay._load()
+    cmEssay._unfinalize()   
     return render_template('writingActivity1.html',essayTitle=cmEssay.essayTitle,essayContent=showDIV(cmEssay.essayContent),albumList=cmAlbum._browse(("good",)), album=cmEssay.album)
 
 @app.route('/writingActivity1/save',methods=["GET","POST"])
 def essaySave():
     if request.method=="POST":
+        cmEssay=cmEssayClass()
         return cmEssay._save(request.form.get('essayTitle'),request.form.get('essayContent'))
 
 @app.route('/essayBrowserWrite',methods=["GET"])
 def essayBrowserWrite():
+    cmEssay=cmEssayClass()
     essayList=cmEssay._browse(("working","finalized"))
     return render_template('essayBrowserWrite.html',essayList=essayList)
 
 @app.route('/loadToWrite',methods=["POST","GET"])
 def loadToWrite():
-    cmEssay._load(request.args['id'])
-    cmEssay._unfinalize()
+    session["activeEssayID_writingActivity1"]=request.args['id']
     return redirect(url_for("writingActivity1"))
 
 @app.route('/createNewEssay',methods=["GET","POST"])
 def createNewEssay():
+    cmEssay=cmEssayClass()
     cmEssay._new()
     return redirect(url_for("writingActivity1"))
 
 @app.route('/writingActivity1/finalize',methods=["GET","POST"])
 def finalizeEssay():
     if request.method=="POST":
+        cmEssay=cmEssayClass()
         return cmEssay._finalize(request.form.get('essayTitle'),request.form.get('essayContent'))
     
 @app.route('/writingActivity1/selectAlbum',methods=["GET","POST"])
 def selectAlbum():
     if request.method=="POST":
+        cmEssay=cmEssayClass()
         return cmEssay._selectAlbum(request.form.get('selectedAlbumID'))
 
 @app.route('/writingActivity1/photoViewingWindowHandler')
 def photoViewingWindowHandler():
+    cmEssay=cmEssayClass()
     return render_template('photoViewingWindowHandler.html',album=cmEssay.album)
 
 
@@ -214,6 +234,7 @@ def photoViewingWindowHandler():
 
 @app.route('/essayBrowserMap',methods=["GET"])
 def essayBrowserMap():
+    cmEssay=cmEssayClass()
     essayList=cmEssay._browse(("finalized",))
     return render_template('essayBrowserMap.html',essayList=essayList)
 
@@ -225,98 +246,46 @@ def getActiveEssayForAIInteraction():
 
 @app.route("/conceptMapInteractionAI")
 def conceptMapInteractionAI():
-    testVar={
-            "name": "my favorite food in kura sushi","color":"#3cb55c",
-            "children": [
-                {
-                    "name": "introduction",
-                    "color":"#3c91b5",
-                    "children": [
-                        { "name": "concept 1", "children":[{ "name": "concept 3" }] },
-                        { "name": "concept 2" }
-                    ]
-                },
-                { "name": "the noodle bowl","color":"#712f80" },
-                { "name": "the green tea","color":"#61a4ad" },
-                { "name": "the red soup","color":"#61a4ad" },
-                { "name": "conclusion","color":"#d99055", "children": [
-                        { "name": "concept 1" },
-                        { "name": "concept 2" }
-                    ] }
-            ]
-        }
+    
+    return render_template('map.html')
 
-    #this is to run conncurrent
-
-    # def package_one_function(sTim,string):
-    #   time.sleep(sTim)
-    #   return string
-
-    # def package_two_function(sTim):
-    #     time.sleep(sTim)
-    #     return "Finished package two function"
-
-    # def process_results(result_one, result_two):
-    #     # Process the results here
-    #     print(result_one, result_two)
-
-    # with concurrent.futures.ThreadPoolExecutor() as executor:
-    #     future_one = executor.submit(package_one_function,1,"kontol")
-    #     future_two = executor.submit(package_two_function,2)
-        
-    #     result_one = future_one.result()
-    #     result_two = future_two.result()
-        
-    #     process_results(result_one, result_two)
-    return render_template('map.html',test=json.dumps(testVar))
+@app.route("/conceptMapInteractionAI/loadEssay")
+def loadEssay_conceptMapInteractionAI():
+    cmEssay=cmEssayClass(essayID=session["activeEssay_AIInteraction"])
+    cmEssay._load()
+    return jsonify({'essayTitle':cmEssay.essayTitle,"essayContent":showDIV(cmEssay.essayContent),"essayCover":cmEssay.album.coverPhoto})
 
 @app.route('/ConceptMapInteractionAI/loadConceptMap',methods=["GET"])
 def loadConceptMap():
     testVar={
-            "name": "my favorite food in kura sushi","color":"#3cb55c",
+            "name": "my favorite food in kura sushi","color":"#3cb55c","id":"e0",
             "children": [
                 {
                     "name": "introduction",
-                    "color":"#3c91b5",
+                    "color":"#3c91b5","id":"e1",
                     "children": [
-                        { "name": "concept 1", "children":[{ "name": "concept 3" }] },
-                        { "name": "concept 2" }
+                        { "name": "concept 1", "id":"e1-1","children":[{ "name": "concept 3","id":"e-1-1-1" }] },
+                        { "name": "concept 2","id":"e1-2" }
                     ]
                 },
-                { "name": "the noodle bowl","color":"#712f80" },
-                { "name": "the green tea","color":"#61a4ad" },
-                { "name": "the red soup","color":"#61a4ad" },
-                { "name": "conclusion","color":"#d99055", "children": [
-                        { "name": "concept 1" },
-                        { "name": "concept 2" }
+                { "name": "the noodle bowl","color":"#712f80","id":"e2" },
+                { "name": "the green tea","color":"#61a4ad","id":"e3" },
+                { "name": "the red soup","color":"#61a4ad","id":"e4" },
+                { "name": "conclusion","color":"#d99055", "id":"e5","children": [
+                        { "name": "concept 1","id":"e5-1" },
+                        { "name": "concept 2","id":"e5-2" }
                     ] }
             ]
         }
+    session["mapID"]=1
     return jsonify({'conceptMap':json.dumps(testVar)})
 
 @app.route('/ConceptMapInteractionAI/loadExpertConceptMap',methods=["GET"])
 def loadExpertConceptMap():
-    testVar={
-            "name": "my favorite food in kura sushi","color":"#3cb55c",
-            "children": [
-                {
-                    "name": "introduction",
-                    "color":"#3c91b5",
-                    "children": [
-                        { "name": "concept 1", "children":[{ "name": "concept 3" }] },
-                        { "name": "concept 2" }
-                    ]
-                },
-                { "name": "the noodle bowl","color":"#712f80" },
-                { "name": "the green tea","color":"#61a4ad" },
-                { "name": "the red soup","color":"#61a4ad" },
-                { "name": "conclusion","color":"#d99055", "children": [
-                        { "name": "concept 1" },
-                        { "name": "concept 2" }
-                    ] }
-            ]
-        }
-    return jsonify({'expertConceptMap':json.dumps(testVar)})
+    expertConceptMap=expertConceptMapClass(mysql)
+    expertConceptMap._new_load()
+    session["expertMapID"]=expertConceptMap.mapID
+    return jsonify({'expertConceptMap':json.dumps(expertConceptMap.mapData)})
 
 @app.route('/ConceptMapInteractionAI/loadGuidedInteraction',methods=["POST","GET"])
 def loadGuidedInteraction():
@@ -351,10 +320,20 @@ def testroute3():
     
 @app.route("/testRoute4",methods=["POST","GET"])
 def testroute4():
-    selectedID=request.args['id']
     expertEssay=cmExpertEssayClass(mysql)
-    return expertEssay._new_load(selectedID)
-    
+    return expertEssay._new_load()
+
+@app.route("/ConceptMapInteractionAI/getMapInfo",methods=["POST"])
+def getMapInfo():
+    selectedID=request.form.get('nodeID')
+    node=nodeClass(selectedID,mysql)
+    nodeName,nodeInfo=node._loadInfo()
+    return jsonify({"nodeName":nodeName,"nodeInfo":nodeInfo})
+
+@app.route("/ConceptMapInteractionAI/loadNote",methods=["GET"])
+def loadNote():
+    note={"introduction":"test", "the noodle bowl":None, "the green tea":None, "the red soup":None, "conclusion":None}
+    return json.dumps(note)
 
 
 

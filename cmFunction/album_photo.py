@@ -1,5 +1,5 @@
 from cmFunction import configFile
-from flask import Flask, render_template, request, session, redirect, url_for,jsonify, Response
+from flask import Flask, render_template, request, session, redirect, url_for,jsonify, Response, current_app
 from MySQLdb._exceptions import OperationalError
 from cmFunction.commonFunction import fetchToDict, imageDataHandling
 import torch
@@ -13,9 +13,15 @@ from tqdm import tqdm
 rootFolder=configFile.fileStorageConfig["rootFolder"]
 
 class cmAlbumClass:
-    def __init__(self,mysql=None):
-        self.mysql=mysql
-        self.albumID=None
+    def __init__(self,**kwargs):
+        self.mysql=current_app.config['database']
+        if "albumID" in kwargs:
+            self.albumID=kwargs["albumID"]
+        elif "activeAlbumID" in session:
+            self.albumID=session["activeAlbumID"]
+        else:
+            self.albumID=None
+
         self.albumName=None
         self.dateCreated=None
         self.photos={}
@@ -61,8 +67,7 @@ class cmAlbumClass:
             print("error: "+str(e))
         return albumList
 
-    def _load(self,albumID):
-        self.albumID=albumID
+    def _load(self):
         try:
             #fetch album property
             cur=self.mysql.connection.cursor()
@@ -87,12 +92,14 @@ class cmAlbumClass:
             #create photo objects from this
             self.photos={}
             for photo in photoList:
-                self.photos[photo['photoID']]=cmPhotoClass(photo['photoID'],photo['photoDescription_byModel'],photo['photoDescription_byStudent'],photo['photoDirectory'],photo['cover'],self.mysql)
+                self.photos[photo['photoID']]=cmPhotoClass(photo['photoID'],photo['photoDescription_byModel'],photo['photoDescription_byStudent'],photo['photoDirectory'],photo['cover'])
                 if photo['cover']=="True":
                     self.coverPhoto="/cmphotos/"+photo['photoDirectory']
             
         except OperationalError as e:
-            print("error: "+str(e))      
+            print("error: "+str(e))
+
+        self._updateStatus()    
     
     def _new(self):
         self.status="working"
@@ -120,6 +127,7 @@ class cmAlbumClass:
         
         #load the album object
         self.albumID=newID
+        session["activeAlbumID"]=newID
         self.albumName=albumName
         self.photos={}
     
@@ -136,7 +144,7 @@ class cmAlbumClass:
             return jsonify({'errorMessage':str(e)})
 
     def _generateDescription(self,photoFile):
-        if self.processor and self.model is None:
+        if (self.processor is None) or (self.model is None):
             self._initializeModel()
 
         inputs = self.processor(photoFile, return_tensors="pt").to(self.device)
@@ -153,40 +161,43 @@ class cmAlbumClass:
             timestamp=datetime.datetime.now().strftime("%Y%m%d%H%M%S")
             filename=f"{session['username']}-cmphoto-{timestamp}.{photoFile.filename.split('.')[1]}"
             photoFile.save(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig["photoStorage"],filename))
-            
+
             #generte image description
             photoFileOpened=Image.open(photoFile)
             imageDescription=self._generateDescription(photoFileOpened)
 
+            cur=self.mysql.connection.cursor()
+            cur.execute(f"select * from cmphoto where albumID=%s and cover='True'",(session["activeAlbumID"],))
             #set cover or not
-            if len(self.photos)<1:
+            if len(cur.fetchall())<1:
                 cover="True"
             else:
                 cover="False"
+            cur.close()
 
             #save to database
             cur=self.mysql.connection.cursor()
-            cur.execute(f"insert into cmphoto (albumID,photoDescription_byModel,photoDirectory,cover) values (%s,%s,%s,%s)",(self.albumID,imageDescription,filename,cover))
+            cur.execute(f"insert into cmphoto (albumID,photoDescription_byModel,photoDirectory,cover) values (%s,%s,%s,%s)",(session["activeAlbumID"],imageDescription,filename,cover))
             self.mysql.connection.commit()
             cur.close()
 
             #get the new ID
-            cur=self.mysql.connection.cursor()
-            cur.execute(f"select photoID from cmphoto where albumID=%s order by photoID desc limit 1",(self.albumID,))
-            self.mysql.connection.commit()
-            newID=cur.fetchall()
-            newID=fetchToDict(cur,newID,outputMany=False)
-            cur.close()
-            newID=newID['photoID']
+            # cur=self.mysql.connection.cursor()
+            # cur.execute(f"select photoID from cmphoto where albumID=%s order by photoID desc limit 1",(session["activeAlbumID"],))
+            # self.mysql.connection.commit()
+            # newID=cur.fetchall()
+            # newID=fetchToDict(cur,newID,outputMany=False)
+            # cur.close()
+            # newID=newID['photoID']
 
             #make new photo object
-            self.photos[newID]=cmPhotoClass(photoID=newID,photoDescription_byModel=imageDescription,photoDescription_byStudent=None,photoDirectory=filename,cover=cover,mysql=self.mysql)
+            # self.photos[newID]=cmPhotoClass(photoID=newID,photoDescription_byModel=imageDescription,photoDescription_byStudent=None,photoDirectory=filename,cover=cover,mysql=self.mysql)
 
             # status=True
             # return jsonify({'uploadStatus':status})
 
             #update album status
-            self._updateStatus()
+            
             return Response(status=204)
 
         except OperationalError as e:
@@ -210,38 +221,32 @@ class cmAlbumClass:
             except OperationalError as e:
                 print("error: "+str(e))
 
-    def _deletePhoto(self,photoID):
-        #delete in mysql first
-        try:
-            cur=self.mysql.connection.cursor()
-            cur.execute(f"delete from cmphoto where photoID=%s",(photoID,))
-            self.mysql.connection.commit()
-            cur.close()
-
-            #delete the photo from fileStorage
-            os.remove(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig["photoStorage"],self.photos[photoID].photoDirectory))
-            
-            #update the photo objects
-            self.photos.pop(photoID,None)
-            self._updateStatus()
-
-            return Response(status=204)
-        except OperationalError as e:
-            print("error: "+str(e))
-
     def _unloadModel(self):
         self.processor=None
         self.model=None
     
 
 class cmPhotoClass:
-    def __init__(self,photoID,photoDescription_byModel,photoDescription_byStudent,photoDirectory,cover,mysql=None):
-        self.mysql=mysql
+    def __init__(self,photoID,photoDescription_byModel=None,photoDescription_byStudent=None,photoDirectory=None,cover=None):
+        self.mysql=current_app.config['database']
         self.photoID=photoID
         self.photoDescription_byModel=photoDescription_byModel
         self.photoDescription_byStudent=photoDescription_byStudent
         self.photoDirectory=photoDirectory
         self.cover=cover
+
+        if (photoDescription_byModel is None) and (photoDirectory is None) and (cover is None):
+            cur=self.mysql.connection.cursor()
+            cur.execute(f"select * from cmphoto where photoID=%s",(self.photoID,))
+            self.mysql.connection.commit()
+            photoData=cur.fetchall()
+            photoData=fetchToDict(cur,photoData,outputMany=False)
+            cur.close()
+
+            self.photoDescription_byModel=photoData["photoDescription_byModel"]
+            self.photoDescription_byStudent=photoData["photoDescription_byStudent"]
+            self.photoDirectory=photoData["photoDirectory"]
+            self.cover=photoData["cover"]
     
     def _setCover(self):
         self.cover="True"
@@ -270,5 +275,24 @@ class cmPhotoClass:
         except OperationalError as e:
             print("error: "+str(e))
             return jsonify({'errorMessage':str(e)})
+    
+    def _deletePhoto(self,):
+        #delete in mysql first
+        try:
+            cur=self.mysql.connection.cursor()
+            cur.execute(f"delete from cmphoto where photoID=%s",(self.photoID,))
+            self.mysql.connection.commit()
+            cur.close()
+
+            #delete the photo from fileStorage
+            os.remove(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig["photoStorage"],self.photoDirectory))
+            
+            #update the photo objects
+            # self.photos.pop(photoID,None)
+            # self._updateStatus()
+
+            return Response(status=204)
+        except OperationalError as e:
+            print("error: "+str(e))
 
         #behavior: upload 1, process the caption generation 1 time

@@ -14,7 +14,10 @@ def fetchToDict(cur,fetch,outputMany=False):
     if outputMany==False:
         if len(container)==1:
             container=container[0]
+        elif len(container)==0:
+            return None
     return container
+
 
 def showDIV(content):
     if content is not None:

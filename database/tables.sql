@@ -54,3 +54,35 @@ CREATE TABLE cmguidedinteraction(
     PRIMARY KEY (guidedInteractionID),
     FOREIGN KEY (essayID) references cmessay(essayID)
 )
+
+CREATE TABLE cmmain(
+    mapID int NOT NULL AUTO_INCREMENT,
+    essayID int,
+    mapData json,
+    PRIMARY KEY (mapID),
+    FOREIGN KEY (essayID) references cmessay(essayID)
+)
+
+CREATE TABLE cmexpertessay(
+    essayID int,
+    expertEssayID int NOT NULL AUTO_INCREMENT,
+    expertEssayContent text,
+    PRIMARY KEY (expertEssayID),
+    FOREIGN KEY (essayID) references cmessay(essayID)
+)
+
+CREATE TABLE cmexpert(
+    mapID int NOT NULL AUTO_INCREMENT,
+    expertEssayID int,
+    mapData json,
+    PRIMARY KEY (mapID),
+    FOREIGN KEY (expertEssayID) references cmexpertessay(expertEssayID)
+)
+
+CREATE TABLE cmexpertinfo(
+    mapID int,
+    nodeID char,
+    nodeName char,
+    nodeInfo text,
+    FOREIGN KEY (mapID) references cmexpert(mapID)
+)

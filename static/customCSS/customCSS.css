@@ -387,3 +387,28 @@ div[contenteditable]:empty:before {
     border-color: #8BC6EC;
     border-style: solid;
 }
+
+.mapContainer{
+    height:70vh;
+    transition: ease-in-out 300ms;
+}
+
+@media(min-width:768px){
+    .AIInteraction-paneGroup{
+        height:53vh;
+    }
+
+    .note{
+        height:46vh;
+    }
+
+    .nodeInfo{
+        height:16vh;
+        border-radius: 15px;
+    }
+
+    .mapContainer{
+        height:38vh;
+        min-height:300px;
+    }
+}

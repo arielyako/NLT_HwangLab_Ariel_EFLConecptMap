@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme={{theme}}>
+<html lang="en" data-bs-theme="{{session['userTheme']}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,13 +36,13 @@
       <ul class="navbar-nav ms-auto">
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-person-fill"></i> {{ username }}
+            <i class="bi bi-person-fill"></i> {{ session['username'] }}
           </a>
           <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
             <li>
               <div class="dropdown-item">
             <div class="form-check form-switch">
-              {% if theme == "dark": %}
+              {% if session['userTheme'] == "dark": %}
                 <input class="form-check-input" type="checkbox" role="switch" id="darkModeSwitch" checked>
               {% else %}
                 <input class="form-check-input" type="checkbox" role="switch" id="darkModeSwitch">

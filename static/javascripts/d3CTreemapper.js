@@ -1,4 +1,23 @@
 function treeGraphing(container,dataSource){
+    function countLeaves(node) {
+        if (!node.children) {
+            return 1;
+        } else {
+            var count = 0;
+            if (node.children) {
+                node.children.forEach(function(child) {
+                    count += countLeaves(child);
+                });
+            }
+            if (node._children) {
+                node._children.forEach(function(child) {
+                    count += countLeaves(child);
+                });
+            }
+            return count;
+        }
+    }
+    
     function darkenColor(color, percentage) {
         // Convert the color to RGB
         var r = parseInt(color.substr(1, 2), 16);
@@ -134,7 +153,14 @@ svg.attr("transform", d3.event.transform)
         var nodes = treeData.descendants(),
             links = treeData.descendants().slice(1);
 
-        nodes.forEach(function(d){ d.y = d.depth * 180});
+        nodes.forEach(function(d){ 
+            d.y = d.depth * 230;
+        });
+
+        var newHeight = height+countLeaves(root)*30;
+        console.log(newHeight)
+
+        treemap = d3.tree().size([newHeight, width]);
 
         var node = svg.selectAll('g.node')
             .data(nodes, function(d) {return d.id || (d.id = ++i); });
@@ -169,7 +195,14 @@ svg.attr("transform", d3.event.transform)
             .style("-moz-user-select", "none")  // Firefox
             .style("-ms-user-select", "none")  // Internet Explorer 10+
             .style("user-select", "none")  // Standard syntax
-            .text(function(d) { return d.data.name; });
+            .text(function(d) { 
+                var text = d.data.name;
+                var maxLength = 20;  // Set your maximum length here
+                if (text.length > maxLength) {
+                    text = text.substring(0, maxLength) + '...';
+                }
+                return text;
+            });
 
         var nodeUpdate = nodeEnter.merge(node);
 
@@ -244,15 +277,87 @@ svg.attr("transform", d3.event.transform)
             return path
         }
 
+        // function click(d) {
+        //     let nodeID=d.data['id'];
+        //     if (d.children) { // if the node has children
+        //         d._children = d.children; // move children to _children
+        //         d.children = null; // remove reference to children
+        //     } 
+        //     else if (d._children) { // if the node has _children
+        //         d.children = d._children; // move _children to children
+        //         d._children = null; // remove reference to _children
+        //         if (d.children) { // if the node now has children
+        //             d.children.forEach(function(child) {
+        //                 if (child.children) { // if a child has children
+        //                     child._children = child.children; // move children to _children
+        //                     child.children = null; // remove reference to children
+                            
+        //                 }
+        //             });
+        //         }
+        //         clickListener(nodeID); //replace with function later
+        //     }
+        //     else{
+        //         clickListener(nodeID);
+        //     }
+        //     update(d);
+        // }
         function click(d) {
-            if (d.children) {
-                d._children = d.children;
-                d.children = null;
-            } else {
-                d.children = d._children;
-                d._children = null;
+            let nodeID = d.data['id'];
+            if (d.children) { // if the node has children
+                d._children = d.children; // move children to _children
+                d.children = null; // remove reference to children
+            } 
+            else if (d._children) { // if the node has _children
+                d.children = d._children; // move _children to children
+                d._children = null; // remove reference to _children
+                if (d.children) { // if the node now has children
+                    d.children.forEach(function(child) {
+                        if (child.children) { // if a child has children
+                            child._children = child.children; // move children to _children
+                            child.children = null; // remove reference to children
+                        }
+                    });
+                }
+                clickListener(nodeID); //replace with function later
             }
+            else {
+                clickListener(nodeID);
+            }
+        
             update(d);
+        }
+        
+
+        function clickListener(nodeID){
+            console.log(nodeID);
+            let loadingPlaceholder=`
+                <p class="placeholder-glow"><span class="placeholder col-6 placeholder-lg"></span></p>
+                <p class="placeholder-glow"><span class="placeholder col-5"></span> <span class="placeholder col-5"></span> <span class="placeholder col-6"></span> <span class="placeholder col-3"></span></p>
+            `;
+            document.getElementById("nodeInfoContainer").innerHTML=loadingPlaceholder;
+
+            $.ajax({
+                url:"/ConceptMapInteractionAI/getMapInfo",
+                type:"POST",
+                data:{"nodeID":nodeID},
+                success: function(response){
+                    var nodeName=response["nodeName"];
+                    var nodeInfo=response["nodeInfo"];
+                    let appendedElement= `
+                        <h5 class="mb-3 mt-3">${nodeName}</h2>
+                        <p class="fs-6 text-justify">${nodeInfo}</p>
+                    `;
+                    document.getElementById("nodeInfoContainer").innerHTML=appendedElement;
+                },
+                error: function(){
+                    document.getElementById("nodeInfoContainer").innerHTML=`
+                        <div class="d-flex h-100 justify-content-center align-items-center">
+                            <p class="text-center fs-4">Error happened. Please <kbd>Click</kbd> or <kbd>tap</kbd> on the <b>node</b> in expert map again to get GPT's suggestions to write your essay better</p>
+                        </div>
+                    `
+                }
+            })
         }
         // function click(d) {
         //     if (d.parent) {
