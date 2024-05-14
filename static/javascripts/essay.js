@@ -1,65 +1,138 @@
-function saveEssay(){
+function saveEssay() {
     var saveButton = document.getElementById("saveButton");
+    var lastSaveTime = 0;
+
     // Add a click event listener to the button
     saveButton.addEventListener("click", function(event) {
         saveEssayHandler();
-        event.target.disabled = true;
-        // Enable the button after 1 second
-        setTimeout(function () {
-            event.target.disabled = false;
-        }, 5000);
     });
+
     document.addEventListener('keydown', e => {
+        var currentTime = new Date().getTime();
+
         if (e.ctrlKey && e.key === 's') {
+            // If less than 5 seconds have passed since the last Ctrl+S press, prevent the action
+            if (currentTime - lastSaveTime < 5000) {
+                e.preventDefault();
+                return;
+            }
+
             // Prevent the Save dialog to open
             e.preventDefault();
+
+            // Call the save handler
             saveEssayHandler();
-            // console.log('CTRL + S');
+
+            // Update the last save time
+            lastSaveTime = currentTime;
         }
-        });
+    });
 }
 
+
+// function saveEssayHandler(){
+//     let popup=displayProcessing();
+
+//     var essayContent = document.getElementById("essayContent");
+//     var essayTitle = document.getElementById("essayTitle");
+
+//             // Get the text inside the div
+//     var essayContent = essayContent.innerHTML;
+//     essayContent=essayContent.replace(/<div>/g, "\n")
+//     essayContent=essayContent.replace(/<\/div>/g, "")
+//     var essayTitle = essayTitle.textContent || essayTitle.innerText;
+
+//     // essayContent.replace(/<div>/g, "\n");
+//     // essayContent.replace(/<\/div>/g, "");
+//             // Log the text to the console
+//     console.log(essayContent);
+//     $.ajax({ 
+//         url: '/writingActivity1/save', 
+//         type: 'POST', 
+//         data: { 'essayContent': essayContent, 'essayTitle':essayTitle }, 
+//         success: function() { 
+//             displaySuccess(popup,"essay saved");
+//         }, 
+//         error: function(error) { 
+//             displayFailed(popup,"Failed to save");
+//         } 
+//     });
+     
+// }
+
 function saveEssayHandler(){
-    let popup=displayProcessing();
+    // let popup=displayProcessing();
+    notify('<div class="spinner-border spinner-border-sm" role="status"> <span class="visually-hidden">Loading...</span> </div> saving...')
+    var saveButton = document.getElementById("saveButton");
+    saveButton.disabled=true;
 
     var essayContent = document.getElementById("essayContent");
     var essayTitle = document.getElementById("essayTitle");
 
-            // Get the text inside the div
+    // Get the text inside the div
     var essayContent = essayContent.innerHTML;
     essayContent=essayContent.replace(/<div>/g, "\n")
     essayContent=essayContent.replace(/<\/div>/g, "")
     var essayTitle = essayTitle.textContent || essayTitle.innerText;
 
-    // essayContent.replace(/<div>/g, "\n");
-    // essayContent.replace(/<\/div>/g, "");
-            // Log the text to the console
+    // Log the text to the console
     console.log(essayContent);
+    // <div class="toast align-items-center" role="alert" aria-live="assertive" aria-atomic="true" id="successToast">
+    //         <div class="d-flex">
+    //           <div class="toast-body">
+    //             Hello, world! This is a toast message.
+    //           </div>
+    //           <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    //         </div>
+    //       </div>
     $.ajax({ 
         url: '/writingActivity1/save', 
         type: 'POST', 
         data: { 'essayContent': essayContent, 'essayTitle':essayTitle }, 
-        success: function(FlaskResponse) { 
-            console.log(FlaskResponse['saveStatus']);
-            if (FlaskResponse['saveStatus'] == true) {
-                // Create a popup element
-                displaySuccess(popup,"essay saved");
-            }
-            else{
-                displayFailed(popup,"Failed to save");
-            }
+        success: function() { 
+            // let notification = document.createElement('div');
+            // notification.className="toast p-3 bg-success";
+            // notification.setAttribute('role', 'alert');
+            // notification.setAttribute('aria-live', 'assertive');
+            // notification.setAttribute('aria-atomic', 'true');
+            // let dflex=document.createElement('div');
+            // dflex.className="d-flex"
+            // let toastBody=document.createElement('div');
+            // toastBody.textContent="saved";
+            // let closeButton=document.createElement('button');
+            // closeButton.className="btn-close me-2 m-auto"; closeButton.setAttribute("data-bs-dismiss","toast"); closeButton.setAttribute("aria-label","Close");
+            // dflex.appendChild(toastBody); dflex.appendChild(closeButton);
+            // notification.appendChild(dflex);
+
+            // toastContainer=document.getElementById("toastContainer")
+            // toastContainer.appendChild(notification)
+            // let notificationToast=bootstrap.Toast.getOrCreateInstance(notification)
+            // notificationToast.show();
+            document.getElementById("toastContainer").innerHTML="";
+            notify("saved",background="bg-success");
+            setTimeout(function () {
+                saveButton.disabled = false;
+            }, 5000);
         }, 
         error: function(error) { 
-            console.log(error); 
+            var toastElList = [].slice.call(document.querySelectorAll('.toast'))
+            var toastList = toastElList.map(function (toastEl) {
+                return new bootstrap.Toast(toastEl)
+            })
+            toastList.forEach(toast => toast.show()); // This shows the toast
+            $('.toast-body').html("Failed to save"); // This sets the message of the toast
         } 
-    }); 
+    });
 }
+
+
+
 
 function finalizeEssay(){
     var finalizeButton = document.getElementById("finalizeButton");
     finalizeButton.addEventListener("click", function() {
-        let popup=displayProcessing();
-
+        finalizeButton.disabled=true;
+        notify('<div class="spinner-border spinner-border-sm" role="status"> <span class="visually-hidden">Loading...</span> </div> finalizing...')
         var essayContent = document.getElementById("essayContent");
         var essayTitle = document.getElementById("essayTitle");
 
@@ -72,19 +145,15 @@ function finalizeEssay(){
             url: '/writingActivity1/finalize', 
             type: 'POST', 
             data: { 'essayContent': essayContent, 'essayTitle':essayTitle }, 
-            success: function(FlaskResponse) { 
-                console.log(FlaskResponse['finalizeStatus']);
-                if (FlaskResponse['finalizeStatus'] == true) {
-                    // Create a popup element
-                    displaySuccess(popup,"finalized");
+            success: function() {
+                document.getElementById('toastContainer').innerHTML="";
+                notify("success, redirecting... ",background="bg-success");
+                setTimeout(function () {
                     window.location.href = "/";
-                }
-                else{
-                    displayFailed(popup,"Failed");
-                }
+                }, 200);
             }, 
             error: function(error) { 
-                console.log(error); 
+                notify("failed");
             } 
         });
     });
@@ -93,7 +162,7 @@ function finalizeEssay(){
 
 function displayProcessing(){
     let popup = document.createElement('div');
-    popup.className='process-popup'
+    popup.className='rounded-pill bg-body-tertiary z-1'
 
     // Create a spinner element
     let spinner = document.createElement('div');

@@ -1,5 +1,6 @@
 from cmFunction import configFile
 
+from flask import session, current_app
 import warnings
 warnings.filterwarnings('ignore')
 from langchain.prompts import ChatPromptTemplate,PromptTemplate
@@ -11,18 +12,27 @@ from cmFunction.commonFunction import fetchToDict
 
 from langchain_openai import ChatOpenAI
 from MySQLdb._exceptions import OperationalError
-
+import json
 
 class cmExpertEssayClass:
-    def __init__(self,mysql=None):
-        self.expertEssayID=None
-        self.referenceEssay=None
-        self.content=None
+    def __init__(self,**kwargs):
+        self.expertEssayContent=None
+        if "expertEssayID" in kwargs:
+            self.expertEssayID=kwargs["expertEssayID"]
+        else:
+            self.expertEssayID=None
 
-        self.mysql=mysql
+        if "essayID" in kwargs:
+            self.referenceEssayID=kwargs["essayID"]
+        elif "activeEssay_AIInteraction" in session:
+            self.referenceEssayID=session["activeEssay_AIInteraction"]
+        else:
+            self.referenceEssay=None
+
+        self.mysql=current_app.config['database']
         self.llm = ChatOpenAI(openai_api_key=configFile.openAIConfig["openAIKey"],temperature=0,model="gpt-4")
 
-
+        #TODO: delete this later
         self.testOutput={
                     "context": [
                         "there is a bowl of noodles with meat and vegetables in it",
@@ -80,10 +90,11 @@ class cmExpertEssayClass:
         return outputFromGPT
 
     def _loadReferenceEssay(self,essayID):
-        self.referenceEssay=cmEssayClass(self.mysql)
-        self.referenceEssay._load(essayID)
-
+        self.referenceEssay=cmEssayClass(essayID=essayID)
+        self.referenceEssay._load()
+ 
     def outputParser(self,LLMOutput):
+        LLMOutput=self.testOutput #delete this later
         structure=LLMOutput["structure"]
         expertContent=LLMOutput["expertEssay"]
 
@@ -124,7 +135,7 @@ class cmExpertEssayClass:
         #query the database
         try:
             cur=self.mysql.connection.cursor()
-            cur.execute(f"select expertEssayID,expertEssayContent from cmexpertessay where essayID=%s",(1,))
+            cur.execute(f"select * from cmexpertessay where essayID=%s",(self.referenceEssayID,))
             self.mysql.connection.commit()
             expertEssay=cur.fetchall()
             expertEssayContainer=fetchToDict(cur,expertEssay,outputMany=False)
@@ -132,20 +143,34 @@ class cmExpertEssayClass:
             expertEssay=expertEssayContainer
         except OperationalError as e:
             print("error: "+str(e))
-            print(e)
-        
-        print(expertEssay["expertEssayContent"].replace("\\n","\n"))
-
-        
 
         #if there is no, do generation function
-        #maybe do the reverse.. more resource friendly
-        # self._generateExpertEssay()
-        structure=self.testOutput
-        subtitles,info,expertContentItems=self.outputParser(structure)
-        print(subtitles,info,expertContentItems)
-        # return parsedStructure
-        return expertEssay["expertEssayContent"].replace("\\n","<br><br>")
-    
-        #else, load value from database
+        if expertEssay is None:
+            # structure=self._generateExpertEssay() #TODO: use this instead
+            structure=self.testOutput #TODO: delete this later
+            subtitles,info,expertEssayContent=self.outputParser(structure)
+            # print(subtitles,info,expertEssayContent)
+
+            # save to database
+            try:
+                cur=self.mysql.connection.cursor()
+                cur.execute(f"insert into cmexpertessay (essayID,subtitles,expertEssayContent) values(%s,%s,%s);",(self.referenceEssayID,json.dumps(subtitles),json.dumps(expertEssayContent),))
+                #TODO: save info to nodeInfo
+                self.mysql.connection.commit()
+                cur.close()
+            # return parsedStructure
+            except OperationalError as e:
+                print("error: "+str(e))
+
+            # return expertEssay["expertEssayContent"].replace("\\n","<br><br>")
+        else:
+            expertEssayContent=json.loads(expertEssay["expertEssayContent"])
+            expertEssayID=expertEssay["expertEssayID"]
+        
+        #register the value
+        self.expertEssayContent=expertEssayContent
+        self.expertEssayID=expertEssayID
+        print(self.expertEssayID)
+
+        
 

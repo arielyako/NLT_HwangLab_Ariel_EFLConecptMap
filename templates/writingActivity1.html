@@ -13,6 +13,14 @@
             albumBrowse_essayWriting1();
             countWords();
         };
+        document.addEventListener('paste', function(e) {
+            // Prevent the default paste action
+            e.preventDefault();
+
+            // Additional handling code here
+            notify("don't try to paste here!",background="bg-danger")
+        });
+
     </script>
 
     {%if album.albumID is none%}
@@ -20,6 +28,12 @@
     {%else%}
         {%set haveAlbumWindowButtonStat=''%}
     {%endif%}
+
+    <style>
+        #essayContent > * {
+            margin: 10px;
+        }
+    </style>
 </head>
 <body>
     {% include "navbar.html" %}
@@ -58,7 +72,7 @@
                 
             </div>
             <div class="row">
-                <div contenteditable="true" id="essayContent" class="form-control essay-writing-body" oninput="countWords()" placeholder="Start to write your essay here..." spellcheck="false">{%if essayContent is not none%}{{essayContent|safe}}{%endif%}</div>
+                <div contenteditable="plaintext-only" id="essayContent" class="form-control essay-writing-body" oninput="countWords()" placeholder="Start to write your essay here..." spellcheck="false">{%if essayContent is not none%}{{essayContent|safe}}{%endif%}</div>
             </div>
             <div class="row">
                 <div class="d-grid gap-2 d-md-flex justify-content-md-end">
@@ -77,6 +91,10 @@
             </div>
                             
         </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer">
+        
     </div>
             <!-- Modal -->
 

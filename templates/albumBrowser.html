@@ -22,13 +22,13 @@
 
             <a href="/newAlbum" class="btn btn-primary d-md-none position-fixed bottom-0 z-3 mb-3 w-auto start-50 translate-middle-x shadow"><i class="bi bi-journal-album"></i>+ new album</button>
             
-            {%for album in albumList%}
+            {%-for album in albumList-%}
                 <a href="/loadAlbum?albumID={{album['albumID']}}"><div class="card clickable-card h-100" title="{{album['albumName']}}" data-bs-toggle="modal" data-bs-target="#modelLoadingNotification"  id="albums" albumid="{{album['albumID']}}">
-                    {%if album['photoDirectory']%}
-                        <img class="card-img-top object-fit-cover album-cover" src="{{album['photoDirectory']}}" alt="Card image cap">
-                    {%else%}
-                        <img class="card-img-top object-fit-cover album-cover" src="https://i.redd.it/vjq21zpzqr491.png" alt="Card image cap">
-                    {%endif%}
+                    {%-if album['photoDirectory']-%}
+                        <img class="card-img-top object-fit-cover album-cover rounded" src="{{album['photoDirectory']}}" alt="Card image cap">
+                    {%-else-%}
+                        <img class="card-img-top object-fit-cover album-cover rounded" src="https://i.redd.it/vjq21zpzqr491.png" alt="Card image cap">
+                    {%-endif-%}
 
                     <div class="card-img-overlay album-cover d-flex flex-column justify-content-end darken-bg cover-hover-effect1 pb-4">
                         <h4 class="card-title text-white text-truncate">
@@ -39,14 +39,14 @@
                         </p>
                     </div>
                 </div></a>
-            {%endfor%}
+            {%-endfor-%}
         </div>
-        {%else%}
+        {%-else-%}
             <div class="d-flex flex-column justify-content-center align-items-center vh-100">
                 <img src="{{url_for('static', filename='/resources/images/fuuka.png')}}" style="height:300px; width:auto; display:block !important; align-items: center;">
                 <p style="font-size:24pt; text-align:center; display:block !important;">You have no album yet, you can start making your album by&nbsp<a href="/newAlbum" style="color:rgb(109, 172, 214)">clicking here</a></p>
             </div>
-        {%endif%}
+        {%-endif-%}
         
     </div>
 

@@ -1,5 +1,5 @@
 from cmFunction import configFile
-from flask import Response
+from flask import Response,current_app
 import warnings
 warnings.filterwarnings('ignore')
 import json
@@ -8,10 +8,14 @@ from flask import session
 from cmFunction.commonFunction import fetchToDict 
 from MySQLdb._exceptions import OperationalError
 
+from cmFunction.expertEssay import cmExpertEssayClass
+
 class expertConceptMapClass:
-    def __init__(self,mysql=None):
-        self.mysql=mysql
+    def __init__(self,node=None):
+        self.mapID=None
+        self.mysql=current_app.config["database"]
         self.essayID=session["activeEssay_AIInteraction"]
+        self.node=None
         
         # try:
         #     cur=self.mysql.connection.cursor()
@@ -28,12 +32,19 @@ class expertConceptMapClass:
         self.expertEssayID=1
         #TODO:
         #query the database to get the expertEssayID from essayID
+        self.expertEssay=cmExpertEssayClass()
+        self.expertEssay._new_load()
         #after fixing the essay object, call essay object here instead
+    
+    def generateMap(self):
+        pass
+
     def _new_load(self):
+        
         #query the database
         try:
             cur=self.mysql.connection.cursor()
-            cur.execute(f"select mapID,mapData from cmexpert where expertEssayID=%s",(self.expertEssayID,))
+            cur.execute(f"select mapID,mapData from cmexpert where expertEssayID=%s",(self.expertEssay.expertEssayID,))
             self.mysql.connection.commit()
             expertConceptMap=cur.fetchall()
             expertConceptMapContainer=fetchToDict(cur,expertConceptMap,outputMany=False)
@@ -44,6 +55,7 @@ class expertConceptMapClass:
             print(e)
         
         self.mapID=expertConceptMap["mapID"]
+        
 
         try:
             self.mapData=json.loads(expertConceptMap["mapData"])
@@ -60,7 +72,7 @@ class nodeClass:
         #query the database
         try:
             cur=self.mysql.connection.cursor()
-            cur.execute(f"select nodeName,nodeInfo from cmexpertinfo where mapID=%s and nodeID=%s",(session["expertMapID"],self.nodeID,))
+            cur.execute(f"select nodeName,nodeInfo from cmexpertinfo where mapID=(select mapID from cmexpert where expertEssayID=(select expertEssayID from cmexpertessay where essayID=%s)) and nodeID=%s",(session["activeEssay_AIInteraction"],self.nodeID,))
             self.mysql.connection.commit()
             nodeInfo=cur.fetchall()
             nodeInfoContainer=fetchToDict(cur,nodeInfo,outputMany=False)

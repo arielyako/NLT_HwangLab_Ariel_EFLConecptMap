@@ -1,10 +1,11 @@
-from flask import Flask, render_template, request, session, redirect, url_for,jsonify,current_app
+from flask import Flask, render_template, request, session, redirect, url_for,jsonify,current_app,Response
 from MySQLdb._exceptions import OperationalError
 import time
 import json
 import datetime
 from cmFunction.commonFunction import fetchToDict, imageDataHandling
 from cmFunction.album_photo import cmAlbumClass
+import re
 
 # def fetchToDict(cur,fetch):
 #     container=[]
@@ -35,24 +36,29 @@ class cmEssayClass:
         self.essayStatus=None
         self.album=None
     
+    def __call__(self,essayStatus=("working","finalized",)):
+        return self._browse(essayStatus)
+
     def writeEssay(self):
         title=self.essayTitle
         content=self.essayContent
         return title,content
 
     def _save(self,essayTitle,essayContent):
+        essayTitle=self._cleanText(essayTitle)
+        essayContent=self._cleanText(essayContent)
         try:
             cur=self.mysql.connection.cursor()
             cur.execute(f"insert into cmessay_version (essayID,essayTitle,essayContent) values (%s, %s, %s)",(self.essayID,essayTitle,essayContent))
             self.mysql.connection.commit()
             cur.close()
-            status=True
+            time.sleep(1)
+            return Response(status=204)
         except OperationalError as e:
             print("error: "+str(e))
-            status=False
-        time.sleep(1)
-
-        return jsonify({'saveStatus':status})
+            time.sleep(1)
+            return e
+        
 
     def _browse(self,essayStatus):
         try:
@@ -132,21 +138,16 @@ class cmEssayClass:
         self.album=None
     
     def _finalize(self,essayTitle,essayContent):
-        saveB4Finalize=self._save(essayTitle,essayContent)
-        if saveB4Finalize.json["saveStatus"]==True:
-            try:
-                cur=self.mysql.connection.cursor()
-                cur.execute(f"update cmessay set essayStatus=%s where essayID=%s",("finalized",self.essayID))
-                self.mysql.connection.commit()
-                cur.close()
-                status=True
-            except OperationalError as e:
-                print("error: "+str(e))
-                status=False
-        else:
-            status=False
-
-        return jsonify({"finalizeStatus":status})
+        try:
+            self._save(essayTitle,essayContent)
+            cur=self.mysql.connection.cursor()
+            cur.execute(f"update cmessay set essayStatus=%s where essayID=%s",("finalized",self.essayID))
+            self.mysql.connection.commit()
+            cur.close()
+            return Response(status=204)
+        except OperationalError as e:
+            print("error: "+str(e))
+            return e
     
     def _unfinalize(self):
         try:
@@ -162,12 +163,11 @@ class cmEssayClass:
         self.essayTitle=None
         self.essayContent=None
         self.essayStatus=None
-
-    def autoSave(self):
-        pass
-
-    def displayEssay(self):
-        return "test bro"
+    
+    def _cleanText(self,text):
+        htmlTags=re.compile("<.*?>|&[a-z]+;")
+        cleanedtext=re.sub(htmlTags,'',text)
+        return cleanedtext
     
     def _selectAlbum(self,albumID):
         try:

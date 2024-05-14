@@ -31,6 +31,7 @@ class cmUserClass():
     def _logout(self):
         session.pop("username",None)
         session['logged_in']=False
+        session.clear()
     
     def _toggleTheme(self):
             if session["userTheme"]=="dark":

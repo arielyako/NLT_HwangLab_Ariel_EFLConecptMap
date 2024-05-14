@@ -7,7 +7,6 @@ from cmFunction.commonFunction import showDIV
 import os
 import json
 
-
 from cmFunction import configFile
 
 from cmFunction.userSessions import cmUserClass
@@ -17,17 +16,22 @@ from cmFunction.expertEssay import cmExpertEssayClass
 from cmFunction.conceptMap import nodeClass, expertConceptMapClass
 
 from cmFunction.guidedInteraction import cmGuidedInteractionHandlerClass,cmGuidedInteractionClass
-
 import concurrent.futures
 
 app = Flask(__name__)
 app.config['SECRET_KEY']=configFile.flaskAppConfig["secretKey"]
+
+app.jinja_env.trim_blocks = True
+app.jinja_env.lstrip_blocks = True
 
 #database configurations
 app.config['MYSQL_HOST']=configFile.databaseConfiguration["dbHost"]
 app.config['MYSQL_USER']=configFile.databaseConfiguration["dbUser"]
 app.config['MYSQL_PASSWORD']=configFile.databaseConfiguration["password"]
 app.config['MYSQL_DB']=configFile.databaseConfiguration["database"]
+# app.config['SESSION_COOKIE_SAMESITE'] = "Lax"
+
+
 
 #file storage configuration
 app.config['UPLOAD_FOLDER'] = configFile.fileStorageConfig["rootFolder"]
@@ -37,21 +41,23 @@ app.config['UPLOAD_FOLDER'] = configFile.fileStorageConfig["rootFolder"]
 mysql=MySQL(app)
 app.config["database"]=mysql
 
-
 print("app has been started")
 
 
 
 #utilities
 
-@app.before_request
-def make_session_permanent():
-    session.permanent = False
+# @app.before_request
+# def make_session_permanent():
+#     session.permanent = False
 
 @app.before_request
 def checkLogin():
     if "logged_in" not in session or session['logged_in']==False:
-        redirect(url_for('login'))
+        if not request.path.startswith('/static') and request.endpoint != 'login':
+            return redirect(url_for('login'))
+
+
 
 @app.route('/cmphotos/<filename>')
 def retreiveImage(filename):
@@ -190,7 +196,7 @@ def writingActivity1():
 @app.route('/writingActivity1/save',methods=["GET","POST"])
 def essaySave():
     if request.method=="POST":
-        cmEssay=cmEssayClass()
+        cmEssay=cmEssayClass()  
         return cmEssay._save(request.form.get('essayTitle'),request.form.get('essayContent'))
 
 @app.route('/essayBrowserWrite',methods=["GET"])
@@ -230,7 +236,7 @@ def photoViewingWindowHandler():
 
 
 
-
+#concept map activity
 
 @app.route('/essayBrowserMap',methods=["GET"])
 def essayBrowserMap():
@@ -255,7 +261,7 @@ def loadEssay_conceptMapInteractionAI():
     cmEssay._load()
     return jsonify({'essayTitle':cmEssay.essayTitle,"essayContent":showDIV(cmEssay.essayContent),"essayCover":cmEssay.album.coverPhoto})
 
-@app.route('/ConceptMapInteractionAI/loadConceptMap',methods=["GET"])
+@app.route('/ConceptMapInteractionAI/loadConceptMap',methods=["GET","POST"])
 def loadConceptMap():
     testVar={
             "name": "my favorite food in kura sushi","color":"#3cb55c","id":"e0",
@@ -277,10 +283,11 @@ def loadConceptMap():
                     ] }
             ]
         }
+    time.sleep(3)
     session["mapID"]=1
     return jsonify({'conceptMap':json.dumps(testVar)})
 
-@app.route('/ConceptMapInteractionAI/loadExpertConceptMap',methods=["GET"])
+@app.route('/ConceptMapInteractionAI/loadExpertConceptMap',methods=["GET","POST"])
 def loadExpertConceptMap():
     expertConceptMap=expertConceptMapClass(mysql)
     expertConceptMap._new_load()
@@ -314,14 +321,15 @@ def newGuidedInteraction():
 @app.route("/testRoute3",methods=["POST","GET"])
 def testroute3():
     selectedID=request.args['id']
-    expertEssay=cmExpertEssayClass(mysql)
+    expertEssay=cmExpertEssayClass()
     expertEssay._loadReferenceEssay(selectedID)
     return expertEssay._generateExpertEssay()
     
 @app.route("/testRoute4",methods=["POST","GET"])
 def testroute4():
-    expertEssay=cmExpertEssayClass(mysql)
-    return expertEssay._new_load()
+    expertEssay=cmExpertEssayClass()
+    expertEssay._new_load()
+    return expertEssay.expertEssayContent
 
 @app.route("/ConceptMapInteractionAI/getMapInfo",methods=["POST"])
 def getMapInfo():
@@ -332,8 +340,11 @@ def getMapInfo():
 
 @app.route("/ConceptMapInteractionAI/loadNote",methods=["GET"])
 def loadNote():
+    session["kntl"]="test"
     note={"introduction":"test", "the noodle bowl":None, "the green tea":None, "the red soup":None, "conclusion":None}
     return json.dumps(note)
 
 
-
+@app.route("/test10",methods=["GET"])
+def testtest():
+    return jsonify(session)

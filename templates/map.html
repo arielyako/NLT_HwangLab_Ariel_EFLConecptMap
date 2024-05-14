@@ -6,6 +6,12 @@
     <script src="https://d3js.org/d3.v5.min.js"></script>
     <script src="{{ url_for('static', filename='javascripts/d3CTreemapper.js') }}"></script>
     <script src="{{ url_for('static', filename='javascripts/guidedInteraction.js') }}"></script>
+    <style>
+        #essayPane > * {
+            margin: 10px;
+        }
+
+    </style>
 </head>
 
 <body>
@@ -282,9 +288,10 @@
             loadGuidedInteraction();
             newGuidedInteraction();
             loadEssay();
-            loadConceptMap();
             loadExpertConceptMap();
+            loadConceptMap();
             loadNote();
+            
 
             // Check if the browser supports Web Workers
         //     if (window.Worker) {

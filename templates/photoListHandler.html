@@ -15,12 +15,12 @@
             </div> -->
         </div>
         <div class="card-body">
-            <p class="card-text" contenteditable="true" style="height:100px; overflow-y: auto;" id="photoDescription-{{photo.photoID}}">
-                {%if photo.photoDescription_byStudent%}
+            <p class="card-text" contenteditable="plaintext-only" style="height:100px; overflow-y: auto;" id="photoDescription-{{photo.photoID}}">
+                {%-if photo.photoDescription_byStudent-%}
                     {{photo.photoDescription_byStudent}}
-                {%else%}
+                {%-else-%}
                     {{photo.photoDescription_byModel}}
-                {%endif%}
+                {%-endif-%}
             </p>
 
             <!-- buttons -->
