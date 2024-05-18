@@ -341,7 +341,7 @@ def getMapInfo():
 @app.route("/ConceptMapInteractionAI/loadNote",methods=["GET"])
 def loadNote():
     session["kntl"]="test"
-    note={"introduction":"test", "the noodle bowl":None, "the green tea":None, "the red soup":None, "conclusion":None}
+    note={"introduction":"<li>test</li>", "the noodle bowl":None, "the green tea":None, "the red soup":None, "conclusion":None}
     return json.dumps(note)
 
 

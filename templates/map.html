@@ -60,11 +60,11 @@
                                 aria-selected="true">Your essay</button>
                         </li>
 
-                        <li class="nav-item" role="presentation">
+                        <!-- <li class="nav-item" role="presentation">
                             <button class="nav-link" id="interacionButton" data-bs-toggle="tab"
                                 data-bs-target="#interactionPane" type="button" role="tab"
                                 aria-controls="interactionPane" aria-selected="true">Interaction</button>
-                        </li>
+                        </li> -->
                         
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" id="notesButton" data-bs-toggle="tab" data-bs-target="#notePane"
@@ -91,7 +91,7 @@
                     </div>
 
                     <!-- interaction pane -->
-                    <div class="tab-pane fade p-0 " id="interactionPane" role="tabpanel" aria-labelledby="interacionButton" tabindex="0">
+                    <!-- <div class="tab-pane fade p-0 " id="interactionPane" role="tabpanel" aria-labelledby="interacionButton" tabindex="0">
                         <div class="overflow-auto d-none AIInteraction-paneGroup" id="guidedInteractionContainer">
                             try your best to answer these questions and suggestions  
                             <div class="card add-essay clickable-card w-100" id="newGuidedInteraction">
@@ -125,7 +125,7 @@
                                 </div>
                            {%endfor%}
                         </div>
-                    </div>
+                    </div> -->
 
                     <!-- free note pane -->
                     <div class="tab-pane fade" id="notePane" role="tabpanel" aria-labelledby="notesButton" tabindex="0">
@@ -243,17 +243,104 @@
 
                             // Create the accordion body
                             let accordionBody = document.createElement("div");
-                            accordionBody.className = "accordion-body p-0";
+                            accordionBody.className = "accordion-body p-2";
+
+                            let interactionAll=document.createElement("div")
+                            let AIheader=document.createElement("div")
+                            AIheader.className="d-flex align-items-center justify-content-center text-secondary mt-4";
+                            let AIheaderText=document.createElement("span");
+                            AIheaderText.className="fs-6 mb-1";
+                            AIheaderText.innerHTML='<i class="bi bi-cpu-fill"></i> AI questions';
+                            AIheader.appendChild(AIheaderText);
+
+                            accordionBody.appendChild(AIheader);
+
+                            //create the form
+                            for(let i=0;i<3;i++){
+                                //form header
+                                let interactionContainer=document.createElement("div");
+                                interactionContainer.className="p-3 rounded-3 mb-2 bg-body-tertiary AIInteractionContainer"
+                                interactionContainer.innerText="hello, this is a question"
+                                //create the textarea
+                                let textArea=document.createElement("textarea");
+                                textArea.placeholder="write your answer here...";
+                                textArea.className= "form-control mt-2";
+                                interactionContainer.appendChild(textArea);
+                                //append the child
+                                // interactionAll.appendChild(interactionContainer)
+                                accordionBody.appendChild(interactionContainer);
+                            }
+
 
                             // Create the editable div inside the accordion body
-                            let editableDiv = document.createElement("div");
-                            editableDiv.className = "p-3";
+                            let freeNoteHeader=document.createElement("div")
+                            freeNoteHeader.className="d-flex align-items-center justify-content-center text-secondary mt-4";
+                            let freeNoteHeaderText=document.createElement("span");
+                            freeNoteHeaderText.className="fs-6 mb-1";
+                            freeNoteHeaderText.innerHTML='<i class="bi bi-card-list"></i> free note';
+                            freeNoteHeader.appendChild(freeNoteHeaderText);
+
+                            // let editableDiv = document.createElement("ul");
+                            // editableDiv.className = "p-3 border rounded-2 mb-5";
+                            // editableDiv.style="min-height:100px;";
+                            // editableDiv.contentEditable = "true";
+                            // editableDiv.setAttribute("placeholder", "<li>Start to write your note here...</li>");
+                            // editableDiv.id="noteContent"+idx;
+                            // editableDiv.textContent=value;
+                            // editableDiv.addEventListener("paste", function(e) {
+                            //     // cancel paste
+                            //     e.preventDefault();
+
+                            //     // get text representation of clipboard
+                            //     var text = (e.originalEvent || e).clipboardData.getData('text/plain');
+
+                            //     // insert text manually
+                            //     document.execCommand("insertHTML", false, text);
+                            // });
+                            // editableDiv.appendChild(document.createElement("li"))
+
+
+                            let editableDiv = document.createElement("ul");
+                            editableDiv.style="min-height:100px;";
+                            editableDiv.className="border py-3 rounded-2 text-break"
                             editableDiv.contentEditable = "true";
                             editableDiv.setAttribute("placeholder", "Start to write your note here...");
                             editableDiv.id="noteContent"+idx;
-                            editableDiv.textContent=value;
+
+                            if(value){
+                                editableDiv.innerHTML = value;
+                            }
+                            else{
+                                let li=document.createElement("li")
+                                li.innerText="what concept you want to include? what do you want to explain about that?"
+                                editableDiv.appendChild(li)
+                            }
+
+                            editableDiv.addEventListener("paste", function(e) {
+                                // cancel paste
+                                e.preventDefault();
+
+                                // get text representation of clipboard
+                                var text = (e.originalEvent || e).clipboardData.getData('text/plain');
+
+                                // insert text manually
+                                document.execCommand("insertHTML", false, text);
+                            });
+
+                            let observer = new MutationObserver(function(mutations) {
+                                mutations.forEach(function(mutation) {
+                                    if (!editableDiv.hasChildNodes()) {
+                                        editableDiv.appendChild(document.createElement("li"));
+                                    }
+                                });
+                            });
+
+                            observer.observe(editableDiv, { childList: true });
+
 
                             // Append the editable div to the accordion body
+                            
+                            accordionBody.appendChild(freeNoteHeader);
                             accordionBody.appendChild(editableDiv);
 
                             // Append the accordion body to the accordion collapse div
@@ -285,8 +372,8 @@
 
         window.onload=function(){
 
-            loadGuidedInteraction();
-            newGuidedInteraction();
+            // loadGuidedInteraction();
+            // newGuidedInteraction();
             loadEssay();
             loadExpertConceptMap();
             loadConceptMap();
