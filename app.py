@@ -13,7 +13,8 @@ from cmFunction.userSessions import cmUserClass
 from cmFunction.essay import cmEssayClass
 from cmFunction.album_photo import cmAlbumClass,cmPhotoClass
 from cmFunction.expertEssay import cmExpertEssayClass
-from cmFunction.conceptMap import nodeClass, expertConceptMapClass
+from cmFunction.conceptMap import nodeClass, expertConceptMapClass, conceptMapClass
+from cmFunction.note import noteClass
 
 from cmFunction.guidedInteraction import cmGuidedInteractionHandlerClass,cmGuidedInteractionClass
 import concurrent.futures
@@ -66,6 +67,12 @@ def retreiveImage(filename):
 
 
 
+
+
+
+
+
+
 #user and home
 @app.route('/')
 def home():
@@ -95,6 +102,13 @@ def logout():
     cmUser=cmUserClass()
     cmUser._logout()
     return redirect(url_for("login"))
+
+
+
+
+
+
+
 
 
 
@@ -166,7 +180,7 @@ def setCover():
 
 @app.route('/albumCompose/updateAlbumName',methods=["GET","POST"])
 def updateAlbumName():
-    cmAlbum=cmAlbumClass(mysql)
+    cmAlbum=cmAlbumClass()
     if request.method=="POST":
         return cmAlbum._updateAlbumName(request.form.get('albumName'))
 
@@ -176,6 +190,13 @@ def deletePhoto():
         targetedPhotoID=int(request.form.get('targetedPhotoID'))
         cmphoto=cmPhotoClass(photoID=targetedPhotoID)
         return cmphoto._deletePhoto()
+
+
+
+
+
+
+
 
 
 
@@ -232,6 +253,26 @@ def selectAlbum():
 def photoViewingWindowHandler():
     cmEssay=cmEssayClass()
     return render_template('photoViewingWindowHandler.html',album=cmEssay.album)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -294,22 +335,22 @@ def loadExpertConceptMap():
     session["expertMapID"]=expertConceptMap.mapID
     return jsonify({'expertConceptMap':json.dumps(expertConceptMap.mapData)})
 
-@app.route('/ConceptMapInteractionAI/loadGuidedInteraction',methods=["POST","GET"])
-def loadGuidedInteraction():
-    if request.method=="GET":
-        cmGuidedInteractionHandler=cmGuidedInteractionHandlerClass(mysql)
-        guidedInteractionList=cmGuidedInteractionHandler._new_load(session["activeEssay_AIInteraction"]) #instead of passing from js, use session variable instead
-        return jsonify({"guidedInteractions":guidedInteractionList})
+# @app.route('/ConceptMapInteractionAI/loadGuidedInteraction',methods=["POST","GET"])
+# def loadGuidedInteraction():
+#     if request.method=="GET":
+#         cmGuidedInteractionHandler=cmGuidedInteractionHandlerClass(mysql)
+#         guidedInteractionList=cmGuidedInteractionHandler._new_load(session["activeEssay_AIInteraction"]) #instead of passing from js, use session variable instead
+#         return jsonify({"guidedInteractions":guidedInteractionList})
 
-@app.route('/ConceptMapInteractionAI/saveGuidedInteractionAnswer',methods=["POST"])
-def saveGuidedInteractionAnswer():
-    if request.method=="POST":
-        targetedGuidedInteractionId=int(request.form.get('guidedInteractionID'))
-        answer=request.form.get('guidedInteractionAnswer')
+# @app.route('/ConceptMapInteractionAI/saveGuidedInteractionAnswer',methods=["POST"])
+# def saveGuidedInteractionAnswer():
+#     if request.method=="POST":
+#         targetedGuidedInteractionId=int(request.form.get('guidedInteractionID'))
+#         answer=request.form.get('guidedInteractionAnswer')
 
-        cmGuidedInteraction=cmGuidedInteractionClass(targetedGuidedInteractionId,None,answer,mysql)
+#         cmGuidedInteraction=cmGuidedInteractionClass(targetedGuidedInteractionId,None,answer,mysql)
         
-        return cmGuidedInteraction._saveAnswer()
+#         return cmGuidedInteraction._saveAnswer()
 
 @app.route('/ConceptMapInteractionAI/newGuidedInteraction',methods=["GET"])
 def newGuidedInteraction():
@@ -340,9 +381,9 @@ def getMapInfo():
 
 @app.route("/ConceptMapInteractionAI/loadNote",methods=["GET"])
 def loadNote():
-    session["kntl"]="test"
-    note={"introduction":"<li>test</li>", "the noodle bowl":None, "the green tea":None, "the red soup":None, "conclusion":None}
-    return json.dumps(note)
+    smartNote=noteClass()
+    smartNote._new_load()
+    return json.dumps(smartNote.noteContent)
 
 
 @app.route("/test10",methods=["GET"])

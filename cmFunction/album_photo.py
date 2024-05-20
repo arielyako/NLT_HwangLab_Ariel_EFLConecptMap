@@ -38,7 +38,8 @@ class cmAlbumClass:
         self.processor=None
     
     def _initializeModel(self):
-        if self.model is None and self.processor is None:
+        # if self.model is None and self.processor is None:
+        if "imageCaptionModel" not in current_app.config or "imageProcessor" not in current_app.config:
             current_dir = os.path.dirname(os.path.realpath(__file__))
 
             # Specify the path to the model
@@ -47,8 +48,10 @@ class cmAlbumClass:
 
             with tqdm(total=2, desc="Loading model", ncols=70) as pbar:
                 self.processor=BlipProcessor.from_pretrained(processorPath)
+                current_app.config["imageProcessor"]=self.processor
                 pbar.update(1)
                 self.model=BlipForConditionalGeneration.from_pretrained(modelPath).to(self.device)
+                current_app.config["imageCaptionModel"]=self.model
                 pbar.update(1)
     
     def _browse(self,albumStatus):
@@ -147,11 +150,11 @@ class cmAlbumClass:
         if (self.processor is None) or (self.model is None):
             self._initializeModel()
 
-        inputs = self.processor(photoFile, return_tensors="pt").to(self.device)
+        inputs = current_app.config["imageProcessor"](photoFile, return_tensors="pt").to(self.device)
 
         #generate output with model
-        out = self.model.generate(**inputs)
-        imageDescription=self.processor.decode(out[0], skip_special_tokens=True)
+        out = current_app.config["imageCaptionModel"].generate(**inputs)
+        imageDescription=current_app.config["imageProcessor"].decode(out[0], skip_special_tokens=True)
 
         return imageDescription
     

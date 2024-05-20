@@ -87,6 +87,9 @@
                     url:'/albumCompose/updateAlbumName',
                     type:'POST',
                     data:{'albumName':albumName},
+                    succcess:function(){
+                        notify("album name changed","bg-success")
+                    },
                     error: function(error) { 
                         console.log(error['errorMessage']); 
                     }
@@ -139,6 +142,7 @@
                         cancelButton.disabled=false;
                         deleteButton.disabled=false;
                         saveButton.innerHTML='<i cl ass="bi bi-floppy2"></i> save</button>';
+                        notify("edit saved","bg-success");
                     },
                     error: function(error) { 
                         console.log(error['errorMessage']); 

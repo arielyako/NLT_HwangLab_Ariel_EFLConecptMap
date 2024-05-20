@@ -159,6 +159,9 @@
                     document.getElementById("mapPlaceholder1").remove();
                     conceptMap=JSON.parse(response["conceptMap"]);
                     treeGraphing("#mapContainer", conceptMap)
+                },
+                error:function(){
+                    document.getElementById("mapContainer").innerHTML="failed to load map, please contact the teacher"
                 }
             });
         }
@@ -172,6 +175,9 @@
                     expertConceptMap=JSON.parse(response["expertConceptMap"]);
                     console.log(expertConceptMap)
                     treeGraphing("#mapContainer2", expertConceptMap)
+                },
+                error:function(){
+                    document.getElementById("mapContainer2").innerHTML="failed to load map, please contact the teacher"
                 }
             });
         }

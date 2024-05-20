@@ -23,9 +23,13 @@ class cmExpertEssayClass:
             self.expertEssayID=None
 
         if "essayID" in kwargs:
-            self.referenceEssayID=kwargs["essayID"]
+            # self.referenceEssayID=kwargs["essayID"]
+            self.referenceEssay=cmEssayClass(essayID=kwargs["essayID"])
+            self.referenceEssay._load()
         elif "activeEssay_AIInteraction" in session:
-            self.referenceEssayID=session["activeEssay_AIInteraction"]
+            # self.referenceEssayID=session["activeEssay_AIInteraction"]
+            self.referenceEssay=cmEssayClass(essayID=session["activeEssay_AIInteraction"])
+            self.referenceEssay._load()
         else:
             self.referenceEssay=None
 
@@ -94,7 +98,7 @@ class cmExpertEssayClass:
         self.referenceEssay._load()
  
     def outputParser(self,LLMOutput):
-        LLMOutput=self.testOutput #delete this later
+        # LLMOutput=self.testOutput #delete this later
         structure=LLMOutput["structure"]
         expertContent=LLMOutput["expertEssay"]
 
@@ -135,7 +139,7 @@ class cmExpertEssayClass:
         #query the database
         try:
             cur=self.mysql.connection.cursor()
-            cur.execute(f"select * from cmexpertessay where essayID=%s",(self.referenceEssayID,))
+            cur.execute(f"select * from cmexpertessay where essayID=%s",(self.referenceEssay.essayID,))
             self.mysql.connection.commit()
             expertEssay=cur.fetchall()
             expertEssayContainer=fetchToDict(cur,expertEssay,outputMany=False)
@@ -146,15 +150,17 @@ class cmExpertEssayClass:
 
         #if there is no, do generation function
         if expertEssay is None:
-            # structure=self._generateExpertEssay() #TODO: use this instead
-            structure=self.testOutput #TODO: delete this later
+            structure=self._generateExpertEssay() #TODO: use this instead
+            # structure=self.testOutput #TODO: delete this later
             subtitles,info,expertEssayContent=self.outputParser(structure)
             # print(subtitles,info,expertEssayContent)
 
             # save to database
             try:
                 cur=self.mysql.connection.cursor()
-                cur.execute(f"insert into cmexpertessay (essayID,subtitles,expertEssayContent) values(%s,%s,%s);",(self.referenceEssayID,json.dumps(subtitles),json.dumps(expertEssayContent),))
+                cur.execute(f"insert into cmexpertessay (essayID,subtitles,info,expertEssayContent) values(%s,%s,%s,%s);",(self.referenceEssay.essayID,json.dumps(subtitles),json.dumps(info),json.dumps(expertEssayContent),))
+                cur.execute("SELECT LAST_INSERT_ID()") #use SELECT_LAST_ID() to get the new ID
+                expertEssayID = cur.fetchone()[0]
                 #TODO: save info to nodeInfo
                 self.mysql.connection.commit()
                 cur.close()
@@ -166,11 +172,15 @@ class cmExpertEssayClass:
         else:
             expertEssayContent=json.loads(expertEssay["expertEssayContent"])
             expertEssayID=expertEssay["expertEssayID"]
+            subtitles=json.loads(expertEssay["subtitles"])
+            info=json.loads(expertEssay["info"]) if expertEssay["info"] else None
         
         #register the value
         self.expertEssayContent=expertEssayContent
         self.expertEssayID=expertEssayID
-        print(self.expertEssayID)
+        self.subtitles=subtitles
+        self.info=info
+        # print(self.expertEssayID)
 
         
 
