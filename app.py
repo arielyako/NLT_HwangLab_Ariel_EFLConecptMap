@@ -45,6 +45,7 @@ app.config["database"]=mysql
 print("app has been started")
 
 
+app.config["appName"]="ligmap"
 
 #utilities
 
@@ -210,8 +211,7 @@ def deletePhoto():
 def writingActivity1():
     cmEssay=cmEssayClass()
     cmAlbum=cmAlbumClass()
-    cmEssay._load()
-    cmEssay._unfinalize()   
+    cmEssay._load()  
     return render_template('writingActivity1.html',essayTitle=cmEssay.essayTitle,essayContent=showDIV(cmEssay.essayContent),albumList=cmAlbum._browse(("good",)), album=cmEssay.album)
 
 @app.route('/writingActivity1/save',methods=["GET","POST"])
@@ -223,7 +223,7 @@ def essaySave():
 @app.route('/essayBrowserWrite',methods=["GET"])
 def essayBrowserWrite():
     cmEssay=cmEssayClass()
-    essayList=cmEssay._browse(("working","finalized"))
+    essayList=cmEssay._browse(("working","finalized","mapped"))
     return render_template('essayBrowserWrite.html',essayList=essayList)
 
 @app.route('/loadToWrite',methods=["POST","GET"])
@@ -241,7 +241,8 @@ def createNewEssay():
 def finalizeEssay():
     if request.method=="POST":
         cmEssay=cmEssayClass()
-        return cmEssay._finalize(request.form.get('essayTitle'),request.form.get('essayContent'))
+        cmEssay._finalize(request.form.get('essayTitle'),request.form.get('essayContent'))
+        return Response(status=204)
     
 @app.route('/writingActivity1/selectAlbum',methods=["GET","POST"])
 def selectAlbum():
@@ -282,7 +283,7 @@ def photoViewingWindowHandler():
 @app.route('/essayBrowserMap',methods=["GET"])
 def essayBrowserMap():
     cmEssay=cmEssayClass()
-    essayList=cmEssay._browse(("finalized",))
+    essayList=cmEssay._browse(("finalized","mapped",))
     return render_template('essayBrowserMap.html',essayList=essayList)
 
 @app.route('/loadToAIInteraction',methods=["GET"])
@@ -304,35 +305,38 @@ def loadEssay_conceptMapInteractionAI():
 
 @app.route('/ConceptMapInteractionAI/loadConceptMap',methods=["GET","POST"])
 def loadConceptMap():
-    testVar={
-            "name": "my favorite food in kura sushi","color":"#3cb55c","id":"e0",
-            "children": [
-                {
-                    "name": "introduction",
-                    "color":"#3c91b5","id":"e1",
-                    "children": [
-                        { "name": "concept 1", "id":"e1-1","children":[{ "name": "concept 3","id":"e-1-1-1" }] },
-                        { "name": "concept 2","id":"e1-2" }
-                    ]
-                },
-                { "name": "the noodle bowl","color":"#712f80","id":"e2" },
-                { "name": "the green tea","color":"#61a4ad","id":"e3" },
-                { "name": "the red soup","color":"#61a4ad","id":"e4" },
-                { "name": "conclusion","color":"#d99055", "id":"e5","children": [
-                        { "name": "concept 1","id":"e5-1" },
-                        { "name": "concept 2","id":"e5-2" }
-                    ] }
-            ]
-        }
-    time.sleep(3)
-    session["mapID"]=1
-    return jsonify({'conceptMap':json.dumps(testVar)})
+    # testVar={
+    #         "name": "my favorite food in kura sushi","color":"#3cb55c","id":"e0",
+    #         "children": [
+    #             {
+    #                 "name": "introduction",
+    #                 "color":"#3c91b5","id":"e1",
+    #                 "children": [
+    #                     { "name": "concept 1", "id":"e1-1","children":[{ "name": "concept 3","id":"e-1-1-1" }] },
+    #                     { "name": "concept 2","id":"e1-2" }
+    #                 ]
+    #             },
+    #             { "name": "the noodle bowl","color":"#712f80","id":"e2" },
+    #             { "name": "the green tea","color":"#61a4ad","id":"e3" },
+    #             { "name": "the red soup","color":"#61a4ad","id":"e4" },
+    #             { "name": "conclusion","color":"#d99055", "id":"e5","children": [
+    #                     { "name": "concept 1","id":"e5-1" },
+    #                     { "name": "concept 2","id":"e5-2" }
+    #                 ] }
+    #         ]
+    #     }
+    # time.sleep(3)
+    # session["mapID"]=1
+    conceptMap=conceptMapClass()
+    # conceptMap._new_load()
+    conceptMap._new_load()
+    return jsonify({'conceptMap':json.dumps(conceptMap.mapData)})
 
 @app.route('/ConceptMapInteractionAI/loadExpertConceptMap',methods=["GET","POST"])
 def loadExpertConceptMap():
     expertConceptMap=expertConceptMapClass(mysql)
     expertConceptMap._new_load()
-    session["expertMapID"]=expertConceptMap.mapID
+    # session["expertMapID"]=expertConceptMap.mapID
     return jsonify({'expertConceptMap':json.dumps(expertConceptMap.mapData)})
 
 # @app.route('/ConceptMapInteractionAI/loadGuidedInteraction',methods=["POST","GET"])
@@ -389,3 +393,23 @@ def loadNote():
 @app.route("/test10",methods=["GET"])
 def testtest():
     return jsonify(session)
+
+
+
+
+
+
+
+
+#essay revision
+
+
+
+
+
+
+
+#tools
+@app.route("/help",methods=["GET"])
+def help():
+    return render_template("help.html")

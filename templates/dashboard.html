@@ -1,108 +1,68 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Dashboard</title>
+    <title>Dashboard - {{config.appName}}</title>
 </head>
 <body>
     {% include "navbar.html" %}
-    <div class="container-fluid" style="margin-top:80px;">    
-        <div class="col-sm-9" style="margin:0 auto auto auto">
+    <div class="container-lg" style="margin-top:80px;">  
 
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="card">
-                    <div class="card-body menu-welcome">
-                        <h4>Hello, {{username}}</h4>
-                        <p>Some text..</p>
-                    </div>
-                    </div>
+        <div class="row px-0">
+            <div class="col-sm-12 px-0">
+                <div class="card">
+                <div class="card-body menu-welcome rounded-3">
+                    <h4>Hello, {{session['username']}}</h4>
+                    <p>Let's write some essay!</p>
                 </div>
-            </div>
-
-            <div class="row">
-                <div class="col-sm-3" >
-                    <div class="card">
-                        <div class="card-body menu-card-bg-1">
-                            <h4>text</h4>
-                            <p>text</p>
-                        </div> 
-                    </div>
                 </div>
-                <div class="col-sm-3" >
-                    <div class="card">
-                        <div class="card-body menu-card-bg-1">
-                            <h4>text</h4>
-                            <p>text</p>
-                        </div> 
-                    </div>
-                </div>
-                <div class="col-sm-3" >
-                    <div class="card">
-                        <div class="card-body menu-card-bg-1">
-                            <h4>text</h4>
-                            <p>text</p>
-                        </div> 
-                    </div>
-                </div>
-                <div class="col-sm-3" >
-                    <div class="card">
-                        <div class="card-body menu-card-bg-1">
-                            <h4>text</h4>
-                            <p>text</p>
-                        </div> 
-                    </div>
-                </div>
-            </div>
-
-
-
-
-            <div class="row">
-
-                <div class="col-sm-4">
-                    <a href="myalbums"><div class="card clickable-card">
-                    <div class="card-body">
-                        <h4>my albums</h4>
-                        <br>
-                        <br>
-                        <p>status: not yet started</p>
-                    </div> 
-                </div></a></div>
-
-                <div class="col-sm-4">
-                    <a href="essayBrowserWrite"><div class="card clickable-card">
-                    <div class="card-body">
-                        <h4>Write essay</h4>
-                        <br>
-                        <br>
-                        <p>status: not yet started</p>
-                    </div> 
-                </div></a></div>
-
-
-
-                <div class="col-sm-4"><a href="essayBrowserMap"><div class="card clickable-card">
-                        <div class="card-body">
-                            <h4>Generate Map</h4>
-                            <br>
-                            <br>
-                            <p>status: not yet started</p>
-                        </div> 
-                    </div></a></div>
-
-                
-
-                    <div class="col-sm-4"><a href="myalbums"><div class="card clickable-card">
-                        <div class="card-body">
-                            <h4>Map Activity</h4>
-                            <br>
-                            <br>
-                            <p>status: not yet started</p>
-                        </div> 
-                    </div></a></div>
-
             </div>
         </div>
+
+        <div class="row mt-5 mx-3">
+            <div class="row">
+                <h4>Learning activities</h4>
+            </div>
+
+            <div class="row px-0">
+                <div class="col-lg-3 col-sm-6 p-2 ">
+                    <a href="myalbums"><div class="card clickable-card bg-body-tertiary">
+                    <div class="card-body">
+                        <h4><i class="bi bi-journal-album"></i> My Albums</h4>
+                    </div> 
+                </div></a></div>
+    
+                <div class="col-lg-3 col-sm-6 p-2">
+                    <a href="essayBrowserWrite"><div class="card clickable-card bg-body-tertiary">
+                    <div class="card-body">
+                        <h4><i class="bi bi-journal-richtext"></i> Write Draft</h4>
+                    </div> 
+                </div></a></div>
+    
+                <div class="col-lg-3 col-sm-6 p-2"><a href="essayBrowserMap"><div class="card clickable-card bg-body-tertiary">
+                    <div class="card-body">
+                        <h4><i class="bi bi-diagram-3"></i> Concept Map</h4>
+                    </div> 
+                </div></a></div>
+    
+                <div class="col-lg-3 col-sm-6 p-2"><a href="#"><div class="card clickable-card bg-body-tertiary">
+                    <div class="card-body">
+                        <h4><i class="bi bi-layout-text-window-reverse"></i> Essay Writing</h4>
+                    </div> 
+                </div></a></div>
+            </div>
+        </div>
+        <hr>
+        <div class="row mt-5 mx-3">
+            <div class="row">
+                <h4>Tools</h4>
+            </div>
+
+            <div class="row px-0">
+                <a class="btn rounded bg-body-tertiary d-flex align-items-center justify-content-center" style="height:100px;width:100px;" href="/help"><i class="bi bi-question-circle fs-2"></i></a>
+            </div>
+        </div>
+
+
     </div>
      
       

@@ -80,7 +80,7 @@ class cmEssayClass:
     def _load(self): #progress
         try:
             cur=self.mysql.connection.cursor()
-            cur.execute(f"SELECT essayVer.essayTitle, essayVer.essayContent, essayDetail.albumID FROM ( SELECT * FROM cmessay_version WHERE essayID = %s ORDER BY lastModified DESC LIMIT 1 ) AS essayVer LEFT JOIN ( SELECT cmessay.albumID,cmessay.essayID FROM cmessay ) AS essayDetail ON essayVer.essayID = essayDetail.essayID;",(self.essayID,))
+            cur.execute(f"SELECT essayVer.essayTitle, essayDetail.essayStatus, essayVer.essayContent, essayDetail.albumID FROM ( SELECT * FROM cmessay_version WHERE essayID = %s ORDER BY lastModified DESC LIMIT 1 ) AS essayVer LEFT JOIN ( SELECT cmessay.albumID,cmessay.essayID,cmessay.essayStatus FROM cmessay ) AS essayDetail ON essayVer.essayID = essayDetail.essayID;",(self.essayID,))
             self.mysql.connection.commit()
             essayList=cur.fetchall()
             essayDetail=fetchToDict(cur,essayList,outputMany=False)
@@ -89,6 +89,9 @@ class cmEssayClass:
             self.essayTitle=essayDetail['essayTitle']
             self.essayContent=essayDetail['essayContent']
             # self.essayStatus=essayDetail["essayStatus"]
+
+            if essayDetail["essayStatus"]=="finalized":
+                self._changeStatus("working")
             
             if essayDetail['albumID']:
                 self.album=cmAlbumClass(albumID=essayDetail['albumID'])
@@ -97,7 +100,7 @@ class cmEssayClass:
             print("error: "+str(e))
         
         
-        print("essay loaded: ",self.essayID)
+        # print("essay loaded: ",self.essayID)
     
     def _new(self):
         #insert new essay instance
@@ -138,13 +141,15 @@ class cmEssayClass:
         self.album=None
     
     def _finalize(self,essayTitle,essayContent):
+        self._save(essayTitle,essayContent)
+        self._changeStatus("finalized")
+    
+    def _changeStatus(self,status):
         try:
-            self._save(essayTitle,essayContent)
             cur=self.mysql.connection.cursor()
-            cur.execute(f"update cmessay set essayStatus=%s where essayID=%s",("finalized",self.essayID))
+            cur.execute(f"update cmessay set essayStatus=%s where essayID=%s",(status,self.essayID))
             self.mysql.connection.commit()
             cur.close()
-            return Response(status=204)
         except OperationalError as e:
             print("error: "+str(e))
             return e

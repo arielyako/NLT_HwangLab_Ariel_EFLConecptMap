@@ -1,4 +1,4 @@
-function treeGraphing(container,dataSource){
+function treeGraphing(container,dataSource,expert=true){
     function countLeaves(node) {
         if (!node.children) {
             return 1;
@@ -319,10 +319,10 @@ svg.attr("transform", d3.event.transform)
                         }
                     });
                 }
-                clickListener(nodeID); //replace with function later
+                if(expert){clickListener(nodeID);} //replace with function later
             }
             else {
-                clickListener(nodeID);
+                if(expert){clickListener(nodeID);}
             }
         
             update(d);

@@ -2,7 +2,7 @@
 <html>
 
 <head>
-    <title>My Albums</title>
+    <title>Concept Map - {{config.appName}}</title>
     <script src="https://d3js.org/d3.v5.min.js"></script>
     <script src="{{ url_for('static', filename='javascripts/d3CTreemapper.js') }}"></script>
     <script src="{{ url_for('static', filename='javascripts/guidedInteraction.js') }}"></script>
@@ -158,10 +158,12 @@
                 success:function(response){
                     document.getElementById("mapPlaceholder1").remove();
                     conceptMap=JSON.parse(response["conceptMap"]);
-                    treeGraphing("#mapContainer", conceptMap)
+                    console.log(conceptMap);
+                    treeGraphing("#mapContainer", conceptMap,expert=false)
+                    notify("concept map loaded");
                 },
                 error:function(){
-                    document.getElementById("mapContainer").innerHTML="failed to load map, please contact the teacher"
+                    document.getElementById("mapPlaceholder1").innerHTML="failed to load map, please contact the teacher"
                 }
             });
         }
@@ -175,9 +177,10 @@
                     expertConceptMap=JSON.parse(response["expertConceptMap"]);
                     console.log(expertConceptMap)
                     treeGraphing("#mapContainer2", expertConceptMap)
+                    notify("expert concept map loaded");
                 },
                 error:function(){
-                    document.getElementById("mapContainer2").innerHTML="failed to load map, please contact the teacher"
+                    document.getElementById("mapPlaceholder2").innerHTML="failed to load map, please contact the teacher"
                 }
             });
         }
@@ -366,6 +369,7 @@
                         }
                     );
                     document.getElementById("freeNoteSave").disabled=false;
+                    notify("note loaded");
                 }
 
                     // Iterate over each header in the sampleHeader array

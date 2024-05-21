@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Index</title>
+    <title>Draft Writing - {{config.appName}}</title>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 </head>
 <body>
@@ -15,7 +15,7 @@
                         </div>
                     </div></a>
                 {%for essay in essayList%}
-                    <a href="loadToWrite?id={{essay['essayID']}}"><div class="card clickable-card h-100" title="{{essay['essayTitle']}}">
+                <a href="{%if essay['essayStatus']!='mapped'%}loadToWrite?id={{essay['essayID']}}{%else%}#{%endif%}" {%if essay['essayStatus']=='mapped'%} onclick="notify('you can not modify mapped essay')"{%endif%}><div class="card clickable-card h-100" title="{{essay['essayTitle']}}">
                         {%if essay['photoDirectory']%}
                         <img class="card-img-top essay-cover" src="{{essay['photoDirectory']}}" alt="Card image cap">
                         {%else%}

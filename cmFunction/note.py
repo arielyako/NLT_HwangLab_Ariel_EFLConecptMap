@@ -26,6 +26,9 @@ class noteClass:
         except OperationalError as e:
             print("error: "+str(e))
             print(e)
+    
+    def generateQuestions(self):
+        pass
 
 
             
