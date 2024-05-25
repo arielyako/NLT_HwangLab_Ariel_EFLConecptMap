@@ -337,7 +337,7 @@ div[contenteditable]:empty:before {
         min-width:none;
     }
 }
-.AIInteractionContainer:focus-within {
+.glow-border:focus-within {
     border: 0.5px solid rgb(25, 180, 228);
   }
 
@@ -402,9 +402,9 @@ div[contenteditable]:empty:before {
         height:53vh;
     }
 
-    .note{
+    /* .note{
         height:46vh;
-    }
+    } */
 
     .nodeInfo{
         height:16vh;
