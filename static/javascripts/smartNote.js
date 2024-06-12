@@ -1,4 +1,5 @@
 function createAINote(question){
+    let questionID=question["questionID"];
     let interactionContainer=document.createElement("div");
     interactionContainer.className="p-3 rounded-3 mb-2 bg-body-tertiary glow-border"
     interactionContainer.innerText=question["question"]
@@ -9,23 +10,40 @@ function createAINote(question){
     textArea.contentEditable="plaintext-only"
     textArea.setAttribute("placeholder","write your answer here...");
     textArea.className= "form-control mt-2";
-    textArea.innerText=question["answer"]
+    textArea.innerText=question["answer"];
+    let currentAnswer=question["answer"]; //register the stored answer
     
     let sendButton=document.createElement("button");
     sendButton.className="btn btn-primary rounded-pill ms-2";
     sendButton.innerHTML=`<i class="bi bi-send-fill"></i>`;
+    sendButton.disabled=true;
 
-    let response=document.createElement("div")
-            
+    let response=document.createElement("div"); response.className="mx-2 my-2";
 
-    sendButton.addEventListener("click",function(){
-        let answer=textArea.innerText;
-        console.log(answer);
-        response.className="mx-2 my-2"
-        response.innerText="test response";
-            
+    textArea.addEventListener("input",function(){
+        if(textArea.innerText.trim()!==currentAnswer&textArea.innerText.trim() !== ""){
+            sendButton.disabled=false;
         }
-    )
+        else{
+            sendButton.disabled=true;
+        }
+    });
+
+    textArea.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter'&&!event.shiftKey) {
+            event.preventDefault(); // prevent the default action (new line)
+            sendAINoteAnswer(textArea, currentAnswer,questionID, response, sendButton).then(function(result) {
+                currentAnswer = result;
+            });
+        }
+    });
+
+    sendButton.addEventListener("click", function() {
+        sendAINoteAnswer(textArea, currentAnswer,questionID, response, sendButton).then(function(result) {
+            currentAnswer = result;
+        }); 
+    });
+    
 
     textButtonContainer.appendChild(textArea);
     textButtonContainer.appendChild(sendButton);
@@ -44,7 +62,7 @@ function createFreeNote(idx,value){
     editableDiv.contentEditable = "true";
     editableDiv.setAttribute("placeholder", "Start to write your note here...");
     editableDiv.id="noteContent"+idx;
-
+    
     if(value){
         editableDiv.innerHTML = value;
     }
@@ -57,9 +75,10 @@ function createFreeNote(idx,value){
     let sendButton=document.createElement("button");
     sendButton.className="btn btn-primary rounded-pill ms-auto me-2 mb-1";
     sendButton.innerHTML=`<i class="bi bi-floppy-fill"></i> save`;
+
     sendButton.addEventListener("click",function(){
         let freeNoteContent=editableDiv.innerHTML;
-        console.log(freeNoteContent);
+        sendFreeNote(freeNoteContent,sendButton);
     })
 
     //text only paste
@@ -88,8 +107,60 @@ function createFreeNote(idx,value){
     return freeNoteContainer;
 }
 
-function sendAINoteAnswer(){
+function sendAINoteAnswer(textArea,currentAnswer,questionID,response,sendButton){
+    let answer=textArea.innerText.trim()
+    if(answer!== ""&answer!==currentAnswer){
+        response.innerHTML=`<div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div>`;
+        sendButton.disabled=true;
+        textArea.contentEditable=false;
+        return new Promise((resolve, reject) => {$.ajax({
+            url:"/smartNote/submitAIAnswer",
+            method:"post",
+            data:{"answer":answer,"questionID":questionID},
+            success:function(reply){
+                response.innerText=reply["response"];
+                textArea.contentEditable="plaintext-only";
+                resolve(answer); //update the stored answer to the current answer
+            },
+            error:function(){
+                notify("answer failed to be recorded",background="bg-danger text-white");
+                response.innerHTML="";
+                sendButton.disabled=false;
+                textArea.contentEditable="plaintext-only";
+                resolve(currentAnswer); //do not update the stored answer
+            }
+        })
+        });
+    }
+    else if(answer==currentAnswer){
+        notify("don't send the same answer",background="bg-warning text-dark");
+        return Promise.resolve(currentAnswer);
+    }
+    else{
+        notify("fill the answer first",background="bg-warning text-dark");
+        return Promise.resolve(currentAnswer);
+    }
+    
+}
 
+function sendFreeNote(freeNoteContent,sendButton){
+    sendButton.disabled=true;
+    sendButton.innerHTML=`<div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Loading...</span></div>`;
+    console.log(freeNoteContent);
+    $.ajax({
+        url:"/smartNote/saveFreenote",
+        method:"post",
+        data:{"freeNoteContent":freeNoteContent},
+        success:function(){
+            notify("saved!")
+            sendButton.disabled=false;
+            sendButton.innerHTML=`<i class="bi bi-floppy-fill"></i> save`;
+        },
+        error:function(){
+
+        }
+
+    })
 }
 
 function loadNote() {
@@ -155,11 +226,7 @@ function loadNote() {
 
                     //create the form
                     section["question"].forEach((question)=>{
-                    // for(let i=0;i<3;i++){
-                        //form header
                         let interactionContainer=createAINote(question)
-                        //append the child
-                        // interactionAll.appendChild(interactionContainer)
                         accordionBody.appendChild(interactionContainer);
                     }
                     )

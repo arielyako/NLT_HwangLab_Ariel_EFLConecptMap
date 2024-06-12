@@ -137,12 +137,6 @@ class conceptMapClass:
         
         self.essay._changeStatus("mapped")
     
-    def testVar(self):
-        md="""{ "name": "My Favorite Chicken Satay", "children": [ { "name": "Delicious Indonesian Food", "children": [ {"name": "Traditional"}, {"name": "Indonesian"}, {"name": "Food"} ] }, { "name": "Friendly Satay Seller", "children": [ {"name": "Seller"}, {"name": "Friendly"}, {"name": "Dormitory"} ] }, { "name": "Chicken Satay Ingredients", "children": [ {"name": "Chicken"}, {"name": "Bamboo Skewer"}, {"name": "Chicken Skin"}, {"name": "Peanut Sauce"}, {"name": "Spices"}, {"name": "Sweet Soy Sauce"} ] }, { "name": "Ways to Eat Chicken Satay", "children": [ {"name": "Lontong"}, {"name": "Rice"}, {"name": "Cracker"}, {"name": "Chili Sauce"} ] }, { "name": "Recommendation", "children": [ {"name": "Must-try"}, {"name": "Indonesian Food"}, {"name": "Favorite"} ] } ] }"""
-        md=json.loads(md)
-        md=addIDs(json=md,prefix="s")
-        md=giveColors(md)
-        self.mapData=md
 
 class expertConceptMapClass:
     def __init__(self,node=None):

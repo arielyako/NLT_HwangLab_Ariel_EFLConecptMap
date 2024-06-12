@@ -6,6 +6,7 @@ from flask import g
 from cmFunction.commonFunction import showDIV
 import os
 import json
+import jsons
 
 from cmFunction import configFile
 
@@ -127,6 +128,7 @@ def browseAlbum():
 def newAlbum():
     cmAlbum=cmAlbumClass()
     cmAlbum._initializeModel()
+    cmAlbum._browse(("working","good"))
     cmAlbum._new()
     return redirect(url_for("albumCompose"))
 
@@ -137,6 +139,13 @@ def loadAlbum():
     time.sleep(0.75)
     session["activeAlbumID"]=request.args['albumID']
     return redirect(url_for("albumCompose"))
+
+@app.route("/myalbum/loadRawAlbum",methods=["GET","POST"])
+def loadRawAlbum():
+    albumID=request.form.get("albumID")
+    cmAlbum=cmAlbumClass(albumID=albumID)
+    cmAlbum._load()
+    return jsonify(jsons.dump(cmAlbum))
 
 @app.route('/albumCompose',methods=["GET","POST"])
 def albumCompose():
@@ -389,6 +398,21 @@ def loadNote():
     smartNote._new_load()
     return json.dumps(smartNote.noteContent)
 
+@app.route("/smartNote/submitAIAnswer",methods=["POST"])
+def submitAIAnswer():
+    answer=request.form.get('answer')
+    questionID=request.form.get('questionID')
+    smartNote=noteClass()
+    response=smartNote._giveResponse(questionID,answer)
+    return jsonify({"response":response})
+
+@app.route("/smartNote/saveFreenote",methods=["POST"])
+def submitFreeNote():
+    freeNoteContent=request.form.get('freeNoteContent')
+    sectionID=request.form.get('sectionID')
+    smartNote=noteClass()
+    smartNote._saveFreeNote(sectionID=sectionID,freeNoteContent=freeNoteContent)
+    return Response(status=204)
 
 @app.route("/test10",methods=["GET"])
 def testtest():

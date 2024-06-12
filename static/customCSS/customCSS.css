@@ -295,10 +295,16 @@ div[contenteditable]:empty:before {
         transform: rotate(0deg);
     }
 }
+
 .clickable-card{
+    --bs-border-opacity:0;
     transition:0.5s;
 }
 .clickable-card:hover{
+    /* box-sizing: border-box;
+    border-style: solid !important;
+    border-width: 1px !important; */
+    --bs-border-opacity: .9;
     border-color:#8BC6EC;
     transition:0.5s;
     background-image: radial-gradient(at 27% 24%, hsla(236,55%,73%,0.41) 0px, transparent 50%), radial-gradient(at 64% 0%, hsla(203,69%,73%,0.24) 0px, transparent 50%);

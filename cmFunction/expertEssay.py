@@ -14,6 +14,8 @@ from langchain_openai import ChatOpenAI
 from MySQLdb._exceptions import OperationalError
 import json
 
+from openai import OpenAI
+
 class cmExpertEssayClass:
     def __init__(self,**kwargs):
         self.expertEssayContent=None
@@ -36,17 +38,48 @@ class cmExpertEssayClass:
         self.mysql=current_app.config['database']
         self.llm = ChatOpenAI(openai_api_key=configFile.openAIConfig["openAIKey"],temperature=0,model="gpt-4")
 
-        #TODO: delete this later
-        self.testOutput={
-                    "context": [
-                        "there is a bowl of noodles with meat and vegetables in it",
-                        "there is a bowl of green tea with a spoon on a plate",
-                        "there is a red bowl of soup with meat and vegetables"
-                    ],
-                    "expertEssay": "Introduction\n\nThe culinary world is a vast universe of flavors, textures, and experiences. Among the myriad of dishes and cuisines, my favorite food hails from the heart of Japan, served in the cozy ambiance of Kura Sushi. The restaurant offers a delightful array of dishes, but my heart is particularly captivated by a bowl of noodles with meat and vegetables, a bowl of green tea, and a red bowl of soup with meat and vegetables.\n\nThe Noodle Bowl\n\nThe noodle bowl at Kura Sushi is a symphony of flavors and textures. The noodles, cooked to perfection, are soft yet firm, providing a satisfying chewiness. The meat, tender and succulent, melts in your mouth, while the vegetables add a refreshing crunch. The dish is visually appealing, with the vibrant colors of the vegetables contrasting beautifully against the earthy tones of the noodles and meat. The taste is a harmonious blend of savory, sweet, and umami, making it an irresistible delight. This noodle bowl is my favorite because it offers a complete, balanced meal in one dish, satisfying both the palate and the stomach.\n\nThe Green Tea\n\nAccompanying the noodle bowl is a bowl of green tea, served with a spoon on a plate. The green tea is more than just a beverage; it is an integral part of the meal. Its unique flavor, a delicate balance of bitterness and sweetness, cleanses the palate, preparing it for the next bite of food. The warmth of the tea soothes the body, enhancing the overall dining experience. The spoon on the plate is a thoughtful touch, allowing one to control the amount of tea consumed in each sip.\n\nThe Red Soup\n\nThe meal is rounded off with a red bowl of soup with meat and vegetables. The soup, rich and hearty, is a comforting end to the meal. The meat and vegetables in the soup are cooked to perfection, their flavors seeping into the broth, creating a taste that is both robust and nuanced. The soup complements the noodle bowl and the green tea, tying the meal together with its warmth and depth of flavor.\n\nConclusion\n\nIn conclusion, my love for the dishes at Kura Sushi is not just about their taste. It is about the experience they offer, the balance they bring to the meal, and the satisfaction they provide. The noodle bowl, the green tea, and the red soup, each with their unique flavors and textures, come together to create a meal that is more than just food. It is a culinary journey, a gastronomic adventure, and that is why Kura Sushi is my favorite place to eat.",
-                    "structure": "1. Introduction: Introduce the topic of the essay, which is about my favorite food in Kura Sushi.\n2. The Noodle Bowl: Describe the bowl of noodles with meat and vegetables, focusing on its appearance, taste, and why it's your favorite.\n3. The Green Tea: Discuss the bowl of green tea with a spoon on a plate, explaining its role in the meal and its unique flavor.\n4. The Red Soup: Describe the red bowl of soup with meat and vegetables, emphasizing its rich taste and how it complements the other dishes.\n5. Conclusion: Summarize your love for these dishes at Kura Sushi and why they make it your favorite place to eat.",
-                    "topic": "my favorite food in kura sushi"
-                }
+    def _generateExpertEssayProto(self):
+        essayTopic=self.referenceEssay.essayTitle
+        pictureContext=[]
+        for photo in self.referenceEssay.album.photos.values():
+            if photo.photoDescription_byStudent:
+                pictureContext.append(photo.photoDescription_byStudent)
+            else:    
+                pictureContext.append(photo.photoDescription_byModel)
+
+        pictureContext=json.dumps(pictureContext)
+        jsonFormat=[{"subtitle":"introduction","explanation":"","paragraphContent":""},{"subtitle":"","explanation":"","paragraphContent":""},{"subtitle":"conclusion","explanation":"","paragraphContent":""}]
+        jsonFormat=json.dumps(jsonFormat)
+                
+        prompt=f"""
+                    aaaa
+                """
+        client = OpenAI(
+        base_url = configFile.nvidiaConfig["baseURL"],
+        api_key = configFile.nvidiaConfig["nvidiaKey"]
+        )
+
+        completion = client.chat.completions.create(
+            model="meta/llama3-70b-instruct",
+            messages=[{"role":"user","content":prompt}],
+            temperature=0.3,
+            top_p=1,
+            max_tokens=1024,
+            stream=True
+        )
+
+        output=""
+        for chunk in completion:
+            if chunk.choices[0].delta.content is not None:
+                output+=chunk.choices[0].delta.content
+
+        # Find the start and end of the JSON string
+        start = output.find('{')
+        end = output.rfind('}') + 1
+
+        # Extract the JSON string
+        json_string = output[start:end]
+        expertEssayStructured=json.loads(json_string)
 
     def _generateExpertEssay(self):
     
@@ -68,7 +101,8 @@ class cmExpertEssayClass:
         structurePromptTemplate ="""
         You are a high school english teacher teaching students in a country where English is not the primary language /
         You will teach them how to write short descriptive essay around 4-5 paragraphs and 400 words. You are about to provide an example simple essay with the topic about {topic} /
-        You also have to follow this context: {context} /
+        You also have to follow this not ordered context: {context} /
+        You should order the context as good as possible /
         You need to make a subtitle of each paragraphs /
         You also need to give an idea of what should they explain in each paragraph in 1 sentence /
         
@@ -80,7 +114,8 @@ class cmExpertEssayClass:
         # and include the vocabularies mentioned in that context"""
 
         expertEssayTemplate="""
-        write around 400 words essay with this structure {structure}. You also have to follow this context: {context}
+        write around 400 words essay with this structure {structure}. You also have to follow this unordered context: {context}
+        You should order the context as good as possible
         and include the vocabularies mentioned in that context"""
         
         
@@ -91,6 +126,7 @@ class cmExpertEssayClass:
         allChain=SequentialChain(chains=[chain1,chain2],input_variables=["topic","context"],output_variables=["structure","expertEssay"])
         outputFromGPT = allChain(inputToGPT)
         
+        print("generation finished")
         return outputFromGPT
 
     def _loadReferenceEssay(self,essayID):

@@ -168,20 +168,24 @@
         }
 
         function loadExpertConceptMap(){
-            $.ajax({
-                url:"/ConceptMapInteractionAI/loadExpertConceptMap",
-                method:"GET",
-                success:function(response){
-                    document.getElementById("mapPlaceholder2").remove();
-                    expertConceptMap=JSON.parse(response["expertConceptMap"]);
-                    console.log(expertConceptMap)
-                    treeGraphing("#mapContainer2", expertConceptMap)
-                    notify("expert concept map loaded");
-                },
-                error:function(){
-                    document.getElementById("mapPlaceholder2").innerHTML="failed to load map, please contact the teacher"
-                }
-            });
+            return new Promise((resolve, reject) => {
+                $.ajax({
+                    url:"/ConceptMapInteractionAI/loadExpertConceptMap",
+                    method:"GET",
+                    success:function(response){
+                        document.getElementById("mapPlaceholder2").remove();
+                        expertConceptMap=JSON.parse(response["expertConceptMap"]);
+                        console.log(expertConceptMap)
+                        treeGraphing("#mapContainer2", expertConceptMap)
+                        notify("expert concept map loaded");
+                        resolve();
+                    },
+                    error:function(){
+                        document.getElementById("mapPlaceholder2").innerHTML="failed to load map, please contact the teacher"
+                        reject();
+                    }
+                });
+            })
         }
 
         function loadEssay(){
@@ -207,9 +211,13 @@
             // loadGuidedInteraction();
             // newGuidedInteraction();
             loadEssay();
-            loadExpertConceptMap();
+            
             loadConceptMap();
-            loadNote();
+
+            loadExpertConceptMap();
+            // loadNote(); //this has a problem
+            
+            
             
 
             // Check if the browser supports Web Workers

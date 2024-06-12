@@ -261,12 +261,51 @@ function selectAlbum(albumID){
                 essayCover.style.backgroundRepeat = "no-repeat";
                 essayCover.style.backgroundPosition = "center";
 
-                const photoViewingWindowBody=document.getElementById("photoViewingWindowBody")
-                fetch("/writingActivity1/photoViewingWindowHandler",{method:"GET"})
-                .then(response=>{return response.text();})
-                .then(html=>{photoViewingWindowBody.innerHTML=html;}); 
+                // const photoViewingWindowBody=document.getElementById("photoViewingWindowBody")
+                // fetch("/writingActivity1/photoViewingWindowHandler",{method:"GET"})
+                // .then(response=>{return response.text();})
+                // .then(html=>{photoViewingWindowBody.innerHTML=html;});
+                displayPhoto(albumID); 
             }
 
         })
     });
+}
+
+function displayPhoto(albumID){
+    let photoViewingWindowBody=document.getElementById("photoViewingWindowBody");
+    photoViewingWindowBody.innerHTML="";
+    $.ajax({
+        url:"/myalbum/loadRawAlbum",
+        type:"POST",
+        data:{"albumID":albumID},
+        success:function(response){
+            for(var photoID in response.photos){
+                var photoDirectory = response.photos[photoID]["photoDirectory"];
+                var photoDescription_byStudent = response.photos[photoID]["photoDescription_byStudent"];
+                var photoDescription_byModel = response.photos[photoID]["photoDescription_byModel"];
+                let photoCard=createPhotoCard(photoID,photoDirectory,photoDescription_byStudent,photoDescription_byModel);
+                photoViewingWindowBody.appendChild(photoCard);
+            }
+            let photoViewingWindowLabel=document.getElementById("photoViewingWindowLabel")
+            photoViewingWindowLabel.innerText=response["albumName"];
+        }
+    })
+}
+
+function createPhotoCard(photoID,photoDirectory,photoDescription_byStudent,photoDescription_byModel){
+    let photoCard=document.createElement("div");photoCard.className="card clickable-card mb-2";
+    let photo=document.createElement("img"); photo.className="card-img-top object-fit-cover album-cover";
+    photo.src="/cmphotos/"+photoDirectory
+    let photoDescriptionContainer=document.createElement("div"); photoDescriptionContainer.className="card-body";
+    let photoDescription=document.createElement("p");
+    if(photoDescription_byStudent){
+        photoDescription.innerText=photoDescription_byStudent;
+    }
+    else{
+        photoDescription.innerText=photoDescription_byModel;
+    }
+    photoDescriptionContainer.appendChild(photoDescription);
+    photoCard.appendChild(photo); photoCard.appendChild(photoDescriptionContainer);
+    return photoCard
 }
