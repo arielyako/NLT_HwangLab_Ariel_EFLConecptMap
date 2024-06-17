@@ -168,8 +168,6 @@ class expertConceptMapClass:
     def generateMap(self):
         #generate the first node
         topLevelConceptMap={ "name": self.essay.essayTitle, "children": [ {"name": subtitle} for subtitle in self.expertEssay.subtitles] }
-        print(topLevelConceptMap)
-
         joinedEssay="\n\n".join(self.expertEssay.expertEssayContent)
 
         # prompt = f"""
@@ -191,13 +189,12 @@ class expertConceptMapClass:
         # output JSON only."""
 
         prompt=f"""based on this essay:
-        {joinedEssay}
-        make a json for d3js colapsible tree layout.
-        This is the current state of the json: {json.dumps(topLevelConceptMap)}
-        You should break down the essay into nodes. Each nodes should represent the concept in the essay. And the nodes should have more node children. The concept should be a noun, adjective, subject, or compound.
-        Continue the json by filling the children nodes. Remember to further breakdown the children you add into more and more children. The node should have children and grandchildren.
-        output JSON only.
-        """
+{joinedEssay}
+make a json for d3js colapsible tree layout.
+This is the current state of the json: {json.dumps(topLevelConceptMap)}
+You should break down the essay into nodes. Each nodes should represent the concept in the essay. And the nodes should have more node children. The concept should be a noun, adjective, subject, or compound.
+Continue the json by filling the children nodes. Remember to further breakdown the children you add into more and more children. The node should have children and grandchildren.
+make sure the JSON properties is enclosed in double quotes"""
 
         # print(prompt)
 
@@ -209,12 +206,12 @@ class expertConceptMapClass:
         completion = client.chat.completions.create(
         model="meta/llama3-70b-instruct",
         messages=[{"role":"user","content":prompt}],
-        temperature=0.7,
+        temperature=0.5,
         top_p=1,
-        max_tokens=1024,
+        max_tokens=2048,
         stream=True,
-        frequency_penalty=1.25,
-        presence_penalty=-0.5
+        frequency_penalty=0,
+        presence_penalty=0
         )
         output=""
         for chunk in completion:

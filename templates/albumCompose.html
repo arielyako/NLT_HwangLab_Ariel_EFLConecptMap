@@ -120,11 +120,13 @@
         }
 
         function save(photoID){
+            
             var saveButton=document.getElementById("saveEdit-"+photoID);
             var cancelButton=document.getElementById("cancelEdit-"+photoID);
             var deleteButton=document.getElementById("deletePhoto-"+photoID);
             saveButton.addEventListener("click", function(event) {
                 //get the photoDescrition
+                console.log("save fc called");
                 photoDescriptionModified=document.getElementById("photoDescription-"+photoID).innerHTML;
                 console.log(photoDescriptionModified)
                 saveButton.disabled=true;
@@ -227,6 +229,7 @@
         }
 
         function editDescriptionHandler(photoId){
+            
             initialDescription=document.getElementById("photoDescription-"+photoId).innerHTML
             document.getElementById("editButtonContainer-"+photoId).classList.add("d-none")
             document.getElementById("editButtonContainerActive-"+photoId).classList.remove("d-none")
@@ -238,16 +241,21 @@
             let photoIds = Array.from(document.querySelectorAll('[photoId]')).map(el => el.getAttribute('photoId'));
 
             photoIds.forEach(photoId =>{
-                document.getElementById("editDescirptionButton-"+photoId).addEventListener("click", function(event) {                
+                let editButton = document.getElementById("editDescirptionButton-"+photoId);
+                let photoDescription = document.getElementById("photoDescription-"+photoId);
+
+                // Add new event listeners
+                editButton.addEventListener("click", function(event) {   
+                    console.log("descriptionFieldFocuser");             
                     // Set focus on the div
-                    document.getElementById("photoDescription-"+photoId).focus();
+                    photoDescription.focus();
 
                     // Create a range and selection object
                     var range = document.createRange();
                     var sel = window.getSelection();
 
                     // Set the range to the end of the div
-                    range.selectNodeContents(document.getElementById("photoDescription-"+photoId));
+                    range.selectNodeContents(photoDescription);
                     range.collapse(false);
 
                     // Clear and add the range to the selection
@@ -257,7 +265,8 @@
                     editDescriptionHandler(photoId);
                 });
 
-                document.getElementById("photoDescription-"+photoId).addEventListener("click", function(event) {
+                photoDescription.addEventListener("click", function(event) {
+                    console.log("descriptionFieldFocuser"); 
                     editDescriptionHandler(photoId);
                 });
                 
@@ -266,6 +275,7 @@
                 
             });
         }
+
 
     
         function loadPhotoList(){

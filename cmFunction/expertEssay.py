@@ -38,7 +38,7 @@ class cmExpertEssayClass:
         self.mysql=current_app.config['database']
         self.llm = ChatOpenAI(openai_api_key=configFile.openAIConfig["openAIKey"],temperature=0,model="gpt-4")
 
-    def _generateExpertEssayProto(self):
+    def _generateExpertEssay_llama3(self):
         essayTopic=self.referenceEssay.essayTitle
         pictureContext=[]
         for photo in self.referenceEssay.album.photos.values():
@@ -51,9 +51,12 @@ class cmExpertEssayClass:
         jsonFormat=[{"subtitle":"introduction","explanation":"","paragraphContent":""},{"subtitle":"","explanation":"","paragraphContent":""},{"subtitle":"conclusion","explanation":"","paragraphContent":""}]
         jsonFormat=json.dumps(jsonFormat)
                 
-        prompt=f"""
-                    aaaa
-                """
+        prompt=f"""let's make an good essay for the example to EFL learners who are about to learn how to write an essay.
+The learner wants to make 400 words essay titled {essayTopic}.
+There are few context that should be followed not in ordered list: {pictureContext}
+please create the essay with this JSON format: {jsonFormat}
+note that the essay should consist at least 5 paragraphs. You need to think the content between introduction and conclusion."""
+        
         client = OpenAI(
         base_url = configFile.nvidiaConfig["baseURL"],
         api_key = configFile.nvidiaConfig["nvidiaKey"]
@@ -62,9 +65,9 @@ class cmExpertEssayClass:
         completion = client.chat.completions.create(
             model="meta/llama3-70b-instruct",
             messages=[{"role":"user","content":prompt}],
-            temperature=0.3,
+            temperature=0.6,
             top_p=1,
-            max_tokens=1024,
+            max_tokens=2048,
             stream=True
         )
 
@@ -74,12 +77,18 @@ class cmExpertEssayClass:
                 output+=chunk.choices[0].delta.content
 
         # Find the start and end of the JSON string
-        start = output.find('{')
-        end = output.rfind('}') + 1
+        start = output.find('[')
+        end = output.rfind(']') + 1
 
         # Extract the JSON string
         json_string = output[start:end]
-        expertEssayStructured=json.loads(json_string)
+        expertEssayStructure=json.loads(json_string)
+
+        subtitles=[expertEssayComponent["subtitle"] for expertEssayComponent in expertEssayStructure]
+        info=[expertEssayComponent["explanation"] for expertEssayComponent in expertEssayStructure]
+        expertEssayContent=[expertEssayComponent["paragraphContent"] for expertEssayComponent in expertEssayStructure]
+
+        return subtitles,info,expertEssayContent
 
     def _generateExpertEssay(self):
     
@@ -186,10 +195,11 @@ class cmExpertEssayClass:
 
         #if there is no, do generation function
         if expertEssay is None:
-            structure=self._generateExpertEssay() #TODO: use this instead
-            # structure=self.testOutput #TODO: delete this later
-            subtitles,info,expertEssayContent=self.outputParser(structure)
-            # print(subtitles,info,expertEssayContent)
+            #specify which function to be used to generate the expert essay
+            expertEssayGenerator=self._generateExpertEssay_llama3
+            #assigning variables
+            subtitles,info,expertEssayContent=expertEssayGenerator()
+            print(subtitles,info,expertEssayContent)
 
             # save to database
             try:

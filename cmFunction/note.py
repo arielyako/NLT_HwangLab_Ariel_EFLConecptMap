@@ -176,7 +176,7 @@ class noteClass:
         
         #attempt to load section IDs
         self.getSectionIDs()
-        if self.sectionIDs is None:
+        if self.sectionIDs is None or len(self.sectionIDs)==0:
             self.registerSection()
             self.getSectionIDs()
         

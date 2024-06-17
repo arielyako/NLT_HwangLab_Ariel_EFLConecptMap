@@ -343,10 +343,16 @@ def loadConceptMap():
 
 @app.route('/ConceptMapInteractionAI/loadExpertConceptMap',methods=["GET","POST"])
 def loadExpertConceptMap():
-    expertConceptMap=expertConceptMapClass(mysql)
+    expertConceptMap=expertConceptMapClass()
     expertConceptMap._new_load()
     # session["expertMapID"]=expertConceptMap.mapID
     return jsonify({'expertConceptMap':json.dumps(expertConceptMap.mapData)})
+
+@app.route('/ConceptMapInteractionAI/loadExpertEssay')
+def loadExpertEssay():
+    expertEssay=cmExpertEssayClass()
+    expertEssay._new_load()
+    return Response(status=204)
 
 # @app.route('/ConceptMapInteractionAI/loadGuidedInteraction',methods=["POST","GET"])
 # def loadGuidedInteraction():

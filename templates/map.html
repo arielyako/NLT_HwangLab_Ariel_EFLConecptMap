@@ -204,6 +204,54 @@
             });
         }
 
+        function loadExpertEssay(){
+            $.ajax({
+                url:"/conceptMapInteractionAI/loadExpertEssay",
+                method:"GET",
+                success:function(){
+
+                },
+                error:function(){
+
+                }
+            })
+        }
+
+
+
+        // async function sequentialRun() {
+        // try {
+        //     const response1 = await loadExpertEssay();
+        //     console.log('Function 1 success:', response1);
+
+        //     // Run Function 2 and Function 3 simultaneously
+        //     const [response2, response3] = await Promise.all([loadExpertConceptMap(), loadNote()]);
+        //     console.log('Function 2 success:', response2);
+        //     console.log('Function 3 success:', response3);
+        // } catch (error) {
+        //     console.error('An operation failed:', error);
+        // }
+        // }
+        
+        async function sequentialRun() {
+    try {
+        // Simulate a longer running time for Function 1
+        const response1 = await new Promise(resolve => setTimeout(() => resolve(loadExpertEssay()), 2000));
+        console.log('Function 1 success:', response1);
+
+        // Run Function 2 and Function 3 simultaneously with different timeouts
+        const response2 = await new Promise(resolve => setTimeout(() => resolve(loadExpertConceptMap()), 1000));
+        console.log('Function 2 success:', response2);
+
+        const response3 = await new Promise(resolve => setTimeout(() => resolve(loadNote()), 1000));
+        console.log('Function 3 success:', response3);  
+    } catch (error) {
+        console.error('An operation failed:', error);
+    }
+}
+
+
+
         
 
         window.onload=function(){
@@ -214,8 +262,10 @@
             
             loadConceptMap();
 
-            loadExpertConceptMap();
+            // loadExpertConceptMap();
             // loadNote(); //this has a problem
+
+            sequentialRun();
             
             
             
