@@ -18,3 +18,4 @@ function notify(message,background="bg-body-tertiary"){
     let notificationToast=bootstrap.Toast.getOrCreateInstance(notification)
     notificationToast.show();
 }
+

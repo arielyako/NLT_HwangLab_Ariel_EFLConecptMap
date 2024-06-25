@@ -15,7 +15,7 @@ rootFolder=configFile.fileStorageConfig["rootFolder"]
 class cmAlbumClass:
     def __init__(self,**kwargs):
         self.mysql=current_app.config['database']
-        if "albumID" in kwargs:
+        if "albumID" in kwargs and kwargs["albumID"] is not None:
             self.albumID=kwargs["albumID"]
         elif "activeAlbumID" in session:
             self.albumID=session["activeAlbumID"]
@@ -181,8 +181,12 @@ class cmAlbumClass:
             #save to database
             cur=self.mysql.connection.cursor()
             cur.execute(f"insert into cmphoto (albumID,photoDescription_byModel,photoDirectory,cover) values (%s,%s,%s,%s)",(session["activeAlbumID"],imageDescription,filename,cover))
+            cur.execute(f"select photoID,photoDescription_byStudent,photoDescription_byModel,photoDirectory,cover from cmphoto where photoID=LAST_INSERT_ID()")
+            newPhoto = cur.fetchall()
+            newPhotoContainer=fetchToDict(cur,newPhoto,outputMany=False)
             self.mysql.connection.commit()
             cur.close()
+            newPhoto=newPhotoContainer
 
             #get the new ID
             # cur=self.mysql.connection.cursor()
@@ -201,7 +205,8 @@ class cmAlbumClass:
 
             #update album status
             
-            return Response(status=204)
+            # return Response(status=204)
+            return jsonify(newPhoto)
 
         except OperationalError as e:
             print("error: "+str(e))

@@ -28,9 +28,12 @@ def showDIV(content):
     else:
         return content
 
-def imageDataHandling(list):
-    for ele in list:
-        if ele["photoDirectory"]:
-            ele["photoDirectory"]=f"/cmphotos/{ele['photoDirectory']}"
-        else:
-            ele["photoDirectory"]=configFile.visualConfig['imagePlaceholder']
+def imageDataHandling(photoList):
+    if isinstance(photoList,list):
+        for ele in photoList:
+            if ele["photoDirectory"]:
+                ele["photoDirectory"]=f"/cmphotos/{ele['photoDirectory']}"
+            else:
+                ele["photoDirectory"]=configFile.visualConfig['imagePlaceholder']
+    else:
+        photoList["photoDirectory"]=f"/cmphotos/{photoList['photoDirectory']}"

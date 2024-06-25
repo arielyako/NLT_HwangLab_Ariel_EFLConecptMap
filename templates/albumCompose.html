@@ -4,6 +4,12 @@
     <link rel="shortcut icon" href="{{url_for('static',filename='resources/icons/kokona.ico')}}"/>
     <title>Album Compose - {{config.appName}}</title>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="{{url_for('static',filename='javascripts/albumCompose.js')}}"></script>
+    <style>
+        div{
+            transition:all 0.2s ease-in-out;
+        }
+    </style>
 </head>
 <body>
     {% include "navbar.html" %}
@@ -18,7 +24,7 @@
         {%set enumeratedItemsTEST=3%}
 
         <!-- card lists -->
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3 mt-3" id="photoListContainer">
+        <div class="row" id="photoListContainer">
             <!-- contained in photoListHandler.html -->
         </div>
         
@@ -160,73 +166,26 @@
             });
         }
 
-        function setCover(photoID){
-            document.getElementById("setCover-"+photoID).addEventListener("click", function(event) {
-                //enter AJAX request to change here
-                console.log(photoID+" has been set as cover")
-                document.getElementById("setCover-"+photoID).classList.remove("btn-outline-primary");
-                document.getElementById("setCover-"+photoID).classList.add("btn-primary");
-                // document.getElementById("coverCheck-"+photoId).classList.remove("d-none");
-                document.getElementById("setCover-"+photoID).innerHTML="<i class='bi bi bi-check'></i>cover";
+        // function deletePhoto(photoID){
+        //     deleteButton=document.getElementById("deletePhoto-"+photoID);
+        //     deleteButton.addEventListener("click", function(event) {
+        //         deleteButton.disabled=true;
+        //         deleteButton.innerHTML='<div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Loading...</span></div>';
+        //         //insert AJAX request to delete here
+        //         $.ajax({
+        //             url:'/albumCompose/deletePhoto',
+        //             type:'POST',
+        //             data:{'targetedPhotoID':photoID},
+        //             success: function(){
+        //                 loadPhotoList();
+        //                 console.log(photoID+" deleted");
+        //             }
+        //         })
 
-                let unselectedAsCover = Array.from(document.querySelectorAll('[photoId]')).map(el => el.getAttribute('photoId'));
-                unselectedAsCover.forEach(unselect =>{
-                    if(unselect!=photoID){
-                        document.getElementById("setCover-"+unselect).classList.remove("btn-primary");
-                        document.getElementById("setCover-"+unselect).classList.add("btn-outline-primary");
-                        // document.getElementById("coverCheck-"+unselect).classList.add("d-none");
-                        document.getElementById("setCover-"+unselect).innerHTML="set cover";
-                    }
-                });
-                $.ajax({
-                    url:'/albumCompose/setCover',
-                    type:'POST',
-                    data:{'targetedPhotoID':photoID},
-                    error: function(error) { 
-                        console.log(error['errorMessage']);
-                        loadPhotoList() 
-                    } 
-
-                });
+        //         //response if success
                 
-                // document.getElementById("setCover-"+photoID).classList.remove("btn-outline-primary");
-                // document.getElementById("setCover-"+photoID).classList.add("btn-primary");
-                // // document.getElementById("coverCheck-"+photoId).classList.remove("d-none");
-                // document.getElementById("setCover-"+photoID).innerHTML="<i class='bi bi bi-check'></i>cover";
-
-                // let unselectedAsCover = Array.from(document.querySelectorAll('[photoId]')).map(el => el.getAttribute('photoId'));
-                // unselectedAsCover.forEach(unselect =>{
-                //     if(unselect!=photoID){
-                //         document.getElementById("setCover-"+unselect).classList.remove("btn-primary");
-                //         document.getElementById("setCover-"+unselect).classList.add("btn-outline-primary");
-                //         // document.getElementById("coverCheck-"+unselect).classList.add("d-none");
-                //         document.getElementById("setCover-"+unselect).innerHTML="set cover";
-                //     }
-                // });
-
-            });
-        }
-
-        function deletePhoto(photoID){
-            deleteButton=document.getElementById("deletePhoto-"+photoID);
-            deleteButton.addEventListener("click", function(event) {
-                deleteButton.disabled=true;
-                deleteButton.innerHTML='<div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Loading...</span></div>';
-                //insert AJAX request to delete here
-                $.ajax({
-                    url:'/albumCompose/deletePhoto',
-                    type:'POST',
-                    data:{'targetedPhotoID':photoID},
-                    success: function(){
-                        loadPhotoList();
-                        console.log(photoID+" deleted");
-                    }
-                })
-
-                //response if success
-                
-            });
-        }
+        //     });
+        // }
 
         function editDescriptionHandler(photoId){
             
@@ -285,76 +244,14 @@
             .then(html=>{photoListContainer.innerHTML=html; descriptionFieldFocuser()}); 
         }
 
-        function uploadPhoto(){
-            var photoUploadButton = document.getElementById("photoUploadButton");
-            var photoUploadWindow=$("#photoUploadWindow");
-            var fileInput = document.getElementById('photoFileUpload');
-            // var photoUploadWindow = bootstrap.Modal.getInstance(document.getElementById('photoUploadWindow'));
-            console.log(photoUploadWindow);
-            // var photoUploadWindow=new bootstrap.Modal('#photoUploadWindow', options);
-            var cancelUploadButton=document.getElementById("cancelUploadButton")
-            var closeButtonUploadWindow=document.getElementById("closeButtonUploadWindow");
-            photoUploadButton.addEventListener("click", function(event) {
-                console.log("clicked");
-                //some function
-                var photoFile = document.getElementById('photoFileUpload').files[0];
-                var formData = new FormData();
-                formData.append('photoFile',photoFile);
-
-                //disable when uploading
-                photoUploadButton.disabled=true;
-                cancelUploadButton.disabled=true;
-                closeButtonUploadWindow.disabled=true;
-                fileInput.disabled=true;
-                photoUploadButton.innerHTML='<div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Loading...</span></div>'
-                
-                // photoUploadWindow._config.backdrop = 'static';
-                // photoUploadWindow._config.keyboard = false;
-
-                $.ajax({
-                    url:'/albumCompose/uploadPhoto',
-                    type:'POST',
-                    data:formData,
-                    processData: false,
-                    contentType: false,
-                    success:function(){
-                            loadPhotoList()
-                            photoUploadWindow.modal('hide');
-                            // photoUploadWindow.hide();
-
-                            photoUploadButton.disabled=false;
-                            cancelUploadButton.disabled=false;
-                            closeButtonUploadWindow.disabled=false;
-                            fileInput.disabled=false;
-                            photoUploadButton.innerHTML='upload';
-                            // photoUploadWindow._config.backdrop = true;
-                            // photoUploadWindow._config.keyboard = true;
-                    },
-                    error: function(error) { 
-                        console.log(error);
-                        alert("failed to upload, please contact the teacher. ", error)
-                        
-                        photoUploadButton.disabled=false;
-                        cancelUploadButton.disabled=false;
-                        closeButtonUploadWindow.disabled=false;
-                        fileInput.disabled=false;
-                        photoUploadButton.innerHTML='upload';
-                    } 
-
-                });
-
-                // loadPhotoList()
-                // photoUploadWindow.modal('hide');
-            });
-        }
-
         
 
         window.onload=function(){
-            loadPhotoList();
+            displayPhoto("photoListContainer").then(function(){
+                uploadPhoto("photoListContainer");
+            }).catch(function(error) {
+                console.error("Error: ", error);});
         }
-
-        uploadPhoto();
         updateAlbumName();
 
     </script>

@@ -142,8 +142,12 @@ def loadAlbum():
 
 @app.route("/myalbum/loadRawAlbum",methods=["GET","POST"])
 def loadRawAlbum():
-    albumID=request.form.get("albumID")
-    cmAlbum=cmAlbumClass(albumID=albumID)
+    if request.form.get("albumID"):
+        albumID=request.form.get("albumID")
+        if albumID is not None:
+            cmAlbum=cmAlbumClass(albumID=albumID)
+    else:
+        cmAlbum=cmAlbumClass()
     cmAlbum._load()
     return jsonify(jsons.dump(cmAlbum))
 
@@ -259,10 +263,10 @@ def selectAlbum():
         cmEssay=cmEssayClass()
         return cmEssay._selectAlbum(request.form.get('selectedAlbumID'))
 
-@app.route('/writingActivity1/photoViewingWindowHandler')
-def photoViewingWindowHandler():
-    cmEssay=cmEssayClass()
-    return render_template('photoViewingWindowHandler.html',album=cmEssay.album)
+# @app.route('/writingActivity1/photoViewingWindowHandler')
+# def photoViewingWindowHandler():
+#     cmEssay=cmEssayClass()
+#     return render_template('photoViewingWindowHandler.html',album=cmEssay.album)
 
 
 
