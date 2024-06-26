@@ -9,15 +9,19 @@
         div{
             transition:all 0.2s ease-in-out;
         }
+
+        #photoListContainer{
+            transition:all 0.2s ease-in-out;
+        }
     </style>
 </head>
-<body>
+<body class="bg-secondary-subtle">
     {% include "navbar.html" %}
     <div class="container-xxl" style="margin-top:90px;">
         <div class="row justify-content-lg-start justify-content-center">
             <div class="col col-auto ms-lg-5">
                 <h3 contenteditable="True" class="pe-5" id="albumName">{{albumName}}</h3>
-                <p>click on the album title to change the title</p>
+                <p class="text-secondary">click on the album title to change the title</p>
             </div>
         </div>
 
@@ -25,7 +29,31 @@
 
         <!-- card lists -->
         <div class="row" id="photoListContainer">
-            <!-- contained in photoListHandler.html -->
+            {%for i in range(12)%}
+                <div class="col-xl-3 col-lg-4 col-md-6 col-12 p-2" style="transition: all 0.2s ease-out 0s;">
+                    <div class="card rounded-4">
+                        <div class="rounded-4 rounded-bottom-0 placeholder-glow" style=" height:200px;">
+                            <span class="w-100 h-100 placeholder" style="background-color: grey;"></span>
+                        </div>
+                        <div class="card-body pb-5">
+                            <p class="card-text placeholder-glow">
+                                <span class="placeholder col-7"></span>
+                                <span class="placeholder col-4"></span>
+                                <span class="placeholder col-4"></span>
+                                <span class="placeholder col-6"></span>
+                                <span class="placeholder col-8"></span>
+                            </p>
+                            <p class="card-text placeholder-glow mt-5">
+                                <a class="btn btn-primary disabled placeholder col-12" aria-disabled="true"></a>
+                            </p>
+                            <div class="card-text placeholder-glow d-flex ">
+                                <a class="btn btn-outline-primary disabled placeholder col-6" aria-disabled="true"></a>
+                                <a class="btn btn-danger disabled placeholder col-6" aria-disabled="true"></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {%endfor%}    
         </div>
         
     </div>
@@ -103,148 +131,6 @@
                 });
             }
         }
-
-
-
-
-        function cancel(photoId,initialDescription){
-            // let unselectedAsCover = Array.from(document.querySelectorAll('[photoId]')).map(el => el.getAttribute('photoId'));
-            //     unselectedAsCover.forEach(unselect =>{
-            //         if(unselect!=photoId){
-            //             initialDescriptionUnselected=document.getElementById("photoDescription-"+unselect).innerHTML
-            //             document.getElementById("photoDescription-"+unselect).innerHTML=initialDescriptionUnselected;
-            //             document.getElementById("editButtonContainer-"+unselect).classList.remove("d-none");
-            //             document.getElementById("editButtonContainerActive-"+unselect).classList.add("d-none");
-            //         }
-            //     });
-
-            document.getElementById("cancelEdit-"+photoId).addEventListener("click", function(event) {
-                document.getElementById("photoDescription-"+photoId).innerHTML=initialDescription;
-                document.getElementById("editButtonContainer-"+photoId).classList.remove("d-none");
-                document.getElementById("editButtonContainerActive-"+photoId).classList.add("d-none");
-            });
-        }
-
-        function save(photoID){
-            
-            var saveButton=document.getElementById("saveEdit-"+photoID);
-            var cancelButton=document.getElementById("cancelEdit-"+photoID);
-            var deleteButton=document.getElementById("deletePhoto-"+photoID);
-            saveButton.addEventListener("click", function(event) {
-                //get the photoDescrition
-                console.log("save fc called");
-                photoDescriptionModified=document.getElementById("photoDescription-"+photoID).innerHTML;
-                console.log(photoDescriptionModified)
-                saveButton.disabled=true;
-                cancelButton.disabled=true;
-                deleteButton.disabled=true;
-                saveButton.innerHTML='<div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Loading...</span></div>';
-                //enter AJAX request to save here
-                $.ajax({
-                    url:'/albumCompose/saveEditDescription',
-                    type:'POST',
-                    data:{'targetedPhotoID':photoID,'photoDescription_byStudent':photoDescriptionModified},
-                    success: function(){
-                        document.getElementById("editButtonContainer-"+photoID).classList.remove("d-none");
-                        document.getElementById("editButtonContainerActive-"+photoID).classList.add("d-none");
-                        saveButton.disabled=false;
-                        cancelButton.disabled=false;
-                        deleteButton.disabled=false;
-                        saveButton.innerHTML='<i cl ass="bi bi-floppy2"></i> save</button>';
-                        notify("edit saved","bg-success");
-                    },
-                    error: function(error) { 
-                        console.log(error['errorMessage']); 
-                    } 
-
-                });
-                // document.getElementById("editButtonContainer-"+photoId).classList.remove("d-none");
-                // document.getElementById("editButtonContainerActive-"+photoId).classList.add("d-none");
-                // saveButton.disabled=false;
-                // cancelButton.disabled=false;
-                // saveButton.innerHTML='<i class="bi bi-floppy2"></i> save</button>';
-            });
-        }
-
-        // function deletePhoto(photoID){
-        //     deleteButton=document.getElementById("deletePhoto-"+photoID);
-        //     deleteButton.addEventListener("click", function(event) {
-        //         deleteButton.disabled=true;
-        //         deleteButton.innerHTML='<div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Loading...</span></div>';
-        //         //insert AJAX request to delete here
-        //         $.ajax({
-        //             url:'/albumCompose/deletePhoto',
-        //             type:'POST',
-        //             data:{'targetedPhotoID':photoID},
-        //             success: function(){
-        //                 loadPhotoList();
-        //                 console.log(photoID+" deleted");
-        //             }
-        //         })
-
-        //         //response if success
-                
-        //     });
-        // }
-
-        function editDescriptionHandler(photoId){
-            
-            initialDescription=document.getElementById("photoDescription-"+photoId).innerHTML
-            document.getElementById("editButtonContainer-"+photoId).classList.add("d-none")
-            document.getElementById("editButtonContainerActive-"+photoId).classList.remove("d-none")
-            cancel(photoId,initialDescription);
-            save(photoId);
-        }
-
-        function descriptionFieldFocuser(){
-            let photoIds = Array.from(document.querySelectorAll('[photoId]')).map(el => el.getAttribute('photoId'));
-
-            photoIds.forEach(photoId =>{
-                let editButton = document.getElementById("editDescirptionButton-"+photoId);
-                let photoDescription = document.getElementById("photoDescription-"+photoId);
-
-                // Add new event listeners
-                editButton.addEventListener("click", function(event) {   
-                    console.log("descriptionFieldFocuser");             
-                    // Set focus on the div
-                    photoDescription.focus();
-
-                    // Create a range and selection object
-                    var range = document.createRange();
-                    var sel = window.getSelection();
-
-                    // Set the range to the end of the div
-                    range.selectNodeContents(photoDescription);
-                    range.collapse(false);
-
-                    // Clear and add the range to the selection
-                    sel.removeAllRanges();
-                    sel.addRange(range);
-
-                    editDescriptionHandler(photoId);
-                });
-
-                photoDescription.addEventListener("click", function(event) {
-                    console.log("descriptionFieldFocuser"); 
-                    editDescriptionHandler(photoId);
-                });
-                
-                setCover(photoId);
-                deletePhoto(photoId);
-                
-            });
-        }
-
-
-    
-        function loadPhotoList(){
-            const photoListContainer=document.getElementById("photoListContainer")
-            fetch("/albumCompose/photoListHandler",{method:"GET"})
-            .then(response=>{return response.text();})
-            .then(html=>{photoListContainer.innerHTML=html; descriptionFieldFocuser()}); 
-        }
-
-        
 
         window.onload=function(){
             displayPhoto("photoListContainer").then(function(){

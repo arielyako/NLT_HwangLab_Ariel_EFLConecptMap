@@ -16,7 +16,7 @@
     </style>
 </head>
 
-<body>
+<body class="bg-secondary-subtle">
     {% include "navbar.html" %}
     <div class="container-xxl mb-5" style="margin-top:80px;">
         Instruction
@@ -25,7 +25,7 @@
         <div class="row">
             <div class="col-md-6 g-2">
                 <div class="position-relative mb-md-4 m-md-2 m-4">
-                    <div id="mapContainer" class="rounded-4 overflow-hidden bg-body-tertiary mapContainer">
+                    <div id="mapContainer" class="rounded-4 overflow-hidden bg-body mapContainer">
                         <div class="d-flex flex-fill h-100 justify-content-center align-items-center" id="mapPlaceholder1"><span class="spinner-border" aria-hidden="true" style="width:70px;height:70px;"></span></div>
                     </div>
                     <div class="position-absolute top-0 start-0 p-2">
@@ -34,7 +34,7 @@
                 </div>
 
                 <div class="position-relative m-md-2 m-4" >
-                    <div id="mapContainer2" class="rounded-4 overflow-hidden bg-body-tertiary mapContainer">
+                    <div id="mapContainer2" class="rounded-4 overflow-hidden bg-body mapContainer">
                         <div class="d-flex flex-fill h-100 justify-content-center align-items-center" id="mapPlaceholder2"><span class="spinner-border" aria-hidden="true" style="width:70px;height:70px;"></span></div>
                     </div>
                     <div class="position-absolute top-0 start-0 p-2">
@@ -48,7 +48,7 @@
 
             <div class="col d-flex flex-column m-md-2 m-0">
 
-                <div class="row bg-body-tertiary my-md-2 rounded-md-3 nodeInfo overflow-auto p-3" id="nodeInfoContainer">
+                <div class="row bg-body my-md-2 rounded-md-3 nodeInfo overflow-auto p-3" id="nodeInfoContainer">
                     <div class="d-flex h-100 justify-content-center align-items-center">
                         <p class="text-center fs-5"><kbd>Click</kbd> or <kbd>tap</kbd> on the <b>node</b> in expert map to get GPT's suggestions to write your essay better</p>
                     </div>
@@ -75,7 +75,7 @@
                     </ul>
                 </div>
 
-                <div class="row tab-content border border-top-0 rounded-bottom-4 flex-fill p-3 A" id="myTabContent">
+                <div class="row bg-body tab-content border border-top-0 rounded-bottom-4 flex-fill p-3 A" id="myTabContent">
                     
                     <!-- essay content pane -->
                     <div class="tab-pane fade show active overflow-auto AIInteraction-paneGroup" id="essayPane" role="tabpanel" aria-labelledby="essayButton"

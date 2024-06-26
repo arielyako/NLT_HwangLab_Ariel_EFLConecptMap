@@ -1,0 +1,3 @@
+import configFile
+
+print(configFile)

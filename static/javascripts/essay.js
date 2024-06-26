@@ -309,3 +309,85 @@ function createPhotoCard(photoID,photoDirectory,photoDescription_byStudent,photo
     photoCard.appendChild(photo); photoCard.appendChild(photoDescriptionContainer);
     return photoCard
 }
+
+function loadOptions(){
+    choiceContainer=document.getElementById("albumSelectWindowBody");
+    $.ajax({
+        url:"/myalbums/browseGood",
+        type:"get",
+        success:function(response){
+            response.forEach(option=>{
+                let albumID=option["albumID"];
+                let albumName=option["albumName"];
+                let dateCreated=option["dateCreated"];
+                let photoDirectory=option["photoDirectory"];
+
+                thumbnail=createThumbnail(albumID,albumName,dateCreated,photoDirectory);
+                choiceContainer.appendChild(thumbnail);
+                setTimeout(function() {
+                    thumbnail.style.opacity=1;
+                }, 0);
+            });
+        
+            var radios = document.querySelectorAll('input[type=radio][name=album]');
+            var submitButton = document.getElementById("selectAlbum");
+            submitButton.disabled = true;  // Disable the button initially
+        
+            radios.forEach(function(radio) {
+                radio.addEventListener('change', function() {
+                    if (this.checked) {
+                        submitButton.disabled = false;
+                    }
+                });
+            }); 
+        },
+        error:function(){
+
+        }
+    });
+}
+
+function createThumbnail(albumID,albumName,dateCreated,photoDirectory){
+    let label=document.createElement("label");
+    label.className="col-12 col-xl-3 col-lg-4 col-md-6 p-2";
+    label.style="height:300px;";
+    let input=document.createElement("input");
+    input.type="radio";
+    input.className="radioImage";
+    input.name="album",
+    input.value=albumID;
+
+    if(albumID==""){
+        input.checked=true;
+    }
+
+
+    let buttonReplacement=document.createElement("div");
+    buttonReplacement.className="card border-2 rounded-3 radioReplacement h-100";
+    let image=document.createElement("img");
+    image.className="card-img cover-img";
+    image.src=photoDirectory;
+    let imageOverlay=document.createElement("div");
+    imageOverlay.className="card-img-overlay overlay-selected d-flex align-items-end";
+    let albumTextContainer=document.createElement("div");
+    let title=document.createElement("h5");
+    title.className="text-white";
+    title.innerText=albumName;
+    let dateText=document.createElement("p");
+    dateText.className="text-white opacity-75 m-0";
+    dateText.innerText=dateCreated;
+
+    albumTextContainer.appendChild(title);
+    albumTextContainer.appendChild(dateText);
+    imageOverlay.appendChild(albumTextContainer);
+    // imageOverlay.appendChild(title);
+    // imageOverlay.appendChild(dateText);
+    buttonReplacement.appendChild(image);
+    buttonReplacement.appendChild(imageOverlay);
+    label.appendChild(input);
+    label.appendChild(buttonReplacement);
+
+    
+
+    return label;
+}

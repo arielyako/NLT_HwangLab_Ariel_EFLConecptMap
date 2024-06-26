@@ -13,6 +13,7 @@
             clearEssay();
             albumBrowse_essayWriting1();
             countWords();
+            loadOptions();
         };
         // document.addEventListener('paste', function(e) {
         //     // Prevent the default paste action
@@ -36,7 +37,7 @@
         }
     </style>
 </head>
-<body>
+<body class="bg-secondary-subtle">
     {% include "navbar.html" %}
     <div class="container-fluid" style="margin-top: 120px;">
         <div class="col-md-6" style="margin: auto auto auto auto">
@@ -144,35 +145,8 @@
                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                     </div>
                                     <div class="modal-body">
-                                        <div class="row row-cols-1 row-cols-sm-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-3">
-                                        {%for albumItem in albumList%}
-                                            <div class="col"><div class="card clickable-card h-100" title="{{albumItem['albumName']}}" id="album-{{albumItem['albumID']}}" albumID="{{albumItem['albumID']}}">
-                                                {%if albumItem['photoDirectory']%}
-                                                    <img class="card-img-top object-fit-cover album-cover rounded" src="{{albumItem['photoDirectory']}}" alt="Card image cap">
-                                                {%else%}
-                                                    <img class="card-img-top object-fit-cover album-cover rounded" src="https://i.redd.it/vjq21zpzqr491.png" alt="Card image cap">
-                                                {%endif%}
-
-                                                {%if album.albumID%}
-                                                    {%if albumItem['albumID']==album.albumID%}
-                                                        {%set albumOverlayClass="card-img-overlay album-cover d-flex flex-column justify-content-end darken-bg cover-hover-effect1 pb-4 album-select-effect1"%}
-                                                    {%else%}
-                                                        {%set albumOverlayClass="card-img-overlay album-cover d-flex flex-column justify-content-end darken-bg cover-hover-effect1 pb-4 deselect-album-bg1"%}
-                                                    {%endif%}
-                                                {%else%}
-                                                    {%set albumOverlayClass="card-img-overlay album-cover d-flex flex-column justify-content-end darken-bg cover-hover-effect1 pb-4"%}
-                                                {%endif%}
-
-                                                <div class="{{albumOverlayClass}}" id="albumOverlay-{{albumItem['albumID']}}">
-                                                    <h4 class="card-title text-white text-truncate">
-                                                        {{albumItem['albumName']}}
-                                                    </h4>
-                                                    <p class="card-text text-truncate text-white fw-lighter opacity-50">
-                                                        date created: {{albumItem['dateCreated']}}
-                                                    </p>
-                                                </div>
-                                            </div></div>
-                                        {%endfor%}
+                                        <div class="row" id="albumSelectWindowBody">
+                                        
                                         </div>
                                     </div>
                                     

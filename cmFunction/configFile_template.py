@@ -10,7 +10,13 @@ databaseConfiguration={
 
 #openAI configuration
 openAIConfig={
-    
+    "openAIKey":""
+}
+
+nvidiaConfig={
+    # "nvidiaKey":"",
+    "nvidiaKey":"",
+    "baseURL":""
 }
 
 fileStorageConfig={

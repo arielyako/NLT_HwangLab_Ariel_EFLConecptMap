@@ -208,9 +208,9 @@ function createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byM
     // Set attributes and content for each element
     newDiv.className = "col-xl-3 col-lg-4 col-md-6 col-12 p-2";
     newDiv.style.transition="all 0.2s ease-out";
-    cardDiv.className = "card clickable-card rounded-4";
+    cardDiv.className = "card rounded-4 hover-card";
 
-    img.className = "card-img-top object-fit-cover album-cover";
+    img.className = "card-img-top object-fit-cover album-cover rounded-bottom-0 rounded-4";
     img.src = "cmphotos/"+photoDirectory;
     img.alt = "Card image cap";
 
@@ -395,15 +395,15 @@ function createUploader(divID){
     card=document.createElement("div");
     cardBody=document.createElement("div");
     newDiv.className="col-xl-3 col-lg-4 col-md-6 col-12 p-2 d-none d-md-block";
-    card.className="card add-essay clickable-card h-100";
+    card.className="card add-essay clickable-card h-100 rounded-4";
     cardBody.className="card-body add-essay";
 
-    cardBody.innerHTML=`<i class="bi bi-image-fill"></i>+`;
+    cardBody.innerHTML=`<span class="highlight-content"><i class="bi bi-image-fill"></i>+</span>`;
 
     card.setAttribute("data-bs-toggle","modal");
     card.setAttribute("data-bs-target","#photoUploadWindow");
     newDiv.id=divID;
-    newDiv.style.minHeight="55vh";
+    newDiv.style.minHeight="580px";
 
     card.appendChild(cardBody);
     newDiv.appendChild(card);
@@ -418,7 +418,12 @@ function displayPhoto(container){
         url:"/myalbum/loadRawAlbum",
         type:"POST",
         success:function(response){
-            photoViewingWindowBody.innerHTML="";
+            photoViewingWindowBody.style.opacity=0;
+            setTimeout(() => {
+                photoViewingWindowBody.innerHTML="";
+                photoViewingWindowBody.style.opacity=1;
+            
+            
             for(var photoID in response.photos){
                 var photoDirectory = response.photos[photoID]["photoDirectory"];
                 var photoDescription_byStudent = response.photos[photoID]["photoDescription_byStudent"];
@@ -442,7 +447,7 @@ function displayPhoto(container){
                     photoViewingWindowBody.appendChild(additionalUploader);
                     
                 }
-            }
+            }},200);
         },
         error:function(){
             notify("fail to load album. Please contact the teacher");

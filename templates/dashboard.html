@@ -4,20 +4,22 @@
     <link rel="shortcut icon" href="{{url_for('static',filename='resources/icons/kokona.ico')}}"/>
     <title>Dashboard - {{config.appName}}</title>
 </head>
-<body>
+<body class="bg-secondary-subtle">
     {% include "navbar.html" %}
-    <div class="container-lg" style="margin-top:80px;">  
-
-        <div class="row px-0">
-            <div class="col-sm-12 px-0">
-                <div class="card border-0">
-                <div class="card-body menu-welcome rounded-4 p-5">
-                    <h4>Hello, {{session['username']}}</h4>
+    <div class="container-fluid p-0 position-relative" style="height:35vw; margin-top:40px; min-height:300px; max-height: 550px;">
+        <img src="https://images-ng.pixai.art/images/orig/c5052137-3962-4aa7-9867-99423e72d551" class="object-fit-cover w-100 h-100">
+        <div class="position-absolute w-100 h-100 top-0" style="background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.445) 20%, rgba(0, 0, 0, 0) 62%);">
+            <div class="container-lg mx-auto p-5 h-100 d-flex align-items-end">
+                <div class="text-white">
+                    <h1>Hello, {{session['username']}}</h1>
                     <p>Let's write some essay!</p>
-                </div>
                 </div>
             </div>
         </div>
+        
+        
+    </div>
+    <div class="container-lg mt-5">  
 
         <div class="row mt-5 mx-3">
             <div class="row">
@@ -34,10 +36,10 @@
             <div class="row px-0 card-group">
                 {%- for activity in learningActivities -%}
                     <div class="col-lg-3 col-sm-6 p-2 ">
-                        <a href="{{activity['url']}}"><div class="card h-100 clickable-card bg-body-tertiary rounded-4" style="--bs-border-opacity: .1;">
+                        <a href="{{activity['url']}}"><div class="card h-100 clickable-card rounded-4" style="border-color:transparent;">
                         <div class="card-body py-4 px-3">
-                            <h1><i class="bi {{activity['icon']}} text-info"></i></h3> 
-                            <h4>{{activity['title']}}</h4>
+                            <h1><i class="bi {{activity['icon']}} highlight-content"></i></h3> 
+                            <h4 class="highlight-content">{{activity['title']}}</h4>
                             <p class="mt-3 text-body-secondary">{{activity['explanation']}}</p>
                         </div> 
                     </div></a></div>

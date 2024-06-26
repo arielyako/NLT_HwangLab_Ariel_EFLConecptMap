@@ -124,6 +124,12 @@ def browseAlbum():
     albumList=cmAlbum._browse(("working","good"))
     return render_template('albumBrowser.html',albumList=albumList)
 
+@app.route('/myalbums/browseGood',methods=["GET","POST"])
+def browseAlbum2():
+    cmAlbum=cmAlbumClass()
+    albumList=cmAlbum._browse(("good",))
+    return jsonify(albumList)
+
 @app.route("/newAlbum",methods=["GET","POST"])
 def newAlbum():
     cmAlbum=cmAlbumClass()
@@ -159,6 +165,8 @@ def albumCompose():
         return render_template('albumCompose.html',albumName=cmAlbum.albumName,photos=cmAlbum.photos)
     else:
         return redirect(url_for("browseAlbum"))
+
+#add random line to test git push after transfer
 
 @app.route('/albumCompose/photoListHandler',methods=["GET","POST"])
 def photoListHandler():

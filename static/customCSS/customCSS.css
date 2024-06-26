@@ -184,9 +184,6 @@ input:-webkit-autofill:hover
     100%{background-position:50% 0%}
 }
 
-.menu-card-bg-1{
-    /* background-color: #dddddd; */
-}
 
 .menu-welcome{
     background-image:url("https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1000&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxleHBsb3JlLWZlZWR8Mnx8fGVufDB8fHx8fA%3D%3D");
@@ -194,16 +191,6 @@ input:-webkit-autofill:hover
     background-repeat: no-repeat;
     background-position: center;
     color:#ffffff;
-}
-
-@media (min-width:576px){
-.row{
-    padding-top:5px;
-    padding-bottom:5px;
-}
-.menu-welcome{
-    height:250px;
-}
 }
 
 .essay-writing-title{
@@ -286,63 +273,115 @@ div[contenteditable]:empty:before {
     transition: all 0.2s ease-in-out;
 }
 
-.spinner {
-    display: block;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: rgb(245, 245, 245);
-    background: linear-gradient(to right, #8BC6EC 0%, #9599E2 80%);
-    position: relative;
-    transform: translateZ(0);
-    transition: all 0.2s ease-in-out;
-    animation: spinanirev 1.8s infinite linear;
-
-    &:before {
-        background: rgb(245, 245, 245);
-        width: 70%;
-        height: 70%;
-        border-radius: 50%;
-        content: '';
-        margin: auto;
-        position: absolute;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        right: 0;
-    }
-}
-
-@keyframes spinanirev {
-    0% {
-        transform: rotate(360deg);
-    }
-    100% {
-        transform: rotate(0deg);
-    }
-}
 
 .clickable-card{
-    --bs-border-opacity:0;
-    transition:0.5s;
+    border-color:transparent;
+    transition:all 0.3s ease-in-out;
+    cursor: pointer;
 }
 .clickable-card:hover{
     /* box-sizing: border-box;
     border-style: solid !important;
     border-width: 1px !important; */
+    border-color:#8BC6EC !important;
+}
+
+
+.clickable-card:hover .card-body{
     --bs-border-opacity: .9;
-    border-color:#8BC6EC;
+    border-color:#8BC6EC !important;
+    background-image: radial-gradient(at 27% 24%, hsla(236, 55%, 73%, 0.205) 0px, transparent 50%), radial-gradient(at 64% 0%, hsla(203, 69%, 73%, 0.123) 0px, transparent 50%);
+}
+.highlight-content{
+    transition: all 0.2s ease-in-out;
+}
+
+.clickable-card:hover .highlight-content{
+    color:#8BC6EC !important;
+}
+
+.hover-card{
+    border-color:transparent;
     transition:0.5s;
-    background-image: radial-gradient(at 27% 24%, hsla(236,55%,73%,0.41) 0px, transparent 50%), radial-gradient(at 64% 0%, hsla(203,69%,73%,0.24) 0px, transparent 50%);
-    cursor: pointer;
+}
+.hover-card:hover{
+    --bs-border-opacity: .9;
+    border-color:#8BC6EC !important;
+}
+
+.hover-card:hover .card-body{
+    transition:0.5s;
+    background-image: radial-gradient(at 27% 24%, hsla(236, 55%, 73%, 0.205) 0px, transparent 50%), radial-gradient(at 64% 0%, hsla(203, 69%, 73%, 0.123) 0px, transparent 50%);
 }
 
 .image-placeholder{
     background-image: linear-gradient(135deg, #8BC6EC 0%, #9599E2 100%);
 }
 
+.radioImage{
+    width:0;
+    height:0;
+    opacity:0;
+    display:none;
+}
+
+.overlay-selected{
+    transition: all ease 0.2s;
+}
+
+.radioImage + .radioReplacement{
+    cursor:pointer;
+    border-color:transparent;
+    transition:0.2s;
+    position:relative;
+}
+
+.radioImage:checked + .radioReplacement > .overlay-selected{
+    background-image: linear-gradient(140deg, rgba(144,243,254,0.6965161064425771) 0%, rgba(154,115,181,0.396796218487395) 44%, rgba(0,0,0,0) 100%);
+    
+}
+
+.radioImage:checked + .radioReplacement{
+    border-color:aqua;
+    
+}
+
+.radioImage:not(:checked) + .radioReplacement:hover{
+    border-color:rgba(20, 117, 117, 0.374);
+    
+}
+
+.radioImage + .radioReplacement > .overlay-selected >h5{
+    position:relative;
+    top:0;
+    transition:ease 0.2s;
+}
+
+.radioImage:checked + .radioReplacement > .overlay-selected >h5{
+    opacity:0;
+    top:20px;
+    
+}
+
+.radioImage:not(:checked) + .radioReplacement > .overlay-selected{
+    background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.379) 0%, rgba(0, 0, 0, 0.122) 50%);
+    opacity:1;
+}
+
+.cover-img{
+    object-fit: cover;
+    height:100%;
+    width:100%;
+}
+
+
+.radioImage:not(:checked) + .radioReplacement:hover > .overlay-selected{
+    background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.308) 0%, rgba(0,0,0,0) 50%);
+}
+
 .add-essay{
     border: 2px dashed;
+    background-color: transparent !important;
 }
 
 .card-body.add-essay{
