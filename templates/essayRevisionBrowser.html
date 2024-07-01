@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="shortcut icon" href="{{url_for('static',filename='resources/icons/kokona.ico')}}"/>
+    <title>Essay Writing - {{config.appName}}</title>
+    <script src="{{url_for('static',filename='javascripts/browser.js')}}"></script>
+</head>
+<body class="bg-secondary-subtle">
+    {% include "navbar.html" %}
+    <div class="container-md p-4" style="margin-top:80px;">
+            <div class="row">
+                <h1>Instructions</h1>
+                <p></p>
+                <hr class="hr hr-blurry" style="margin-top: 40px;"/>
+            </div>
+    </div>
+
+    <div class="container-lg px-0 px-md-3 px-lg-0">
+                <div class="row g-md-3" id="browserContainer">
+                    {%for i in range(12)%}
+                    <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12" style="transition: all 0.2s ease-out 0s;">
+                        <div class="card p-0 rounded-md-4">
+                            <div class="rounded-md-4 essay-cover rounded-bottom-0 placeholder-glow">
+                                <span class="rounded-md-4 w-100 h-100 placeholder rounded-bottom-0" style="background-color: grey;"></span>
+                            </div>
+                            <div class="card-img-overlay placeholder-glow">
+                                <span class="badge rounded-circle p-3 " style="background-color: rgb(36, 36, 36);">
+                                </span>
+                            </div>
+                            <div class="card-body">
+                                <h4 class="card-title text-truncate placeholder-glow">
+                                    <span class="placeholder col-7"></span>
+                                </h4>
+                                <p class="card-text text-truncate placeholder-glow">
+                                    <span class="placeholder col-2"></span>
+                                    <span class="placeholder col-4"></span>
+                                    <span class="placeholder col-5"></span>
+                                </p>
+                            </div>
+                            <div class="card-footer text-muted placeholder-glow">
+                                <span class="placeholder col-4"></span>
+                                <span class="placeholder col-4"></span>    
+                            </div>
+                        </div>
+                    </div>
+                    {%endfor%}
+                </div>
+    </div>
+    <script type="text/javascript">
+        browse(window.location.pathname);
+    </script>
+</body>
+
+
+</html>

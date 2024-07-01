@@ -368,6 +368,10 @@ div[contenteditable]:empty:before {
     opacity:1;
 }
 
+.radioImage:checked + .clickable-card{
+    border-color:aqua !important;
+}
+
 .cover-img{
     object-fit: cover;
     height:100%;
@@ -393,6 +397,12 @@ div[contenteditable]:empty:before {
     border:none;
 }
 
+.grid-container{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+    gap: 10px;
+}
+
 .essay-selection-card-col{
     min-width:300px;
 }
@@ -414,7 +424,7 @@ div[contenteditable]:empty:before {
 
 .essay-cover{
     width:100%;
-    max-height:100px;
+    height:100px;
     object-fit: cover;
 }
 
@@ -467,8 +477,23 @@ div[contenteditable]:empty:before {
     transition: ease-in-out 300ms;
 }
 
+.rounded-md-4{
+    border-radius:0;
+}
 
 @media(min-width:768px){
+    .w-md-auto{
+        width:auto;
+    }
+
+    .rounded-md-pill{
+        border-radius:1000px !important;
+    }
+
+    .rounded-md-4{
+        border-radius:var(--bs-border-radius-xl);
+    }
+
     .AIInteraction-paneGroup{
         height:53vh;
     }

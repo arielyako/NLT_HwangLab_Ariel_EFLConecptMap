@@ -22,8 +22,8 @@ def fetchToDict(cur,fetch,outputMany=False):
 def showDIV(content):
     if content is not None:
         content = content.replace("\n", "<div>", 1).replace("\n", "</div><div>")
-        if "\n" in content: # check if there are any newlines left
-            content += "</div>" # add the closing tag only if there are newlines
+        # if "\n" in content: # check if there are any newlines left
+        content += "</div>" # add the closing tag only if there are newlines
         return content
     else:
         return content

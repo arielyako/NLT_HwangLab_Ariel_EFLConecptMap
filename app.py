@@ -108,6 +108,7 @@ def logout():
 
 
 
+#browsing
 
 
 
@@ -241,22 +242,31 @@ def essaySave():
         cmEssay=cmEssayClass()  
         return cmEssay._save(request.form.get('essayTitle'),request.form.get('essayContent'))
 
-@app.route('/essayBrowserWrite',methods=["GET"])
-def essayBrowserWrite():
+@app.route('/writingActivity1/browse/getData',methods=["GET"])
+def EssayDraftBrowser():
     cmEssay=cmEssayClass()
     essayList=cmEssay._browse(("working","finalized","mapped"))
-    return render_template('essayBrowserWrite.html',essayList=essayList)
+    return jsonify(essayList)
+
+@app.route('/writingActivity1/browse',methods=["GET"])
+def renderEssayDraftBrowser():
+    return render_template("essayRevisionBrowser.html")
 
 @app.route('/loadToWrite',methods=["POST","GET"])
 def loadToWrite():
     session["activeEssayID_writingActivity1"]=request.args['id']
     return redirect(url_for("writingActivity1"))
 
-@app.route('/createNewEssay',methods=["GET","POST"])
+@app.route('/writingActivity1/load',methods=["POST"])
+def loadToWrite2():
+    session["activeEssayID_writingActivity1"]=request.form.get("essayID")
+    return "/writingActivity1"
+
+@app.route('/writingActivity1/new',methods=["GET","POST"])
 def createNewEssay():
     cmEssay=cmEssayClass()
     cmEssay._new()
-    return redirect(url_for("writingActivity1"))
+    return "/writingActivity1"
 
 @app.route('/writingActivity1/finalize',methods=["GET","POST"])
 def finalizeEssay():
@@ -271,6 +281,11 @@ def selectAlbum():
         cmEssay=cmEssayClass()
         return cmEssay._selectAlbum(request.form.get('selectedAlbumID'))
 
+@app.route('/writingActivity1/selectTopic',methods=["POST"])
+def selectTopic():
+    selectedTopic=request.form.get("selectedTopic")
+    #todo: make function to modify it in the database
+    return Response(status=204)
 # @app.route('/writingActivity1/photoViewingWindowHandler')
 # def photoViewingWindowHandler():
 #     cmEssay=cmEssayClass()
@@ -307,6 +322,21 @@ def essayBrowserMap():
     essayList=cmEssay._browse(("finalized","mapped",))
     return render_template('essayBrowserMap.html',essayList=essayList)
 
+@app.route('/conceptMapInteractionAI/browse',methods=["GET"])
+def essayBrowserMap2():
+    return render_template('essayRevisionBrowser.html')
+
+@app.route('/conceptMapInteractionAI/browse/getData',methods=["GET"])
+def getDataForEssayBrowserMap():
+    cmEssay=cmEssayClass()
+    essayList=cmEssay._browse(("finalized","mapped",))
+    return jsonify(essayList)
+
+@app.route('/conceptMapInteractionAI/load',methods=["POST"])
+def loadConceptMapActivity():
+    session["activeEssay_AIInteraction"]=request.form.get("essayID")
+    return "/conceptMapInteractionAI"
+
 @app.route('/loadToAIInteraction',methods=["GET"])
 def getActiveEssayForAIInteraction():
     selectedID=request.args['id']
@@ -315,7 +345,6 @@ def getActiveEssayForAIInteraction():
 
 @app.route("/conceptMapInteractionAI")
 def conceptMapInteractionAI():
-    
     return render_template('map.html')
 
 @app.route("/conceptMapInteractionAI/loadEssay")
@@ -444,9 +473,19 @@ def testtest():
 
 
 #essay revision
+@app.route("/essayRevision/browse",methods=["GET"])
+def renderEssayRevisionBrowser():
+    return render_template("essayRevisionBrowser.html")
 
+@app.route("/essayRevision/getBrowseData",methods=["GET"])
+def essayRevisionBrowser():
+    cmEssay=cmEssayClass()
+    essayList=cmEssay._browse(("working","finalized","mapped"))
+    return jsonify(essayList)
 
-
+@app.route("/essayRevision",methods=["POST","GET"])
+def essayRevision():
+    return render_template("essayRevision.html")
 
 
 

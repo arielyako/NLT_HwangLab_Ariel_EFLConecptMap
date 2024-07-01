@@ -11,9 +11,14 @@
             saveEssay();
             finalizeEssay();
             clearEssay();
-            albumBrowse_essayWriting1();
+            albumBrowse_essayWriting1()
             countWords();
-            loadOptions();
+            loadOptions().then(function(){
+                selectAlbum();
+            }).catch(function(){
+                alert(error);
+            });
+            loadTopicOption();
         };
         // document.addEventListener('paste', function(e) {
         //     // Prevent the default paste action
@@ -39,19 +44,26 @@
 </head>
 <body class="bg-secondary-subtle">
     {% include "navbar.html" %}
-    <div class="container-fluid" style="margin-top: 120px;">
-        <div class="col-md-6" style="margin: auto auto auto auto">
-            <div class="row">
-                <h1>Instructions</h1>
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi iaculis sollicitudin libero, at finibus neque fermentum ac. Etiam blandit rutrum nulla, et efficitur leo pretium sed. Pellentesque sollicitudin faucibus sem ac sagittis. Aliquam varius nunc non erat egestas maximus. Cras mauris mauris, venenatis sed elit at, accumsan tincidunt dolor. Cras consectetur quam non augue hendrerit, vitae aliquet dolor imperdiet. Mauris pulvinar felis suscipit sem vulputate, quis varius erat congue.</p>
-                <hr class="hr hr-blurry" style="margin-top: 40px;"/>
+    <div class="container-xl" style="margin-top: 120px;">
+
+        <div class="row">
+            <h1>Instructions</h1>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi iaculis sollicitudin libero, at finibus neque fermentum ac. Etiam blandit rutrum nulla, et efficitur leo pretium sed. Pellentesque sollicitudin faucibus sem ac sagittis. Aliquam varius nunc non erat egestas maximus. Cras mauris mauris, venenatis sed elit at, accumsan tincidunt dolor. Cras consectetur quam non augue hendrerit, vitae aliquet dolor imperdiet. Mauris pulvinar felis suscipit sem vulputate, quis varius erat congue.</p>
+            <hr class="hr hr-blurry" style="margin-top: 40px;"/>
+        </div>
+
+        <div class="row bg-body-tertiary rounded-pill p-2 px-3 mx-lg-0 mx-3">
+            <div class="col-6 col-md-3">
+                <div class="form-floating">
+                    <select class="form-select px-3" id="topicSelection" name="essayTopic">
+                    </select>
+                    <label for="topicSelection">select topic</label>
+                </div>
             </div>
-            <div class="row">
-                
-            </div>
-            <div class="row" style="margin-top: 40px;">
-                
-                <div class="bg-image p-3 shadow-1-strong rounded mb-2 text-white" id="essayCover" style="background: linear-gradient(180deg,rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.55)), url({{album.coverPhoto}});
+        </div>
+
+        <div class="row" style="margin-top: 40px;">       
+            <div class="bg-image p-3 shadow-1-strong rounded text-white rounded-3 rounded-bottom-0" id="essayCover" style="background: linear-gradient(180deg,rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.55)), url({{album.coverPhoto}});
                 background-size: cover;
                 background-repeat: no-repeat;
                 background-position: center;">
@@ -62,38 +74,41 @@
                     </button>
                     <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
                         <li><a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#albumSelectWindow" href="#"><i class="bi bi-journal-album" alt="upload essay photo"></i> Select Album</a></li>
-                        <li><a class="dropdown-item {{haveAlbumButtonStat}}" id="photoViewingWindowButton" href="#" data-bs-toggle="offcanvas" data-bs-target="#photoViewingWindow" aria-controls="offcanvasScrolling" {{photoViewingWindowButtonStat}}><i class="bi bi-images"></i> View Photos</a></li>
+                        <li><a class="dropdown-item" id="photoViewingWindowButton" href="#" data-bs-toggle="offcanvas" data-bs-target="#photoViewingWindow" aria-controls="offcanvasScrolling"><i class="bi bi-images"></i> View Photos</a></li>
                     </ul>
                 </div>
 
                 <!-- <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#albumSelectWindow"><i class="bi bi-journal-album" alt="upload essay photo"></i> Select Album</button> -->
                 
                 <div contenteditable="true" id="essayTitle" placeholder="Essay Title" class="mt-5 display-6 w-75 essay-writing-title" spellcheck="false">{%if essayTitle is not none%}{{essayTitle|safe}}{%endif%}</div>
+
                 <div>by {{session['username']}}</div>
-                </div>
-                
             </div>
-            <div class="row">
-                <div contenteditable="plaintext-only" id="essayContent" class="form-control essay-writing-body" oninput="countWords()" placeholder="Start to write your essay here..." spellcheck="false">{%if essayContent is not none%}{{essayContent|safe}}{%endif%}</div>
-            </div>
-            <div class="row">
-                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                    <div class="d-flex border rounded-pill p-2 px-3">
-                        <div class="flex-fill border-end pe-2 bg">
-                          words
-                        </div>
-                        <div class="flex-fill ps-2" id="wordCount">
-                          0
-                        </div>
-                      </div>
-                    <button class="btn btn-outline-danger me-md-2" type="button" data-bs-toggle="modal" data-bs-target="#clearConfirmation"><i class="bi bi-trash3-fill"></i> Clear Essay</button>
-                    <button class="btn btn-outline-primary" id="saveButton" type="button"><i class="bi bi-floppy-fill"></i> Save</button>
-                    <button class="btn btn-primary bigger-button" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#finalizeConfirmation" {{haveAlbumButtonStat}}><i class="bi bi-check-circle-fill"></i> Finalize</button>
-                </div>
-            </div>
-                            
         </div>
-    </div>
+
+        <div class="row">
+            <div contenteditable="plaintext-only" id="essayContent" class="form-control essay-writing-body rounded-4 rounded-top-0 p-4" oninput="countWords()" placeholder="Start to write your essay here..." spellcheck="false">
+                {%-if essayContent is not none-%}
+                    {{essayContent|safe}}
+                {%-endif-%}
+            </div>
+        </div>
+
+        <div class="row mx-lg-0 mx-2 p-2 px-3 pe-lg-5 bg-body-tertiary rounded-4 rounded-md-pill d-flex justify-content-end">
+                <div class="d-flex border rounded-pill p-2 px-3 w-md-auto">
+                    <div class="flex-fill border-end pe-2 bg">
+                        words
+                    </div>
+                    <div class="flex-fill ps-2" id="wordCount">
+                        0
+                    </div>
+                </div>
+
+                <button class="btn btn-outline-danger px-4 w-md-auto m-1" type="button" data-bs-toggle="modal" data-bs-target="#clearConfirmation"><i class="bi bi-trash3-fill"></i> Clear Essay</button>
+                <button class="btn btn-outline-primary w-md-auto m-1" id="saveButton" type="button"><i class="bi bi-floppy-fill"></i> Save</button>
+                <button class="btn btn-primary bigger-button w-md-auto m-1" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#finalizeConfirmation" {{haveAlbumButtonStat}}><i class="bi bi-check-circle-fill"></i> Finalize</button>
+        </div>
+                            
 
     
             <!-- Modal -->

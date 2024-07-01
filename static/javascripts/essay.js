@@ -1,3 +1,43 @@
+function loadTopicOption(){
+    var sampleTopic={1:"food",2:"Indonesian Independence Day"};
+    var sampleCurrentTopic=2;
+
+    var topicList=sampleTopic;
+    var currentTopic=sampleCurrentTopic;
+    topicSelection=document.getElementById("topicSelection");
+    for(let topicID in topicList){
+        option=document.createElement("option");
+        option.innerText=topicList[topicID];
+        option.value=topicID;
+        if(topicID==currentTopic){
+            option.selected=true;
+        }
+
+        topicSelection.appendChild(option);
+    }
+
+    setTopic();
+}
+
+function setTopic(){
+    topicSelection=document.getElementById("topicSelection");
+    topicSelection.addEventListener("change",function(){
+        var selectedTopic=this.value;
+        console.log(selectedTopic);
+        $.ajax({
+            url:"/writingActivity1/selectTopic",
+            type:"POST",
+            data:{"selectedTopic":selectedTopic},
+            success:function(){
+                notify("topic changed")
+            },
+            error:function(){
+
+            }
+
+        })
+    })
+}
 function saveEssay() {
     var saveButton = document.getElementById("saveButton");
     var lastSaveTime = 0;
@@ -159,46 +199,8 @@ function finalizeEssay(){
     });
 }
 
-
-function displayProcessing(){
-    let popup = document.createElement('div');
-    popup.className='rounded-pill bg-body-tertiary z-1'
-
-    // Create a spinner element
-    let spinner = document.createElement('div');
-    spinner.className = 'spinner';
-    popup.appendChild(spinner);
-
-    document.body.appendChild(popup);
-    return popup;
-}
-
-function displaySuccess(popup,message){
-    popup.textContent = message;
-    popup.className='save-popup'
-    // Remove the popup after 1 second
-    setTimeout(function() {
-        popup.style.opacity = 0;
+function loadEssay(){
     
-        // Remove the popup after the transition is complete
-        setTimeout(function() {
-            document.body.removeChild(popup);
-        }, 900);  // Adjust this value to match the duration of your transition
-    }, 1000);
-}
-
-function displayFailed(popup,message){
-    popup.textContent = message;
-    popup.className='save-popup'
-    // Remove the popup after 1 second
-    setTimeout(function() {
-        popup.style.opacity = 0;
-    
-        // Remove the popup after the transition is complete
-        setTimeout(function() {
-            document.body.removeChild(popup);
-        }, 900);  // Adjust this value to match the duration of your transition
-    }, 1000);
 }
 
 function clearEssay(){
@@ -238,13 +240,14 @@ function countWords() {
     document.getElementById('wordCount').innerHTML = count;
   }
 
-function selectAlbum(albumID){
+function selectAlbum(){
     var selectButton=document.getElementById("selectAlbum");
     var preFinalizeButton=document.getElementById("preFinalizeButton");
     var essayCover=document.getElementById("essayCover")
     var albumSelectWindow=$("#albumSelectWindow");
     var photoViewingWindowButton=document.getElementById("photoViewingWindowButton")
     selectButton.addEventListener("click",function(event){
+        var albumID = document.querySelector('input[name="album"]:checked').value;
         selectButton.disabled=true;
         $.ajax({
             url:'/writingActivity1/selectAlbum',
@@ -312,7 +315,7 @@ function createPhotoCard(photoID,photoDirectory,photoDescription_byStudent,photo
 
 function loadOptions(){
     choiceContainer=document.getElementById("albumSelectWindowBody");
-    $.ajax({
+    return $.ajax({
         url:"/myalbums/browseGood",
         type:"get",
         success:function(response){

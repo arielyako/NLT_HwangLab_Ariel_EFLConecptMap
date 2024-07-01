@@ -421,33 +421,36 @@ function displayPhoto(container){
             photoViewingWindowBody.style.opacity=0;
             setTimeout(() => {
                 photoViewingWindowBody.innerHTML="";
-                photoViewingWindowBody.style.opacity=1;
-            
-            
-            for(var photoID in response.photos){
-                var photoDirectory = response.photos[photoID]["photoDirectory"];
-                var photoDescription_byStudent = response.photos[photoID]["photoDescription_byStudent"];
-                var photoDescription_byModel = response.photos[photoID]["photoDescription_byModel"];
-                var cover=response.photos[photoID]["cover"];
-                let photoCard=createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byModel,photoDescription_byStudent,cover);
-                photoViewingWindowBody.appendChild(photoCard);
-            }
-            mandatoryUploader=createUploader("mandatoryUploader");
-            photoViewingWindowBody.appendChild(mandatoryUploader);
-
-            var numberOfCurrentPhotos=Object.keys(response.photos).length;
-            console.log(response.minPhotos);
-            console.log(numberOfCurrentPhotos<response.minPhotos);
-            if(numberOfCurrentPhotos<response.minPhotos){
-
-                let photoLeft=response.minPhotos-numberOfCurrentPhotos;
-                for(let i=0;i<=photoLeft-2;i++){
-                    let uploaderID="additionalUploader"+i;
-                    let additionalUploader=createUploader(uploaderID);
-                    photoViewingWindowBody.appendChild(additionalUploader);
-                    
+                
+                for(var photoID in response.photos){
+                    var photoDirectory = response.photos[photoID]["photoDirectory"];
+                    var photoDescription_byStudent = response.photos[photoID]["photoDescription_byStudent"];
+                    var photoDescription_byModel = response.photos[photoID]["photoDescription_byModel"];
+                    var cover=response.photos[photoID]["cover"];
+                    let photoCard=createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byModel,photoDescription_byStudent,cover);
+                    photoViewingWindowBody.appendChild(photoCard);
                 }
+                mandatoryUploader=createUploader("mandatoryUploader");
+                photoViewingWindowBody.appendChild(mandatoryUploader);
+
+                photoViewingWindowBody.style.opacity=1;
+
+                var numberOfCurrentPhotos=Object.keys(response.photos).length;
+                console.log(response.minPhotos);
+                console.log(numberOfCurrentPhotos<response.minPhotos);
+                if(numberOfCurrentPhotos<response.minPhotos){
+
+                    let photoLeft=response.minPhotos-numberOfCurrentPhotos;
+                    for(let i=0;i<=photoLeft-2;i++){
+                        let uploaderID="additionalUploader"+i;
+                        let additionalUploader=createUploader(uploaderID);
+                        photoViewingWindowBody.appendChild(additionalUploader);
+                        
+                    }
+                
             }},200);
+            
+            
         },
         error:function(){
             notify("fail to load album. Please contact the teacher");

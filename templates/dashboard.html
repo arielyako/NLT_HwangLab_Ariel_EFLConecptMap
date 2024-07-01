@@ -7,7 +7,7 @@
 <body class="bg-secondary-subtle">
     {% include "navbar.html" %}
     <div class="container-fluid p-0 position-relative" style="height:35vw; margin-top:40px; min-height:300px; max-height: 550px;">
-        <img src="https://images-ng.pixai.art/images/orig/c5052137-3962-4aa7-9867-99423e72d551" class="object-fit-cover w-100 h-100">
+        <img src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?fm=jpg&w=3000&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxleHBsb3JlLWZlZWR8N3x8fGVufDB8fHx8fA%3D%3D" class="object-fit-cover w-100 h-100">
         <div class="position-absolute w-100 h-100 top-0" style="background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.445) 20%, rgba(0, 0, 0, 0) 62%);">
             <div class="container-lg mx-auto p-5 h-100 d-flex align-items-end">
                 <div class="text-white">
@@ -16,8 +16,6 @@
                 </div>
             </div>
         </div>
-        
-        
     </div>
     <div class="container-lg mt-5">  
 
@@ -29,9 +27,9 @@
 
             {%- set learningActivities=[
                 {"title":"My Album","url":"myalbums","icon":"bi-journal-album","explanation":"In this activity, students will capture and compile photos from their environment, creating a visual album that reflects their unique perspective."},
-                {"title":"Write Draft","url":"essayBrowserWrite","icon":"bi-journal-richtext","explanation":"Using the photo album as inspiration, students will draft an essay. This exercise encourages them to translate visual experiences into written narratives."},
-                {"title":"Concept Map","url":"essayBrowserMap","icon":"bi-diagram-3","explanation":"Students will then engage with AI-powered concept mapping tools. This interaction will help them understand complex ideas and incorporate them into their essays."},
-                {"title":"Essay Writing","url":"#","icon":"bi-layout-text-window-reverse","explanation":"Finally, students will revise their initial drafts based on insights gained from the AI interaction. This step ensures their essays are not only creative but also intellectually robust."}
+                {"title":"Write Draft","url":"writingActivity1/browse","icon":"bi-journal-richtext","explanation":"Using the photo album as inspiration, students will draft an essay. This exercise encourages them to translate visual experiences into written narratives."},
+                {"title":"Concept Map","url":"conceptMapInteractionAI/browse","icon":"bi-diagram-3","explanation":"Students will then engage with AI-powered concept mapping tools. This interaction will help them understand complex ideas and incorporate them into their essays."},
+                {"title":"Essay Writing","url":"essayRevision/browse","icon":"bi-layout-text-window-reverse","explanation":"Finally, students will revise their initial drafts based on insights gained from the AI interaction. This step ensures their essays are not only creative but also intellectually robust."}
             ] -%}
             <div class="row px-0 card-group">
                 {%- for activity in learningActivities -%}
