@@ -4,6 +4,7 @@
     <link rel="shortcut icon" href="{{url_for('static',filename='resources/icons/kokona.ico')}}"/>
     <title>Essay Writing - {{config.appName}}</title>
     <script src="{{url_for('static',filename='javascripts/browser.js')}}"></script>
+    <script src="{{url_for('static',filename='javascripts/essayRevision.js')}}"></script>
 </head>
 <body class="bg-secondary-subtle">
     {% include "navbar.html" %}
@@ -18,14 +19,55 @@
     <div class="container-lg px-0 mb-5">
         <div class="row">
             <div class="col-12 col-md-6 col-lg-5 px-md-2 d-none d-md-block">
-                <div class="bg-body rounded-4 p-3" style="height:80vh">
-                    
+
+                <ul class="nav nav-tabs border-bottom-0 bg-body-secondary rounded-top-4"  id="myTab" role="tablist" style="height:4vh;">
+                <li class="nav-item h-100" role="presentation">
+                        <button class="nav-link active rounded-top-4 rounded-end-0 border-start-0 border-top-0 border-end-0 px-4 text-body h-100" id="note-tab" data-bs-toggle="tab" data-bs-target="#note-pane" type="button" role="tab" aria-controls="note-tab-pane" aria-selected="true">Note</button>
+                    </li>
+                    <li class="nav-item h-100" role="presentation">
+                        <button class="nav-link rounded-0 border-start-0 border-top-0 border-end-0 px-4 text-body h-100" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile-tab-pane" type="button" role="tab" aria-controls="profile-tab-pane" aria-selected="false">Essay draft</button>
+                    </li>
+                </ul>
+
+                <div class="bg-body rounded-4 p-4 rounded-top-0 tab-content overflow-auto" style="height:76vh" id="myTabContent">
+                    <div class="tab-pane fade show active" id="note-pane">
+                        <h3 class="mb-2">section header</h3>
+                        <h5>AI notes</h5>
+                        {%for i in range(3)%}
+                        <label class="p-3 shadow-sm rounded-4 d-flex mb-2 bg-highliter">
+                            <div>
+                                <input type="checkbox" class="form-check-input">
+                            </div>
+                            <div class="ms-3">
+                                <span class="text-secondary fw-lighter">Question</span>
+                                <p>content</p>
+                                <span class="text-secondary fw-lighter">Answer</span>
+                                <p>content</p>
+                                <span class="text-secondary fw-lighter">Response</span>
+                                <p>content</p>
+                            </div>
+                        </label>
+                        {%endfor%}
+                        <h5>free notes</h5>
+                        {%for i in range(5)%}
+                        <label class="p-3 shadow-sm rounded-4 d-flex mb-2 bg-highliter">
+                            <div>
+                                <input type="checkbox" class="form-check-input">
+                            </div>
+                            <div class="ms-3">
+                                <p>content</p>
+                            </div>
+                        </label>
+                        {%endfor%}
+                    </div>
                 </div>
             </div>
+
+
             <div class="col-12 col-md-6 col-lg-7 px-md-2">
-                <div class="bg-body-secondary rounded-4 rounded-bottom-0 p-0 position-relative" style="height:20vh">
-                    <img src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?fm=jpg&w=3000&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxleHBsb3JlLWZlZWR8N3x8fGVufDB8fHx8fA%3D%3D" class="object-fit-cover w-100 h-100 rounded-4 rounded-bottom-0">
-                    <div class="position-absolute w-100 h-100 top-0 rounded-4 rounded-bottom-0" style="background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.062) 20%, rgba(0, 0, 0, 0.507) 62%);">
+                <div class="bg-body-secondary rounded-md-4 rounded-bottom-0 p-0 position-relative" style="height:20vh">
+                    <img src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?fm=jpg&w=3000&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxleHBsb3JlLWZlZWR8N3x8fGVufDB8fHx8fA%3D%3D" class="object-fit-cover w-100 h-100 rounded-md-4 rounded-bottom-0">
+                    <div class="position-absolute w-100 h-100 top-0 rounded-md-4 rounded-bottom-0" style="background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.062) 20%, rgba(0, 0, 0, 0.507) 62%);">
                         <div class="p-3 h-100 d-flex flex-column justify-content-between">
                             <button class="btn btn-outline-light align-self-start opacity-50" data-bs-toggle="modal" data-bs-target="#essayDraftSelectionModal"><i class="bi bi-link" ></i> Link Draft</button>
                             <div class="text-white">
@@ -34,15 +76,10 @@
                         </div>
                     </div>
                 </div>
-                <div class="bg-body rounded-4 rounded-top-0 p-4 overflow-auto" style="height:60vh">
-                    <div>
-                        {%-for i in range(5)-%}
-                        <h6>scaffolding header {{i+1}}</h6>
-                        <p contenteditable="plaintext-only">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi consequat rhoncus felis, at bibendum ex posuere dapibus. Etiam enim magna, vulputate ut eros et, tempor tempor ex. Donec metus elit, dictum in erat quis, venenatis euismod risus. Integer rutrum dolor sed ex euismod pellentesque. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                        </p>
-                        {%-endfor-%}
-                    </div>
+
+                <div class="bg-body rounded-md-4 rounded-top-0 p-2 p-lg-4 overflow-auto bento-md-60" id="essayWritingArea">
                 </div>
+
             </div>
         </div>
         <div class="row mt-3 mx-lg-0 mx-2 p-2 px-3 pe-lg-5 bg-body-tertiary rounded-4 rounded-md-pill d-flex justify-content-end">
@@ -55,9 +92,8 @@
                 </div>
             </div>
 
-            <button class="btn btn-outline-danger px-4 w-md-auto m-1" type="button" data-bs-toggle="modal" data-bs-target="#clearConfirmation"><i class="bi bi-trash3-fill"></i> Clear Essay</button>
             <button class="btn btn-outline-primary w-md-auto m-1" id="saveButton" type="button" disabled><i class="bi bi-floppy-fill"></i> Save</button>
-            <button class="btn btn-primary bigger-button w-md-auto m-1" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#finalizeConfirmation" disabled><i class="bi bi-check-circle-fill"></i> Finalize</button>
+            <button class="btn btn-primary w-md-auto m-1" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#finalizeConfirmation" disabled><i class="bi bi-check-circle-fill"></i> Finalize</button>
     </div>
     </div>
 
@@ -65,21 +101,21 @@
 
 
     <!-- Modal -->
-    <div class="modal modal-xl fade" id="essayDraftSelectionModal" tabindex="-1" aria-labelledby="essayDraftSelectionModalLabel" aria-hidden="true">
+    <div class="modal modal-xl fade rounded-4" id="essayDraftSelectionModal" tabindex="-1" aria-labelledby="essayDraftSelectionModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
         <div class="modal-content ">
             <div class="modal-header">
             <h1 class="modal-title fs-5" id="essayDraftSelectionModalLabel">Select Essay Draft</h1>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body bg-secondary-subtle p-0 p-md-3">
                 <div class="row g-md-3" id="browserContainer">
 
                 </div>
             </div>
             <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            <button type="button" class="btn btn-primary">select</button>
+            <button type="button" class="btn btn-primary" id="essayDraftSelectButton" disabled>select</button>
             </div>
         </div>
         </div>
@@ -89,18 +125,57 @@
 
     <div class="offcanvas w-100 offcanvas-start" data-bs-backdrop="static" tabindex="-1" id="noteCanvas" aria-labelledby="noteCanvasLabel">
         <div class="offcanvas-header">
-          <h5 class="offcanvas-title" id="noteCanvasLabel">Offcanvas</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <ul class="nav nav-pills">
+                <li class="nav-item">
+                <a class="nav-link active rounded-pill" id="note-tab" data-bs-toggle="tab" data-bs-target="#note-pane-mob" type="button" role="tab" aria-controls="note-pane" aria-selected="true">Note</a></li>
+
+                <li class="nav-item">
+                <a class="nav-link rounded-pill" id="profile-tab" data-bs-toggle="tab" data-bs-target="#essay-pane-mob" type="button" role="tab" aria-controls="essay-pane-mob" aria-selected="false">Essay draft</a></li>
+            </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
-        <div class="offcanvas-body">
-          <div>
-            Notes will appear here on smartphone
-          </div>
+        <div class="offcanvas-body bg-secondary-subtle tab-content">
+            <div class="tab-pane fade show active" id="note-pane-mob">
+                note will appear here on mobile
+                <h3 class="mb-2">section header</h3>
+                <h5>AI notes</h5>
+                {%for i in range(3)%}
+                <label class="p-3 shadow-sm rounded-4 d-flex mb-2 bg-highliter">
+                    <div>
+                        <input type="checkbox" class="form-check-input">
+                    </div>
+                    <div class="ms-3">
+                        <span class="text-secondary fw-lighter">Question</span>
+                        <p>content</p>
+                        <span class="text-secondary fw-lighter">Answer</span>
+                        <p>content</p>
+                        <span class="text-secondary fw-lighter">Response</span>
+                        <p>content</p>
+                    </div>
+                </label>
+                {%endfor%}
+                <h5>free notes</h5>
+                {%for i in range(5)%}
+                <label class="p-3 shadow-sm rounded-4 d-flex mb-2 bg-highliter">
+                    <div>
+                        <input type="checkbox" class="form-check-input">
+                    </div>
+                    <div class="ms-3">
+                        <p>content</p>
+                    </div>
+                </label>
+                {%endfor%}
+            </div>
+            <div class="tab-pane fade" id="essay-pane-mob">
+                essay will appear here on mobile
+            </div>
         </div>
       </div>
 
     <script type="text/javascript">
-        browseEssayForOption("browserContainer","essayDraft");
+        selectedEssayDraftID=5;
+        browseEssayOption("browserContainer","essayDraftSelectButton","essayDraft",selectedEssayDraftID,"/essayRevision/browse/draft");
+        loadParagraphScaffolding();
     </script>
 </body>
 

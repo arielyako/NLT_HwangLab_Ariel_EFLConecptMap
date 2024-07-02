@@ -483,6 +483,12 @@ def essayRevisionBrowser():
     essayList=cmEssay._browse(("working","finalized","mapped"))
     return jsonify(essayList)
 
+@app.route("/essayRevision/browse/draft",methods=["GET"])
+def essayRevisionBrowseDraft():
+    cmEssay=cmEssayClass()
+    essayList=cmEssay._browse(("mapped",))
+    return jsonify(essayList)
+
 @app.route("/essayRevision",methods=["POST","GET"])
 def essayRevision():
     return render_template("essayRevision.html")

@@ -24,7 +24,7 @@ var urlLocations={
     },
     "/essayRevision/browse":{
         dataSourceRoute:"/essayRevision/getBrowseData",
-        nextClickURL:"",
+        nextClickURL:"/essayRevision",
         allowAddNew:true,
         URLForNew:"/essayRevision/new",
         clickType:"redirect_noMapped",
@@ -85,10 +85,7 @@ function createNewEssayCard(urlForNew){
 
 }
 
-function createEssayCard(essayID,title,content,photoDirectory,essayStatus,lastModified){
-    var outerDiv = document.createElement("div");
-    outerDiv.className = "col-xl-3 col-lg-4 col-md-6 col-sm-12";
-
+function baseEssayCard(essayID,title,content,photoDirectory,essayStatus,lastModified){
     // Create card div
     var cardDiv = document.createElement("div");
     cardDiv.className = "card clickable-card p-0 rounded-md-4";
@@ -159,11 +156,34 @@ function createEssayCard(essayID,title,content,photoDirectory,essayStatus,lastMo
     cardDiv.appendChild(bodyDiv);
     cardDiv.appendChild(footerDiv);
 
-    // Append cardDiv to outerDiv
+    return cardDiv
+}
+
+function createEssayCard(essayID,title,content,photoDirectory,essayStatus,lastModified){
+    var outerDiv = document.createElement("div");
+    outerDiv.className = "col-xl-3 col-lg-4 col-md-6 col-sm-12";
+
+    var cardDiv=baseEssayCard(essayID,title,content,photoDirectory,essayStatus,lastModified);
     outerDiv.appendChild(cardDiv);
 
     return outerDiv
+}
 
+function createEssayCardOption(essayID,title,content,photoDirectory,essayStatus,lastModified,inputName,checkedStat){
+    let label=document.createElement("label");
+    let input=document.createElement("input");
+    label.className="col-xl-3 col-lg-4 col-md-6 col-sm-12";
+
+    input.type="radio";
+    input.className="radioImage";
+    input.name=inputName;
+    input.value=essayID;
+    input.checked=checkedStat;
+
+    var cardDiv=baseEssayCard(essayID,title,content,photoDirectory,essayStatus,lastModified);
+    label.appendChild(input);
+    label.appendChild(cardDiv);
+    return label
 }
 
 function browseEssays(urlLocation){
@@ -195,8 +215,6 @@ function browseEssays(urlLocation){
                     essayStatus=essayStatus,
                     lastModified=lastModified
                 );
-
-                console.log(clickType)
 
                 if(clickType=="redirect_noMapped"){
                     essayCard.addEventListener("click",function(){
@@ -250,17 +268,14 @@ function browse(urlLocation){
     urlLocations[urlLocation]["browserFunction"](urlLocation);
 }
 
-function browseEssayForOption(container,inputName){
+function browseEssayOption(container,buttonID,inputName,selectedEssayDraftID,routeSourceData){
     var browserContainer=document.getElementById(container);
+    var selectButton=document.getElementById(buttonID);
     browserContainer.innerHTML="";
     $.ajax({
-        url:urlLocations[window.location.pathname]["dataSourceRoute"],
+        url:routeSourceData,
         type:"GET",
         success:function(response){
-            if(urlLocations[window.location.pathname]["allowAddNew"]){
-                browserContainer.appendChild(createNewEssayCard(urlLocations[window.location.pathname]["URLForNew"]));
-            }
-
             for(let essay of response){
                 let essayID=essay["essayID"];
                 let title=essay["essayTitle"];
@@ -268,34 +283,35 @@ function browseEssayForOption(container,inputName){
                 let photoDirectory=essay["photoDirectory"];
                 let essayStatus=essay["essayStatus"];
                 let lastModified=essay["lastModified"];
+                let checkedStat=false;
 
-                let label=document.createElement("label");
-                let input=document.createElement("input");
-                label.className="col-xl-3 col-lg-4 col-md-6 col-sm-12";
-
-                input.type="radio";
-                input.className="radioImage";
-                input.name=inputName;
-                input.value=essayID;
+                if(essayID==selectedEssayDraftID){
+                    checkedStat=true;
+                }
                 
-
-                let essayCard=createEssayCard(
+                let essayCard=createEssayCardOption(
                     essayID=essayID,
                     title=title,
                     content=content,
                     photoDirectory=photoDirectory,
                     essayStatus=essayStatus,
-                    lastModified=lastModified
+                    lastModified=lastModified,
+                    inputName=inputName,
+                    checkedStat=checkedStat
                 );
 
-                essayCard.className="w-100";
+                essayCard.addEventListener("change",function(){
+                    console.log(essayID);
+                    if(essayID==selectedEssayDraftID){
+                        selectButton.disabled=true;
+                    }
+                    else{
+                        selectButton.disabled=false;
+                    }
+                    
+                });
 
-                label.appendChild(input);
-                label.appendChild(essayCard);
-
-                input.addEventListener("change",function(){console.log(input.value)})
-
-                browserContainer.appendChild(label);
+                browserContainer.appendChild(essayCard);
             }
         },
         error:function(){

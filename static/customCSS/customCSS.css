@@ -314,6 +314,14 @@ div[contenteditable]:empty:before {
     background-image: radial-gradient(at 27% 24%, hsla(236, 55%, 73%, 0.205) 0px, transparent 50%), radial-gradient(at 64% 0%, hsla(203, 69%, 73%, 0.123) 0px, transparent 50%);
 }
 
+.bg-highliter{
+    transition:all 0.5s ease-in;
+}
+
+.bg-highliter:hover{
+    background-image: linear-gradient(140deg, rgba(144, 243, 254, 0.096) 0%, rgba(154, 115, 181, 0.048) 44%, rgba(0,0,0,0) 100%);
+}
+
 .image-placeholder{
     background-image: linear-gradient(135deg, #8BC6EC 0%, #9599E2 100%);
 }
@@ -372,12 +380,36 @@ div[contenteditable]:empty:before {
     border-color:aqua !important;
 }
 
+.radioImage:checked + .clickable-card > .card-body{
+    background-image: linear-gradient(140deg, rgba(144, 243, 254, 0.432) 0%, rgba(154, 115, 181, 0.205) 44%, rgba(0,0,0,0) 100%);
+}
+
+.scaffolding-header{
+    transition:all 0.2s ease-in;
+}
+
+.essay-paragraph{
+    outline:0px solid transparent;
+}
+
+.scaffolding-header:focus-within{
+    background-color: #8BC6EC;
+}
+
+p[contenteditable=true]:empty:before{
+    content: "aaaa";
+    pointer-events: none;
+}
+
+p[contenteditable=true] {
+    content:"aaaaa";
+}
+
 .cover-img{
     object-fit: cover;
     height:100%;
     width:100%;
 }
-
 
 .radioImage:not(:checked) + .radioReplacement:hover > .overlay-selected{
     background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.308) 0%, rgba(0,0,0,0) 50%);
@@ -481,9 +513,17 @@ div[contenteditable]:empty:before {
     border-radius:0;
 }
 
+.bento-md-60{
+    height:auto;
+}
+
 @media(min-width:768px){
     .w-md-auto{
         width:auto;
+    }
+
+    .bento-md-60{
+        height:60vh;
     }
 
     .rounded-md-pill{
