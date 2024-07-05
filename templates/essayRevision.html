@@ -66,18 +66,27 @@
 
             <div class="col-12 col-md-6 col-lg-7 px-md-2">
                 <div class="bg-body-secondary rounded-md-4 rounded-bottom-0 p-0 position-relative" style="height:20vh">
-                    <img src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?fm=jpg&w=3000&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxleHBsb3JlLWZlZWR8N3x8fGVufDB8fHx8fA%3D%3D" class="object-fit-cover w-100 h-100 rounded-md-4 rounded-bottom-0">
-                    <div class="position-absolute w-100 h-100 top-0 rounded-md-4 rounded-bottom-0" style="background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.062) 20%, rgba(0, 0, 0, 0.507) 62%);">
+                    <img id="essayPhotoContainer" src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?fm=jpg&w=3000&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxleHBsb3JlLWZlZWR8N3x8fGVufDB8fHx8fA%3D%3D" class="object-fit-cover w-100 h-100 rounded-md-4 rounded-bottom-0">
+                    <div class="position-absolute w-100 h-100 top-0 rounded-md-4 rounded-bottom-0" style="background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.479) 30%, rgba(0, 0, 0, 0.192) 100%);">
                         <div class="p-3 h-100 d-flex flex-column justify-content-between">
-                            <button class="btn btn-outline-light align-self-start opacity-50" data-bs-toggle="modal" data-bs-target="#essayDraftSelectionModal"><i class="bi bi-link" ></i> Link Draft</button>
+                            <button class="btn btn-outline-light align-self-start opacity-75" data-bs-toggle="modal" data-bs-target="#essayDraftSelectionModal"><i class="bi bi-link" ></i> Link Draft</button>
                             <div class="text-white">
-                                <h3>start by linking one essay draft</h3>
+                                <h3 id="essayTitleContainer">start by linking one essay draft</h3>
                             </div>
+                        </div>
+                    </div>
+
+
+                    <div class="position-absolute w-100 h-100 top-0 rounded-md-4 rounded-bottom-0 d-none opacity-0" id="photoLoadingStateContainer" style="background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.61) 20%, rgba(0, 0, 0, 0.507) 62%); transition:all 0.2s ease-in-out">
+                        <div class="p-3 h-100 d-flex flex-column justify-content-center align-items-center">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                              </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-body rounded-md-4 rounded-top-0 p-2 p-lg-4 overflow-auto bento-md-60" id="essayWritingArea">
+                <div class="bg-body rounded-md-4 rounded-top-0 p-2 p-lg-4 overflow-auto bento-md-60" id="essayContentContainer">
                 </div>
 
             </div>
@@ -92,7 +101,7 @@
                 </div>
             </div>
 
-            <button class="btn btn-outline-primary w-md-auto m-1" id="saveButton" type="button" disabled><i class="bi bi-floppy-fill"></i> Save</button>
+            <button class="btn btn-outline-primary w-md-auto m-1" id="saveButton" type="button"><i class="bi bi-floppy-fill"></i> Save</button>
             <button class="btn btn-primary w-md-auto m-1" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#finalizeConfirmation" disabled><i class="bi bi-check-circle-fill"></i> Finalize</button>
     </div>
     </div>
@@ -173,9 +182,18 @@
       </div>
 
     <script type="text/javascript">
-        selectedEssayDraftID=5;
-        browseEssayOption("browserContainer","essayDraftSelectButton","essayDraft",selectedEssayDraftID,"/essayRevision/browse/draft");
-        loadParagraphScaffolding();
+        loadRevisedEssay().then(function(draftEssayID){
+            
+            // browseEssayOption("browserContainer","essayDraftSelectButton","essayDraft",selectedDraftID,"/essayRevision/browse/draft",selectDraft)
+            browseEssayOption("browserContainer","essayDraft",draftEssayID,"/essayRevision/browse/draft").then(function(essayCards){
+                selectDraft(essayCards).then(function(){
+                });
+            });
+
+            saveRevision();
+        });
+        
+
     </script>
 </body>
 

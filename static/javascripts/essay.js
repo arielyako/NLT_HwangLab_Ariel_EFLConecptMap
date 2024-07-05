@@ -283,7 +283,7 @@ function displayPhoto(albumID){
         type:"POST",
         data:{"albumID":albumID},
         success:function(response){
-            for(var photoID in response.photos){
+            for(let photoID in response.photos){
                 var photoDirectory = response.photos[photoID]["photoDirectory"];
                 var photoDescription_byStudent = response.photos[photoID]["photoDescription_byStudent"];
                 var photoDescription_byModel = response.photos[photoID]["photoDescription_byModel"];

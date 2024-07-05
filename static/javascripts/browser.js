@@ -268,54 +268,66 @@ function browse(urlLocation){
     urlLocations[urlLocation]["browserFunction"](urlLocation);
 }
 
-function browseEssayOption(container,buttonID,inputName,selectedEssayDraftID,routeSourceData){
+// function browseEssayOption(container,buttonID,inputName,selectedEssayDraftID,routeSourceData,selectFunction){
+function browseEssayOption(container,inputName,selectedEssayDraftID,routeSourceData){
     var browserContainer=document.getElementById(container);
-    var selectButton=document.getElementById(buttonID);
+    // var selectButton=document.getElementById(buttonID);
     browserContainer.innerHTML="";
-    $.ajax({
-        url:routeSourceData,
-        type:"GET",
-        success:function(response){
-            for(let essay of response){
-                let essayID=essay["essayID"];
-                let title=essay["essayTitle"];
-                let content=essay["essayContent"];
-                let photoDirectory=essay["photoDirectory"];
-                let essayStatus=essay["essayStatus"];
-                let lastModified=essay["lastModified"];
-                let checkedStat=false;
+    var essayCards={};
+    return new Promise((resolve,reject)=>{ 
+        $.ajax({
+            url:routeSourceData,
+            type:"GET",
+            success:function(response){
+                for(let essay of response){
+                    let essayID=essay["essayID"];
+                    let title=essay["essayTitle"];
+                    let content=essay["essayContent"];
+                    let photoDirectory=essay["photoDirectory"];
+                    let essayStatus=essay["essayStatus"];
+                    let lastModified=essay["lastModified"];
+                    let checkedStat=false;
 
-                if(essayID==selectedEssayDraftID){
-                    checkedStat=true;
-                }
-                
-                let essayCard=createEssayCardOption(
-                    essayID=essayID,
-                    title=title,
-                    content=content,
-                    photoDirectory=photoDirectory,
-                    essayStatus=essayStatus,
-                    lastModified=lastModified,
-                    inputName=inputName,
-                    checkedStat=checkedStat
-                );
-
-                essayCard.addEventListener("change",function(){
-                    console.log(essayID);
                     if(essayID==selectedEssayDraftID){
-                        selectButton.disabled=true;
-                    }
-                    else{
-                        selectButton.disabled=false;
+                        checkedStat=true;
                     }
                     
-                });
+                    let essayCard=createEssayCardOption(
+                        essayID=essayID,
+                        title=title,
+                        content=content,
+                        photoDirectory=photoDirectory,
+                        essayStatus=essayStatus,
+                        lastModified=lastModified,
+                        inputName=inputName,
+                        checkedStat=checkedStat
+                    );
 
-                browserContainer.appendChild(essayCard);
+                    // essayCard.addEventListener("change",function(){
+                    //     if(essayID==selectedEssayDraftID){
+                    //         selectButton.disabled=true;
+                    //     }
+                    //     else{
+                    //         selectButton.disabled=false;
+                    //     }
+                        
+                    // });
+
+                    browserContainer.appendChild(essayCard);
+                    essayCards[essayID]=essayCard;
+                }
+                resolve(essayCards);
+                // selectButton.addEventListener("click",function(){
+                //     selectFunction(this).then(newEssayID=>{
+                //         selectedEssayDraftID=newEssayID
+                //         selectButton.disabled=true;
+                //     });
+
+                // });
+            },
+            error:function(){
+                reject();
             }
-        },
-        error:function(){
-
-        }
+        });
     });
 }
