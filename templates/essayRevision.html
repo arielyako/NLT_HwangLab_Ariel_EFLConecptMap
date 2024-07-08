@@ -30,35 +30,15 @@
                 </ul>
 
                 <div class="bg-body rounded-4 p-4 rounded-top-0 tab-content overflow-auto" style="height:76vh" id="myTabContent">
-                    <div class="tab-pane fade show active" id="note-pane">
-                        <h3 class="mb-2">section header</h3>
-                        <h5>AI notes</h5>
-                        {%for i in range(3)%}
-                        <label class="p-3 shadow-sm rounded-4 d-flex mb-2 bg-highliter">
-                            <div>
-                                <input type="checkbox" class="form-check-input">
-                            </div>
-                            <div class="ms-3">
-                                <span class="text-secondary fw-lighter">Question</span>
-                                <p>content</p>
-                                <span class="text-secondary fw-lighter">Answer</span>
-                                <p>content</p>
-                                <span class="text-secondary fw-lighter">Response</span>
-                                <p>content</p>
-                            </div>
-                        </label>
-                        {%endfor%}
-                        <h5>free notes</h5>
-                        {%for i in range(5)%}
-                        <label class="p-3 shadow-sm rounded-4 d-flex mb-2 bg-highliter">
-                            <div>
-                                <input type="checkbox" class="form-check-input">
-                            </div>
-                            <div class="ms-3">
-                                <p>content</p>
-                            </div>
-                        </label>
-                        {%endfor%}
+                    <div class="tab-pane fade show active h-100 w-100" id="note-pane">
+                        <div class="align-items-center justify-content-center h-100 w-50 m-auto d-flex flex-column">
+                            <h1><i class="bi bi-journal-text"></i></h1>
+                            <p class="text-center">start to write in the scaffolding to see your notes</p>
+                        </div>
+                       
+                    </div>
+                    <div class="tab-pane fade show active" id="essay-pane">
+                        
                     </div>
                 </div>
             </div>
@@ -132,8 +112,8 @@
 
     <!-- offcanvas -->
 
-    <div class="offcanvas w-100 offcanvas-start" data-bs-backdrop="static" tabindex="-1" id="noteCanvas" aria-labelledby="noteCanvasLabel">
-        <div class="offcanvas-header">
+    <div class="offcanvas w-100 offcanvas-start d-md-none" data-bs-scroll="true" data-bs-backdrop="false" tabindex="-1" id="noteCanvas" aria-labelledby="noteCanvasLabel">
+        <div class="offcanvas-header bg-body-secondary">
             <ul class="nav nav-pills">
                 <li class="nav-item">
                 <a class="nav-link active rounded-pill" id="note-tab" data-bs-toggle="tab" data-bs-target="#note-pane-mob" type="button" role="tab" aria-controls="note-pane" aria-selected="true">Note</a></li>
@@ -143,37 +123,12 @@
             </ul>
                 <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
-        <div class="offcanvas-body bg-secondary-subtle tab-content">
+        <div class="offcanvas-body tab-content">
             <div class="tab-pane fade show active" id="note-pane-mob">
-                note will appear here on mobile
-                <h3 class="mb-2">section header</h3>
-                <h5>AI notes</h5>
-                {%for i in range(3)%}
-                <label class="p-3 shadow-sm rounded-4 d-flex mb-2 bg-highliter">
-                    <div>
-                        <input type="checkbox" class="form-check-input">
-                    </div>
-                    <div class="ms-3">
-                        <span class="text-secondary fw-lighter">Question</span>
-                        <p>content</p>
-                        <span class="text-secondary fw-lighter">Answer</span>
-                        <p>content</p>
-                        <span class="text-secondary fw-lighter">Response</span>
-                        <p>content</p>
-                    </div>
-                </label>
-                {%endfor%}
-                <h5>free notes</h5>
-                {%for i in range(5)%}
-                <label class="p-3 shadow-sm rounded-4 d-flex mb-2 bg-highliter">
-                    <div>
-                        <input type="checkbox" class="form-check-input">
-                    </div>
-                    <div class="ms-3">
-                        <p>content</p>
-                    </div>
-                </label>
-                {%endfor%}
+                <div class="mt-5 align-items-center justify-content-center h-100 w-100 d-flex flex-column">
+                    <h1><i class="bi bi-journal-text"></i></h1>
+                    <p class="text-center">start to write in the scaffolding to see your notes</p>
+                </div>
             </div>
             <div class="tab-pane fade" id="essay-pane-mob">
                 essay will appear here on mobile

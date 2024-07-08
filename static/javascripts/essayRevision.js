@@ -1,5 +1,7 @@
 var selectedDraftID=null;
 var workedEssayContent={};
+var workedNoteContent={};
+var workedNoteContentClones={};
 
 function createParagraphScaffolding(sectionID,subtitle,paragraphContent){
     let mainDiv = document.createElement('div');
@@ -35,7 +37,7 @@ function createParagraphScaffolding(sectionID,subtitle,paragraphContent){
             this.style.removeProperty("color"); // Reset the color
         }
         headerDiv.style.backgroundImage="linear-gradient(140deg, rgba(144, 243, 254, 0.432) 0%, rgba(154, 115, 181, 0.205) 44%, rgba(0,0,0,0) 100%)";
-        renderNotes();
+        renderNotes(sectionID);
     });
 
     paragraph.addEventListener("blur",function(){
@@ -54,9 +56,78 @@ function createParagraphScaffolding(sectionID,subtitle,paragraphContent){
 }
 
 
-function renderNotes(){
-    let mainDiv = document.createElement('div');
-    mainDiv.className = 'shadow-sm rounded-4';
+
+function renderNotesHandler(noteContainer,workedNoteSection,workedNoteSectionClone){
+    // noteContainer.appendChild(workedNoteSection["subtitle"]);
+    // noteContainer.appendChild(workedNoteSection["content"]["AINoteHeader"]);
+    // for(let AINoteID in workedNoteSection["content"]["AINotes"]){
+    //     noteContainer.appendChild(workedNoteSection["content"]["AINotes"][AINoteID]);
+    // }
+    // noteContainer.appendChild(workedNoteSection["content"]["FreeNoteHeader"]);
+    // for(let FreeNoteID in workedNoteSection["content"]["FreeNotes"]){
+    //     noteContainer.appendChild(workedNoteSection["content"]["FreeNotes"][FreeNoteID]);
+    // }
+    // function noteInputCloner(notes,noteType){
+    //     clones[noteType]={};
+    //     for(let noteID in notes){
+    //         let note=notes[noteID];
+    //         let noteClone=note.cloneNode(true);
+    //         let inputOfNote=note.childNodes[0].childNodes[0];
+    //         let inputOfNoteClone=noteClone.childNodes[0].childNodes[0];
+    
+    //         //also change the original if the clone is changed
+    //         inputOfNoteClone.addEventListener("change",function(){
+    //             console.log("changed");
+    //             inputOfNote.checked=inputOfNoteClone.checked;
+    //             console.log(inputOfNote.checked);
+    //         })
+    //         clones[noteType][noteID]=inputOfNoteClone;
+            
+    //         noteContainer.appendChild(noteClone);
+    //     }
+    // }
+
+    let subtitle=workedNoteSection["subtitle"];
+    let AINoteHeader=workedNoteSection["content"]["AINoteHeader"];
+    let FreeNoteHeader=workedNoteSection["content"]["FreeNoteHeader"];
+    let AINotes=workedNoteSectionClone["AINotes"];
+    let FreeNotes=workedNoteSectionClone["FreeNotes"];
+
+    noteContainer.appendChild(subtitle.cloneNode(true));
+
+    noteContainer.appendChild(AINoteHeader.cloneNode(true));
+
+    // noteInputCloner(AINotes,"AINotes");
+    for(let noteID in AINotes){
+        noteContainer.appendChild(AINotes[noteID]);
+    }
+
+    noteContainer.appendChild(FreeNoteHeader.cloneNode(true));
+
+    // noteInputCloner(FreeNotes,"FreeNotes");
+    for(let noteID in FreeNotes){
+        noteContainer.appendChild(FreeNotes[noteID]);
+    }
+}
+
+
+function renderNotes(
+    sectionID,
+    containers=["note-pane","note-pane-mob"]
+){
+
+    var workedNoteSection=workedNoteContent[sectionID];
+    var workedNoteSectionCloneDesktop=workedNoteContentClones["note-pane"][sectionID];
+    var workedNoteSectionCloneMobile=workedNoteContentClones["note-pane-mob"][sectionID];
+
+    var noteContainerDesktop=document.getElementById("note-pane");
+    var noteContainerMobile=document.getElementById("note-pane-mob");
+
+    noteContainerDesktop.innerHTML="";
+    noteContainerMobile.innerHTML="";
+    
+    renderNotesHandler(noteContainerDesktop,workedNoteSection,workedNoteSectionCloneDesktop);
+    renderNotesHandler(noteContainerMobile,workedNoteSection,workedNoteSectionCloneMobile);
 }
 
 function createAINoteLabel(){
@@ -97,7 +168,70 @@ function createAINoteLabel(){
     return label
 }
 
-function createFreeNoteLabel(){
+function createNoteLabel(noteID,noteType){
+    // Create elements
+    let label = document.createElement('label');
+    let div1 = document.createElement('div');
+    let input = document.createElement('input');
+    let div2 = document.createElement('div');
+    
+
+    // Set attributes and content
+    label.className = "p-3 shadow-sm rounded-4 d-flex mb-2 bg-highliter";
+    input.type = "checkbox";
+    input.className = "form-check-input";
+    input.checked=false;
+    div2.className = "ms-3";
+
+    if(noteType=="FreeNotes"){
+        let p = document.createElement('p');
+        p.textContent = "content";
+        div2.appendChild(p);
+    }
+
+    else if(noteType=="AINotes"){
+        let span1 = document.createElement('span');
+        let p1 = document.createElement('p');
+        let span2 = document.createElement('span');
+        let p2 = document.createElement('p');
+        let span3 = document.createElement('span');
+        let p3 = document.createElement('p');
+        
+        span1.className = span2.className = span3.className = "text-secondary fw-lighter";
+
+        span1.textContent = "Question";
+        span2.textContent = "Answer";
+        span3.textContent = "Response";
+        p1.textContent = "content";
+        p2.textContent = "content";
+        p3.textContent = "content";
+
+        div2.appendChild(span1);
+        div2.appendChild(p1);
+        div2.appendChild(span2);
+        div2.appendChild(p2);
+        div2.appendChild(span3);
+        div2.appendChild(p3);
+    }
+
+    input.addEventListener("change",function(){
+        console.log("changed");
+        // workedNoteContentClones.forEach(function(clones){
+            
+        //     clones["FreeNote"][noteID].checked=input.checked;
+        // });
+
+    });
+
+    // Append elements
+    div1.appendChild(input);
+    label.appendChild(div1);
+    label.appendChild(div2);
+
+    return label
+}
+
+function createFreeNoteLabel(noteID){
     // Create elements
     let label = document.createElement('label');
     let div1 = document.createElement('div');
@@ -112,6 +246,15 @@ function createFreeNoteLabel(){
     div2.className = "ms-3";
     p.textContent = "content";
 
+    input.addEventListener("change",function(){
+        console.log("changed");
+        // workedNoteContentClones.forEach(function(clones){
+            
+        //     clones["FreeNote"][noteID].checked=input.checked;
+        // });
+
+    });
+
     // Append elements
     div1.appendChild(input);
     div2.appendChild(p);
@@ -119,6 +262,29 @@ function createFreeNoteLabel(){
     label.appendChild(div2);
 
     return label
+}
+
+function createNoteSectionHeader(subtitle){
+    // Create a new h3 element
+    let sectionHeader = document.createElement('h3');
+    sectionHeader.className = 'mb-2';
+    sectionHeader.textContent = subtitle;
+    return sectionHeader;
+}
+
+function createNoteHeader(subsection){
+    // Create a new div element
+    let notesDiv = document.createElement('div');
+    notesDiv.className = 'rounded-pill bg-body-tertiary p-1 ps-5 m-2 mt-4';
+
+    // Create a new h5 element within the div
+    let notesHeader = document.createElement('h5');
+    notesHeader.className = 'm-0 p-0';
+    notesHeader.textContent = subsection;
+
+    // Append the h5 to the div
+    notesDiv.appendChild(notesHeader);
+    return notesDiv;
 }
 
 
@@ -135,7 +301,6 @@ function loadParagraphScaffolding(essayRevisionContent){
         container.append(paragraphDiv);
         workedEssayContent[sectionID]=paragraphDiv;
     });
-
 }
 
 function changeCoverPhoto(photoDirectory){
@@ -154,9 +319,188 @@ function changeEssayTitle(essayTitle){
     essayTitleContainer.innerText=essayTitle;
 }
 
+function loadNotes(
+    smartNotes,
+    containers=["note-pane","note-pane-mob"]
+){
+    containers.forEach(function(container){
+        workedNoteContentClones[container]={};
+    });
+
+    smartNotes.forEach(function(section){
+        let sectionID = section["sectionID"];
+        let subtitle=section["subtitle"];
+        let noteSectionContent=section["noteSectionContent"];
+    })
+
+    for(let i=0;i<=4;i++){ //first loop for the sections
+        let allNodes={};
+        let allNodesClone={};
+        let subtitleNode=createNoteSectionHeader("header sample "+(i+1));
+        allNodes["subtitle"]=subtitleNode;
+
+        allNodes["content"]={};
+
+        let subsection1=createNoteHeader("AI Notes");
+        allNodes["content"]["AINoteHeader"]=subsection1;
+        let subsection2=createNoteHeader("Free Notes");
+        allNodes["content"]["FreeNoteHeader"]=subsection2;
+        
+        allNodes["content"]["AINotes"]={}
+        allNodes["content"]["FreeNotes"]={}
+
+        containers.forEach(function(container){
+            allNodesClone[container]={}
+            allNodesClone[container]["AINotes"]={};
+            allNodesClone[container]["FreeNotes"]={};
+        });
+
+        function noteloadHandler(noteID,noteType){
+            let note=createNoteLabel(
+                noteID=noteID,
+                noteType=noteType
+            );
+
+            allNodes["content"][noteType][noteID]=note;
+            let inputOfNote=note.childNodes[0].childNodes[0];
+
+            containers.forEach(function(container){
+                allNodesClone[container][noteType][noteID]=note.cloneNode(true);
+                let noteClone=allNodesClone[container][noteType][noteID]
+                let inputOfNoteClone=noteClone.childNodes[0].childNodes[0];
+
+                inputOfNoteClone.addEventListener("change",function(){
+                    console.log("changed");
+                    inputOfNote.checked=inputOfNoteClone.checked;
+                    console.log(inputOfNote.checked);
+                    containers.forEach(function(container){
+                        let noteClone=allNodesClone[container][noteType][noteID];
+                        let otherInputOfNoteClone=noteClone.childNodes[0].childNodes[0];
+                        otherInputOfNoteClone.checked=inputOfNote.checked;
+                    });
+                });
+            });
+
+            // inputOfNote.addEventListener("change",function(){
+            //     console.log("changed");
+            //     containers.forEach(function(container){
+            //         let noteClone=allNodesClone[container][noteType][noteID];
+            //         let inputOfNoteClone=noteClone.childNodes[0].childNodes[0];
+            //         inputOfNoteClone.checked=inputOfNote.checked;
+            //     });
+            // })
+        }
+
+        for(let a=0;a<=2;a++){
+            noteloadHandler(a,"AINotes")
+        }
+        
+        for(let a=0;a<=5;a++){
+            noteloadHandler(a,"FreeNotes")
+        }
+
+        workedNoteContent[i+1]=allNodes;
+        containers.forEach(function(container){
+            workedNoteContentClones[container][i+1]=allNodesClone[container];
+        });
+    }
+
+}
+
+function loadNotes2(
+    smartNotes,
+    containers=["note-pane","note-pane-mob"]
+){
+    containers.forEach(function(container){
+        workedNoteContentClones[container]={};
+    });
+
+    smartNotes.forEach(function(section){ //first loop for the sections
+        let sectionID = section["sectionID"];
+        let subtitle=section["subtitle"];
+        let noteSectionContent=section["noteSectionContent"];
+        
+        let allNodes={};
+        let allNodesClone={};
+        let subtitleNode=createNoteSectionHeader(subtitle);
+        allNodes["subtitle"]=subtitleNode;
+
+        allNodes["content"]={};
+
+        let subsection1=createNoteHeader("AI Notes");
+        allNodes["content"]["AINoteHeader"]=subsection1;
+        let subsection2=createNoteHeader("Free Notes");
+        allNodes["content"]["FreeNoteHeader"]=subsection2;
+        
+        allNodes["content"]["AINotes"]={}
+        allNodes["content"]["FreeNotes"]={}
+
+        containers.forEach(function(container){
+            allNodesClone[container]={}
+            allNodesClone[container]["AINotes"]={};
+            allNodesClone[container]["FreeNotes"]={};
+        });
+
+        function noteloadHandler(noteID,noteType){
+            let note=createNoteLabel(
+                noteID=noteID,
+                noteType=noteType
+            );
+
+            allNodes["content"][noteType][noteID]=note;
+            let inputOfNote=note.childNodes[0].childNodes[0];
+
+            containers.forEach(function(container){
+                allNodesClone[container][noteType][noteID]=note.cloneNode(true);
+                let noteClone=allNodesClone[container][noteType][noteID]
+                let inputOfNoteClone=noteClone.childNodes[0].childNodes[0];
+
+                inputOfNoteClone.addEventListener("change",function(){
+                    console.log("changed");
+                    inputOfNote.checked=inputOfNoteClone.checked;
+                    console.log(inputOfNote.checked);
+                    containers.forEach(function(container){
+                        let noteClone=allNodesClone[container][noteType][noteID];
+                        let otherInputOfNoteClone=noteClone.childNodes[0].childNodes[0];
+                        otherInputOfNoteClone.checked=inputOfNote.checked;
+                    });
+                });
+            });
+
+            // inputOfNote.addEventListener("change",function(){
+            //     console.log("changed");
+            //     containers.forEach(function(container){
+            //         let noteClone=allNodesClone[container][noteType][noteID];
+            //         let inputOfNoteClone=noteClone.childNodes[0].childNodes[0];
+            //         inputOfNoteClone.checked=inputOfNote.checked;
+            //     });
+            // })
+        }
+
+        noteSectionContent["AINotes"].forEach(function(noteID){
+            noteloadHandler(noteID,"AINotes");
+        });
+
+        for(let a=0;a<=2;a++){
+            noteloadHandler(a,"AINotes")
+        }
+        
+        for(let a=0;a<=5;a++){
+            noteloadHandler(a,"FreeNotes")
+        }
+
+        workedNoteContent[sectionID]=allNodes;
+        containers.forEach(function(container){
+            workedNoteContentClones[container][sectionID]=allNodesClone[container];
+        });
+    });
+
+}
+
 function loadRevisedEssay(){
     //this function should send request to python
     return new Promise((resolve)=>{
+        //sample vars
         var sampleEssayRevisionTitle="sample title";
         var sampleEssayRevisionContent=[
             {
@@ -187,7 +531,343 @@ function loadRevisedEssay(){
         ];
         var sampleImage="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrc9x3DKRrOPJZil4gF_NdqMGo3TyklmLO4Q&s";
         var sampleEssayID=6;
-
+        var sampleNotes=[
+            {
+                "sectionID": "1",
+                "subtitle": "header sample 1",
+                "noteSectionContent": {
+                    "AINotes": [
+                        {
+                            "id": "0",
+                            "content": {
+                                "question": "content",
+                                "answer": "content",
+                                "response": "content"
+                            },
+                            "checked": true
+                        },
+                        {
+                            "id": "1",
+                            "content": {
+                                "question": "content",
+                                "answer": "content",
+                                "response": "content"
+                            },
+                            "checked": false
+                        },
+                        {
+                            "id": "2",
+                            "content": {
+                                "question": "content",
+                                "answer": "content",
+                                "response": "content"
+                            },
+                            "checked": false
+                        }
+                    ],
+                    "freeNotes": [
+                        {
+                            "id": "0",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "1",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "2",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "3",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "4",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "5",
+                            "content": "content",
+                            "checked": false
+                        }
+                    ]
+                }
+            },
+            {
+                "sectionID": "2",
+                "subtitle": "header sample 2",
+                "noteSectionContent": {
+                    "AINotes": [
+                        {
+                            "id": "0",
+                            "content": {
+                                "question": "content",
+                                "answer": "content",
+                                "response": "content"
+                            },
+                            "checked": false
+                        },
+                        {
+                            "id": "1",
+                            "content": {
+                                "question": "content",
+                                "answer": "content",
+                                "response": "content"
+                            },
+                            "checked": false
+                        },
+                        {
+                            "id": "2",
+                            "content": {
+                                "question": "content",
+                                "answer": "content",
+                                "response": "content"
+                            },
+                            "checked": false
+                        }
+                    ],
+                    "freeNotes": [
+                        {
+                            "id": "0",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "1",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "2",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "3",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "4",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "5",
+                            "content": "content",
+                            "checked": false
+                        }
+                    ]
+                }
+            },
+            {
+                "sectionID": "3",
+                "subtitle": "header sample 3",
+                "noteSectionContent": {
+                    "AINotes": [
+                        {
+                            "id": "0",
+                            "content": {
+                                "question": "content",
+                                "answer": "content",
+                                "response": "content"
+                            },
+                            "checked": false
+                        },
+                        {
+                            "id": "1",
+                            "content": {
+                                "question": "content",
+                                "answer": "content",
+                                "response": "content"
+                            },
+                            "checked": false
+                        },
+                        {
+                            "id": "2",
+                            "content": {
+                                "question": "content",
+                                "answer": "content",
+                                "response": "content"
+                            },
+                            "checked": false
+                        }
+                    ],
+                    "freeNotes": [
+                        {
+                            "id": "0",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "1",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "2",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "3",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "4",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "5",
+                            "content": "content",
+                            "checked": false
+                        }
+                    ]
+                }
+            },
+            {
+                "sectionID": "4",
+                "subtitle": "header sample 4",
+                "noteSectionContent": {
+                    "AINotes": [
+                        {
+                            "id": "0",
+                            "content": {
+                                "question": "content",
+                                "answer": "content",
+                                "response": "content"
+                            },
+                            "checked": false
+                        },
+                        {
+                            "id": "1",
+                            "content": {
+                                "question": "content",
+                                "answer": "content",
+                                "response": "content"
+                            },
+                            "checked": false
+                        },
+                        {
+                            "id": "2",
+                            "content": {
+                                "question": "content",
+                                "answer": "content",
+                                "response": "content"
+                            },
+                            "checked": false
+                        }
+                    ],
+                    "freeNotes": [
+                        {
+                            "id": "0",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "1",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "2",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "3",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "4",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "5",
+                            "content": "content",
+                            "checked": false
+                        }
+                    ]
+                }
+            },
+            {
+                "sectionID": "5",
+                "subtitle": "header sample 5",
+                "noteSectionContent": {
+                    "AINotes": [
+                        {
+                            "id": "0",
+                            "content": {
+                                "question": "content",
+                                "answer": "content",
+                                "response": "content"
+                            },
+                            "checked": false
+                        },
+                        {
+                            "id": "1",
+                            "content": {
+                                "question": "content",
+                                "answer": "content",
+                                "response": "content"
+                            },
+                            "checked": false
+                        },
+                        {
+                            "id": "2",
+                            "content": {
+                                "question": "content",
+                                "answer": "content",
+                                "response": "content"
+                            },
+                            "checked": false
+                        }
+                    ],
+                    "freeNotes": [
+                        {
+                            "id": "0",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "1",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "2",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "3",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "4",
+                            "content": "content",
+                            "checked": false
+                        },
+                        {
+                            "id": "5",
+                            "content": "content",
+                            "checked": false
+                        }
+                    ]
+                }
+            }
+        ];
         
         var essayContentContainer=document.getElementById("essayContentContainer");
         
@@ -196,19 +876,20 @@ function loadRevisedEssay(){
         var essayRevisionContent=sampleEssayRevisionContent;
         var photoDirectory=sampleImage;
         var essayID=sampleEssayID;
+        var smartNotes=sampleNotes;
 
         changeEssayTitle(essayRevisionTitle)
         loadParagraphScaffolding(essayRevisionContent);
         changeCoverPhoto(photoDirectory);
+
+        loadNotes(smartNotes);
 
         selectedDraftID=essayID;
         
         resolve(essayID);
     });
 }
-function selectDraftRestrictor(){
 
-}
 function selectDraft(essayCards) {
     var selectButton=document.getElementById("essayDraftSelectButton");
 
@@ -333,8 +1014,14 @@ function essayContentLoadingState(){
 function saveRevision(){
     var saveButton=document.getElementById("saveButton");
     saveButton.addEventListener("click",function(){
-        console.log(selectedDraftID);
-        getCurrentEssayContent();
+        var currentEssayContent=getCurrentEssayContent();
+        console.log("draft essayID: "+selectedDraftID)
+        console.log(currentEssayContent);
+        var currentNoteContent=getCurrentNoteContent();
+        console.log(currentNoteContent);
+
+        // console.log(workedNoteContent);
+
         
        
     });
@@ -342,7 +1029,7 @@ function saveRevision(){
 
 function getCurrentEssayContent(){
     var currentEssayContent=[]
-    for(sectionID in workedEssayContent){
+    for(let sectionID in workedEssayContent){
         let paragraphContent=workedEssayContent[sectionID].childNodes[1].textContent;
         let subtitle=workedEssayContent[sectionID].childNodes[0].childNodes[0].textContent;
         currentEssayContent.push({
@@ -351,6 +1038,51 @@ function getCurrentEssayContent(){
             "paragraph":paragraphContent
         });
     }
-    console.log(workedEssayContent);
-    console.log(currentEssayContent);
+    return currentEssayContent;
+}
+
+function getCurrentNoteContent(){
+
+    var currentNoteContent=[];
+    for(let sectionID in workedNoteContent){
+        let noteSection={"sectionID":sectionID};
+
+        let notes=workedNoteContent[sectionID];
+        noteSection["subtitle"]=notes["subtitle"].innerText;
+
+        let AINotes=notes["content"]["AINotes"];
+        let freeNotes=notes["content"]["FreeNotes"];
+
+        let noteSectionContent={};
+        
+        noteSectionContent["AINotes"]=[];
+
+        for(let AINoteID in AINotes){
+            let AINote={"id":AINoteID};
+            AINote["content"]={};
+
+            AINote["content"]["question"]=AINotes[AINoteID].childNodes[1].childNodes[1].innerText;
+            AINote["content"]["answer"]=AINotes[AINoteID].childNodes[1].childNodes[3].innerText;
+            AINote["content"]["response"]=AINotes[AINoteID].childNodes[1].childNodes[5].innerText;
+
+            AINote["checked"]=AINotes[AINoteID].childNodes[0].childNodes[0].checked;
+
+            noteSectionContent["AINotes"].push(AINote);
+        }
+
+        noteSectionContent["freeNotes"]=[];
+
+        for(let freeNoteID in freeNotes){
+            let freeNote={"id":freeNoteID};
+            freeNote["content"]=freeNotes[freeNoteID].childNodes[1].childNodes[0].innerText;
+            freeNote["checked"]=freeNotes[freeNoteID].childNodes[0].childNodes[0].checked;
+
+            noteSectionContent["freeNotes"].push(freeNote);
+        }
+
+        noteSection["noteSectionContent"]=noteSectionContent;
+
+        currentNoteContent.push(noteSection);
+    }
+    return currentNoteContent;
 }
