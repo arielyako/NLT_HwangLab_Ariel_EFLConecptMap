@@ -1,0 +1,81 @@
+from flask import Flask, render_template, request, session, redirect, url_for,jsonify,current_app,Response
+from MySQLdb._exceptions import OperationalError
+import time
+import json, jsons
+import datetime
+from cmFunction.commonFunction import fetchToDict, imageDataHandling
+from cmFunction.essay import cmEssayClass
+import re
+
+# def fetchToDict(cur,fetch):
+#     container=[]
+#     for essay in fetch:
+#         d = {}
+#         for i, col in enumerate(cur.description):
+#             if isinstance(essay[i],datetime.datetime):
+#                 d[col[0]] = essay[i].strftime("%Y-%m-%d %H:%M:%S")
+#             else:
+#                 d[col[0]] = essay[i]
+#         container.append(d)
+#     return container
+
+class cmEssayRevisionClass:
+    def __init__(self,**kwargs):
+        self.mysql=current_app.config["database"]
+
+        if "essayRevisionID" in kwargs:
+            self.essayRevisionID=kwargs["essayRevisionID"]
+        elif "activeRevisionEssayID" in session:
+            self.essayRevisionID=session["activeRevisionEssayID"]
+        else:
+            self.essayRevisionID=None
+
+
+        self.draftEssay=None
+        self.essayStatus=None
+        self.album=None
+
+    def _browse():
+        pass
+
+    def _new():
+        pass
+
+    def _load(self):
+        sampleDraftEssayID=6
+        sampleEssayTitle="Sample title"
+        sampleEssayPhoto=""
+        sampleEssayRevisionContent=[{'sectionID': '1', 'subtitle': 'sample scaffolding header 1', 'paragraph': 'sample paragraph 1 test'}, {'sectionID': '2', 'subtitle': 'sample scaffolding header 2', 'paragraph': 'sample paragraph 2'}, {'sectionID': '3', 'subtitle': 'sample scaffolding header 3', 'paragraph': 'sample paragraph 3'}, {'sectionID': '4', 'subtitle': 'sample scaffolding header 4', 'paragraph':None}, {'sectionID': '5', 'subtitle': 'sample scaffolding header 5', 'paragraph': 'sample paragraph 5'}]
+
+        sampleNoteContent=[{'sectionID': '1', 'subtitle': 'header sample 1', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '2', 'subtitle': 'header sample 2', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '3', 'subtitle': 'header sample 3', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '4', 'subtitle': 'header sample 4', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '5', 'subtitle': 'header sample 5', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}]
+
+        try:
+            draftEssayID=sampleDraftEssayID
+
+            self.draftEssay=cmEssayClass(essayID=draftEssayID)
+            self.draftEssay._load()
+            
+            
+            self.essayTitle=self.draftEssay.essayTitle
+            print(self.draftEssay.essayTitle)
+            self.photoDirectory=sampleEssayPhoto
+            self.essayRevisionContent=sampleEssayRevisionContent
+            self.smartNotes=sampleNoteContent
+
+            a=1/0
+
+            return jsonify(jsons.dump(self))
+        except:
+            return "error, please contact teacher",500
+    
+    def _linkDraft(self,draftEssayID):
+        self.draftEssay=cmEssayClass(essayID=draftEssayID)
+
+    def _save(self,draftEssayID,currentEssayRevisionContent,currentNoteContent):
+        print(draftEssayID)
+
+        currentEssayRevisionContent=json.loads(currentEssayRevisionContent)
+        currentNoteContent=json.loads(currentNoteContent)
+
+        print(currentEssayRevisionContent)
+        print(currentNoteContent)

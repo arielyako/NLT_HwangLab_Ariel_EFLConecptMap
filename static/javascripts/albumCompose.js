@@ -60,7 +60,8 @@ function saveDescription(photoID,p,buttons,previousText,callback){
                 error: function(error) { 
                     // console.log(error['errorMessage']);
                     restoreElements(saveButton,cancelButton,deleteButton,p);
-                    reject({"msg":error,"bg":"bg-danger-text-white"}) 
+                    saveButton.disbled=false;
+                    reject({"msg":error,"bg":"bg-danger-text-white"});
                 } 
             });
             

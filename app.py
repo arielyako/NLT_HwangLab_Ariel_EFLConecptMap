@@ -16,6 +16,7 @@ from cmFunction.album_photo import cmAlbumClass,cmPhotoClass
 from cmFunction.expertEssay import cmExpertEssayClass
 from cmFunction.conceptMap import nodeClass, expertConceptMapClass, conceptMapClass
 from cmFunction.note import noteClass
+from cmFunction.essayRevision import cmEssayRevisionClass
 
 from cmFunction.guidedInteraction import cmGuidedInteractionHandlerClass,cmGuidedInteractionClass
 import concurrent.futures
@@ -492,6 +493,20 @@ def essayRevisionBrowseDraft():
 @app.route("/essayRevision",methods=["POST","GET"])
 def essayRevision():
     return render_template("essayRevision.html")
+
+@app.route("/essayRevision/load",methods=["GET"])
+def essayRevisionLoad():
+    cmEssayRevision=cmEssayRevisionClass()
+    return cmEssayRevision._load()
+
+@app.route("/essayRevision/save",methods=["POST"])
+def essayRevisionSave():
+    cmEssayRevision=cmEssayRevisionClass()
+    draftEssayID=request.form.get("draftEssayID")
+    currentEssayRevisionContent=request.form.get("currentEssayRevisionContent")
+    currentNoteContent=request.form.get("currentNoteContent")
+    cmEssayRevision._save(draftEssayID,currentEssayRevisionContent,currentNoteContent)
+    return Response(status=204)
 
 
 

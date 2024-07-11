@@ -499,7 +499,7 @@ function loadNotes2(
 
 function loadRevisedEssay(){
     //this function should send request to python
-    return new Promise((resolve)=>{
+    return new Promise((resolve,reject)=>{
         //sample vars
         var sampleEssayRevisionTitle="sample title";
         var sampleEssayRevisionContent=[
@@ -529,7 +529,7 @@ function loadRevisedEssay(){
                 "paragraph":"sample paragraph 5"
             },
         ];
-        var sampleImage="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrc9x3DKRrOPJZil4gF_NdqMGo3TyklmLO4Q&s";
+        var sampleImage="https://media.istockphoto.com/id/1672317574/photo/ama-dablam-mountain-peak.webp?b=1&s=170667a&w=0&k=20&c=Ea8yDEHpUemrRuMZUKGPDBE11YTWVksIupMN8FkEBf8=";
         var sampleEssayID=6;
         var sampleNotes=[
             {
@@ -869,24 +869,42 @@ function loadRevisedEssay(){
             }
         ];
         
-        var essayContentContainer=document.getElementById("essayContentContainer");
+        $.ajax({
+            url:"/essayRevision/load",
+            type:"GET",
+            success:function(response){
+                console.log(response)
+                // var essayTitle=sampleEssayRevisionTitle;
+                // var essayRevisionContent=sampleEssayRevisionContent;
+                // var photoDirectory=sampleImage;
+                // var draftEssayID=sampleEssayID;
+                // var smartNotes=sampleNotes;
+
+                var essayTitle=response["draftEssay"]["essayTitle"];
+                var essayRevisionContent=response["essayRevisionContent"];
+                var photoDirectory=response["draftEssay"]["album"]["coverPhoto"];
+                var draftEssayID=response["draftEssay"]["essayID"];
+                var smartNotes=response["smartNotes"];
+
+                changeEssayTitle(essayTitle);
+                loadParagraphScaffolding(essayRevisionContent);
+                changeCoverPhoto(photoDirectory);
+
+                loadNotes(smartNotes);
+
+                selectedDraftID=draftEssayID;
+                
+                resolve(draftEssayID);
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+                notify(jqXHR.responseText);
+                showFailedMessage();
+                reject();
         
-
-        var essayRevisionTitle=sampleEssayRevisionTitle;
-        var essayRevisionContent=sampleEssayRevisionContent;
-        var photoDirectory=sampleImage;
-        var essayID=sampleEssayID;
-        var smartNotes=sampleNotes;
-
-        changeEssayTitle(essayRevisionTitle)
-        loadParagraphScaffolding(essayRevisionContent);
-        changeCoverPhoto(photoDirectory);
-
-        loadNotes(smartNotes);
-
-        selectedDraftID=essayID;
+            }
+            
+        })
         
-        resolve(essayID);
     });
 }
 
@@ -916,7 +934,7 @@ function selectDraft(essayCards) {
             //but DO NOT modify the database until the user save it
             //and should get the scaffolding data, note data, and image data
             var sampleNewTitle="new title"
-            var sampleNewImage="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3yTZY50YKSLCuYMlpxdHYfE3hRDBLKFUn6Q&s";
+            var sampleNewImage="https://images.pexels.com/photos/417173/pexels-photo-417173.jpeg?cs=srgb&dl=pexels-pixabay-417173.jpg&fm=jpg";
             var sampleNewScaffoldingData=[
                 {
                     "sectionID":6,
@@ -1018,7 +1036,22 @@ function saveRevision(){
         console.log("draft essayID: "+selectedDraftID)
         console.log(currentEssayContent);
         var currentNoteContent=getCurrentNoteContent();
-        console.log(currentNoteContent);
+        console.log(JSON.stringify(currentNoteContent));
+        $.ajax({
+            url:"/essayRevision/save",
+            type:"POST",
+            data:{
+                "draftEssayID":selectedDraftID,
+                "currentEssayRevisionContent":JSON.stringify(currentEssayContent),
+                "currentNoteContent":JSON.stringify(currentNoteContent)
+            },
+            success:function(){
+
+            },
+            error:function(response){
+
+            }
+        })
 
         // console.log(workedNoteContent);
 
@@ -1085,4 +1118,15 @@ function getCurrentNoteContent(){
         currentNoteContent.push(noteSection);
     }
     return currentNoteContent;
+}
+
+function showFailedMessage(){
+    var container=document.getElementById("essayContentContainer");
+    container.innerHTML=`
+    <div class="align-items-center justify-content-center h-100 w-50 m-auto d-flex flex-column">
+                        <h1><i class="bi bi-exclamation-octagon-fill"></i></h1>
+                        <p class="text-center">Failed to load essay, please reload the page</p>
+                        <p class="text-center">If this issue persist, please contact the teacher</p>
+                        </div>`;
+    workedEssayContent={};
 }
