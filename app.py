@@ -505,8 +505,8 @@ def essayRevisionSave():
     draftEssayID=request.form.get("draftEssayID")
     currentEssayRevisionContent=request.form.get("currentEssayRevisionContent")
     currentNoteContent=request.form.get("currentNoteContent")
-    cmEssayRevision._save(draftEssayID,currentEssayRevisionContent,currentNoteContent)
-    return Response(status=204)
+    response=cmEssayRevision._save(draftEssayID,currentEssayRevisionContent,currentNoteContent)
+    return response
 
 
 

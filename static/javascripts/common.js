@@ -1,4 +1,4 @@
-function notify(message,background="bg-body-tertiary"){
+function notify(message,background="bg-body-tertiary",autoHide=true){
     let notification = document.createElement('div');
     notification.className="toast p-3 "+background;
     notification.setAttribute('role', 'alert');
@@ -15,7 +15,9 @@ function notify(message,background="bg-body-tertiary"){
 
     toastContainer=document.getElementById("toastContainer")
     toastContainer.appendChild(notification)
-    let notificationToast=bootstrap.Toast.getOrCreateInstance(notification)
+    let notificationToast=bootstrap.Toast.getOrCreateInstance(notification,{ autohide: autoHide })
     notificationToast.show();
+
+    return notificationToast;
 }
 

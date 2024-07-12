@@ -48,6 +48,27 @@ function createParagraphScaffolding(sectionID,subtitle,paragraphContent){
         headerDiv.style.backgroundImage="";
     });
 
+    paragraph.addEventListener("keydown",e=>{
+        if(e.key=='Enter'){
+            e.preventDefault();
+
+        }
+
+        // if (e.key == " " ||
+        //     e.code == "Space" ||
+        //     e.key == "Backspace" ||
+        //     e.code == "Backspace" ||
+        //     e.key == "Delete" ||
+        //     e.code == "Delete"
+        // ) {
+          
+        // }
+    });
+
+
+
+    paragraph.addEventListener("input",countWords);
+
     // Append the header and paragraph to the main div
     mainDiv.appendChild(headerDiv);
     mainDiv.appendChild(paragraph);
@@ -168,7 +189,7 @@ function createAINoteLabel(){
     return label
 }
 
-function createNoteLabel(noteID,noteType){
+function createNoteLabel(noteID,noteContent,checkStatus,noteType){
     // Create elements
     let label = document.createElement('label');
     let div1 = document.createElement('div');
@@ -180,12 +201,12 @@ function createNoteLabel(noteID,noteType){
     label.className = "p-3 shadow-sm rounded-4 d-flex mb-2 bg-highliter";
     input.type = "checkbox";
     input.className = "form-check-input";
-    input.checked=false;
+    input.checked=checkStatus;
     div2.className = "ms-3";
 
     if(noteType=="FreeNotes"){
         let p = document.createElement('p');
-        p.textContent = "content";
+        p.textContent = noteContent;
         div2.appendChild(p);
     }
 
@@ -202,9 +223,9 @@ function createNoteLabel(noteID,noteType){
         span1.textContent = "Question";
         span2.textContent = "Answer";
         span3.textContent = "Response";
-        p1.textContent = "content";
-        p2.textContent = "content";
-        p3.textContent = "content";
+        p1.textContent = noteContent["question"];
+        p2.textContent = noteContent["answer"];
+        p3.textContent = noteContent["response"];
 
         div2.appendChild(span1);
         div2.appendChild(p1);
@@ -214,50 +235,8 @@ function createNoteLabel(noteID,noteType){
         div2.appendChild(p3);
     }
 
-    input.addEventListener("change",function(){
-        console.log("changed");
-        // workedNoteContentClones.forEach(function(clones){
-            
-        //     clones["FreeNote"][noteID].checked=input.checked;
-        // });
-
-    });
-
     // Append elements
     div1.appendChild(input);
-    label.appendChild(div1);
-    label.appendChild(div2);
-
-    return label
-}
-
-function createFreeNoteLabel(noteID){
-    // Create elements
-    let label = document.createElement('label');
-    let div1 = document.createElement('div');
-    let input = document.createElement('input');
-    let div2 = document.createElement('div');
-    let p = document.createElement('p');
-
-    // Set attributes and content
-    label.className = "p-3 shadow-sm rounded-4 d-flex mb-2 bg-highliter";
-    input.type = "checkbox";
-    input.className = "form-check-input";
-    div2.className = "ms-3";
-    p.textContent = "content";
-
-    input.addEventListener("change",function(){
-        console.log("changed");
-        // workedNoteContentClones.forEach(function(clones){
-            
-        //     clones["FreeNote"][noteID].checked=input.checked;
-        // });
-
-    });
-
-    // Append elements
-    div1.appendChild(input);
-    div2.appendChild(p);
     label.appendChild(div1);
     label.appendChild(div2);
 
@@ -306,11 +285,7 @@ function loadParagraphScaffolding(essayRevisionContent){
 function changeCoverPhoto(photoDirectory){
     var essayPhotoContainer=document.getElementById("essayPhotoContainer");
     essayPhotoContainer.src=photoDirectory;
-    var photoLoadingStateContainer=document.getElementById("photoLoadingStateContainer");
-    photoLoadingStateContainer.classList.add("opacity-0");
-    setTimeout(() => {
-        photoLoadingStateContainer.classList.add("d-none");
-    }, "2");
+    finishCoverLoadingState();
 }
 
 function changeEssayTitle(essayTitle){
@@ -319,95 +294,15 @@ function changeEssayTitle(essayTitle){
     essayTitleContainer.innerText=essayTitle;
 }
 
-function loadNotes(
-    smartNotes,
-    containers=["note-pane","note-pane-mob"]
-){
-    containers.forEach(function(container){
-        workedNoteContentClones[container]={};
-    });
-
-    smartNotes.forEach(function(section){
-        let sectionID = section["sectionID"];
-        let subtitle=section["subtitle"];
-        let noteSectionContent=section["noteSectionContent"];
-    })
-
-    for(let i=0;i<=4;i++){ //first loop for the sections
-        let allNodes={};
-        let allNodesClone={};
-        let subtitleNode=createNoteSectionHeader("header sample "+(i+1));
-        allNodes["subtitle"]=subtitleNode;
-
-        allNodes["content"]={};
-
-        let subsection1=createNoteHeader("AI Notes");
-        allNodes["content"]["AINoteHeader"]=subsection1;
-        let subsection2=createNoteHeader("Free Notes");
-        allNodes["content"]["FreeNoteHeader"]=subsection2;
-        
-        allNodes["content"]["AINotes"]={}
-        allNodes["content"]["FreeNotes"]={}
-
-        containers.forEach(function(container){
-            allNodesClone[container]={}
-            allNodesClone[container]["AINotes"]={};
-            allNodesClone[container]["FreeNotes"]={};
-        });
-
-        function noteloadHandler(noteID,noteType){
-            let note=createNoteLabel(
-                noteID=noteID,
-                noteType=noteType
-            );
-
-            allNodes["content"][noteType][noteID]=note;
-            let inputOfNote=note.childNodes[0].childNodes[0];
-
-            containers.forEach(function(container){
-                allNodesClone[container][noteType][noteID]=note.cloneNode(true);
-                let noteClone=allNodesClone[container][noteType][noteID]
-                let inputOfNoteClone=noteClone.childNodes[0].childNodes[0];
-
-                inputOfNoteClone.addEventListener("change",function(){
-                    console.log("changed");
-                    inputOfNote.checked=inputOfNoteClone.checked;
-                    console.log(inputOfNote.checked);
-                    containers.forEach(function(container){
-                        let noteClone=allNodesClone[container][noteType][noteID];
-                        let otherInputOfNoteClone=noteClone.childNodes[0].childNodes[0];
-                        otherInputOfNoteClone.checked=inputOfNote.checked;
-                    });
-                });
-            });
-
-            // inputOfNote.addEventListener("change",function(){
-            //     console.log("changed");
-            //     containers.forEach(function(container){
-            //         let noteClone=allNodesClone[container][noteType][noteID];
-            //         let inputOfNoteClone=noteClone.childNodes[0].childNodes[0];
-            //         inputOfNoteClone.checked=inputOfNote.checked;
-            //     });
-            // })
-        }
-
-        for(let a=0;a<=2;a++){
-            noteloadHandler(a,"AINotes")
-        }
-        
-        for(let a=0;a<=5;a++){
-            noteloadHandler(a,"FreeNotes")
-        }
-
-        workedNoteContent[i+1]=allNodes;
-        containers.forEach(function(container){
-            workedNoteContentClones[container][i+1]=allNodesClone[container];
-        });
-    }
-
+function loadDraftEssay(draftEssayContent){
+    var draftEssayContainer=document.getElementById("essay-pane");
+    var draftEssayContainerMobile=document.getElementById("essay-pane-mob");
+    draftEssayContainer.innerHTML=draftEssayContent;
+    draftEssayContainerMobile.innerHTML=draftEssayContent;
 }
 
-function loadNotes2(
+
+function loadNotes(
     smartNotes,
     containers=["note-pane","note-pane-mob"]
 ){
@@ -441,9 +336,11 @@ function loadNotes2(
             allNodesClone[container]["FreeNotes"]={};
         });
 
-        function noteloadHandler(noteID,noteType){
+        function noteloadHandler(noteID,noteContents,checkStatus,noteType){
             let note=createNoteLabel(
                 noteID=noteID,
+                noteContents=noteContents,
+                checkStatus=checkStatus,
                 noteType=noteType
             );
 
@@ -456,9 +353,7 @@ function loadNotes2(
                 let inputOfNoteClone=noteClone.childNodes[0].childNodes[0];
 
                 inputOfNoteClone.addEventListener("change",function(){
-                    console.log("changed");
                     inputOfNote.checked=inputOfNoteClone.checked;
-                    console.log(inputOfNote.checked);
                     containers.forEach(function(container){
                         let noteClone=allNodesClone[container][noteType][noteID];
                         let otherInputOfNoteClone=noteClone.childNodes[0].childNodes[0];
@@ -477,17 +372,19 @@ function loadNotes2(
             // })
         }
 
-        noteSectionContent["AINotes"].forEach(function(noteID){
-            noteloadHandler(noteID,"AINotes");
+        noteSectionContent["AINotes"].forEach(function(note){
+            let noteID=note["id"];
+            let noteContents=note["content"];
+            let checked=note["checked"];
+            noteloadHandler(noteID,noteContents,checked,"AINotes");
         });
 
-        for(let a=0;a<=2;a++){
-            noteloadHandler(a,"AINotes")
-        }
-        
-        for(let a=0;a<=5;a++){
-            noteloadHandler(a,"FreeNotes")
-        }
+        noteSectionContent["freeNotes"].forEach(function(note){
+            let noteID=note["id"];
+            let noteContents=note["content"];
+            let checked=note["checked"];
+            noteloadHandler(noteID,noteContents,checked,"FreeNotes");
+        });
 
         workedNoteContent[sectionID]=allNodes;
         containers.forEach(function(container){
@@ -498,399 +395,47 @@ function loadNotes2(
 }
 
 function loadRevisedEssay(){
+    photoLoadingState();
+    essayTitleLoadingState();
+    essayContentLoadingState();
     //this function should send request to python
     return new Promise((resolve,reject)=>{
-        //sample vars
-        var sampleEssayRevisionTitle="sample title";
-        var sampleEssayRevisionContent=[
-            {
-                "sectionID":1,
-                "subtitle":"sample scaffolding header 1",
-                "paragraph":"sample paragraph 1"
-            },
-            {
-                "sectionID":2,
-                "subtitle":"sample scaffolding header 2",
-                "paragraph":"sample paragraph 2"
-            },
-            {
-                "sectionID":3,
-                "subtitle":"sample scaffolding header 3",
-                "paragraph":"sample paragraph 3"
-            },
-            {
-                "sectionID":4,
-                "subtitle":"sample scaffolding header 4",
-                "paragraph":null
-            },
-            {
-                "sectionID":5,
-                "subtitle":"sample scaffolding header 5",
-                "paragraph":"sample paragraph 5"
-            },
-        ];
-        var sampleImage="https://media.istockphoto.com/id/1672317574/photo/ama-dablam-mountain-peak.webp?b=1&s=170667a&w=0&k=20&c=Ea8yDEHpUemrRuMZUKGPDBE11YTWVksIupMN8FkEBf8=";
-        var sampleEssayID=6;
-        var sampleNotes=[
-            {
-                "sectionID": "1",
-                "subtitle": "header sample 1",
-                "noteSectionContent": {
-                    "AINotes": [
-                        {
-                            "id": "0",
-                            "content": {
-                                "question": "content",
-                                "answer": "content",
-                                "response": "content"
-                            },
-                            "checked": true
-                        },
-                        {
-                            "id": "1",
-                            "content": {
-                                "question": "content",
-                                "answer": "content",
-                                "response": "content"
-                            },
-                            "checked": false
-                        },
-                        {
-                            "id": "2",
-                            "content": {
-                                "question": "content",
-                                "answer": "content",
-                                "response": "content"
-                            },
-                            "checked": false
-                        }
-                    ],
-                    "freeNotes": [
-                        {
-                            "id": "0",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "1",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "2",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "3",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "4",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "5",
-                            "content": "content",
-                            "checked": false
-                        }
-                    ]
-                }
-            },
-            {
-                "sectionID": "2",
-                "subtitle": "header sample 2",
-                "noteSectionContent": {
-                    "AINotes": [
-                        {
-                            "id": "0",
-                            "content": {
-                                "question": "content",
-                                "answer": "content",
-                                "response": "content"
-                            },
-                            "checked": false
-                        },
-                        {
-                            "id": "1",
-                            "content": {
-                                "question": "content",
-                                "answer": "content",
-                                "response": "content"
-                            },
-                            "checked": false
-                        },
-                        {
-                            "id": "2",
-                            "content": {
-                                "question": "content",
-                                "answer": "content",
-                                "response": "content"
-                            },
-                            "checked": false
-                        }
-                    ],
-                    "freeNotes": [
-                        {
-                            "id": "0",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "1",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "2",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "3",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "4",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "5",
-                            "content": "content",
-                            "checked": false
-                        }
-                    ]
-                }
-            },
-            {
-                "sectionID": "3",
-                "subtitle": "header sample 3",
-                "noteSectionContent": {
-                    "AINotes": [
-                        {
-                            "id": "0",
-                            "content": {
-                                "question": "content",
-                                "answer": "content",
-                                "response": "content"
-                            },
-                            "checked": false
-                        },
-                        {
-                            "id": "1",
-                            "content": {
-                                "question": "content",
-                                "answer": "content",
-                                "response": "content"
-                            },
-                            "checked": false
-                        },
-                        {
-                            "id": "2",
-                            "content": {
-                                "question": "content",
-                                "answer": "content",
-                                "response": "content"
-                            },
-                            "checked": false
-                        }
-                    ],
-                    "freeNotes": [
-                        {
-                            "id": "0",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "1",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "2",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "3",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "4",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "5",
-                            "content": "content",
-                            "checked": false
-                        }
-                    ]
-                }
-            },
-            {
-                "sectionID": "4",
-                "subtitle": "header sample 4",
-                "noteSectionContent": {
-                    "AINotes": [
-                        {
-                            "id": "0",
-                            "content": {
-                                "question": "content",
-                                "answer": "content",
-                                "response": "content"
-                            },
-                            "checked": false
-                        },
-                        {
-                            "id": "1",
-                            "content": {
-                                "question": "content",
-                                "answer": "content",
-                                "response": "content"
-                            },
-                            "checked": false
-                        },
-                        {
-                            "id": "2",
-                            "content": {
-                                "question": "content",
-                                "answer": "content",
-                                "response": "content"
-                            },
-                            "checked": false
-                        }
-                    ],
-                    "freeNotes": [
-                        {
-                            "id": "0",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "1",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "2",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "3",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "4",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "5",
-                            "content": "content",
-                            "checked": false
-                        }
-                    ]
-                }
-            },
-            {
-                "sectionID": "5",
-                "subtitle": "header sample 5",
-                "noteSectionContent": {
-                    "AINotes": [
-                        {
-                            "id": "0",
-                            "content": {
-                                "question": "content",
-                                "answer": "content",
-                                "response": "content"
-                            },
-                            "checked": false
-                        },
-                        {
-                            "id": "1",
-                            "content": {
-                                "question": "content",
-                                "answer": "content",
-                                "response": "content"
-                            },
-                            "checked": false
-                        },
-                        {
-                            "id": "2",
-                            "content": {
-                                "question": "content",
-                                "answer": "content",
-                                "response": "content"
-                            },
-                            "checked": false
-                        }
-                    ],
-                    "freeNotes": [
-                        {
-                            "id": "0",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "1",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "2",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "3",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "4",
-                            "content": "content",
-                            "checked": false
-                        },
-                        {
-                            "id": "5",
-                            "content": "content",
-                            "checked": false
-                        }
-                    ]
-                }
-            }
-        ];
-        
         $.ajax({
             url:"/essayRevision/load",
             type:"GET",
             success:function(response){
                 console.log(response)
-                // var essayTitle=sampleEssayRevisionTitle;
-                // var essayRevisionContent=sampleEssayRevisionContent;
-                // var photoDirectory=sampleImage;
-                // var draftEssayID=sampleEssayID;
-                // var smartNotes=sampleNotes;
 
-                var essayTitle=response["draftEssay"]["essayTitle"];
+                if(response["draftEssay"]!==null){
+                    var essayTitle=response["draftEssay"]["essayTitle"];
+                    var photoDirectory=response["draftEssay"]["album"]["coverPhoto"];
+                    var draftEssayID=response["draftEssay"]["essayID"];
+                    var draftEssayContent=response["draftEssay"]["essayContent"];
+
+                    changeEssayTitle(essayTitle);
+                    changeCoverPhoto(photoDirectory);
+                    loadDraftEssay(draftEssayContent);
+                    document.getElementById("essay-tab").disabled=false;
+                }
+                else{
+                    finishCoverLoadingState();
+                    changeEssayTitle("");
+                    showMessageToLink();
+                }
+
                 var essayRevisionContent=response["essayRevisionContent"];
-                var photoDirectory=response["draftEssay"]["album"]["coverPhoto"];
-                var draftEssayID=response["draftEssay"]["essayID"];
                 var smartNotes=response["smartNotes"];
 
-                changeEssayTitle(essayTitle);
-                loadParagraphScaffolding(essayRevisionContent);
-                changeCoverPhoto(photoDirectory);
+                if(essayRevisionContent!==null){
+                    loadParagraphScaffolding(essayRevisionContent);
+                }
+                else{
 
-                loadNotes(smartNotes);
+                }
+                
+                if(smartNotes!==null){
+                    loadNotes(smartNotes);
+                }
 
                 selectedDraftID=draftEssayID;
                 
@@ -1029,14 +574,18 @@ function essayContentLoadingState(){
     }
 }
 
-function saveRevision(){
-    var saveButton=document.getElementById("saveButton");
-    saveButton.addEventListener("click",function(){
+function saveRevisionHandler(){
+    if(saveCooldownState==false){
+        var saveButton=document.getElementById("saveButton");
         var currentEssayContent=getCurrentEssayContent();
-        console.log("draft essayID: "+selectedDraftID)
-        console.log(currentEssayContent);
         var currentNoteContent=getCurrentNoteContent();
-        console.log(JSON.stringify(currentNoteContent));
+
+        var savingNotifiction=notify(`<div class="spinner-border me-3" role="status"></div><span class="">   saving...</span>`,autoHide=false);
+
+        saveButton.innerHTML=`<div class="spinner-border spinner-border-sm mx-md-3" role="status"></div>`;
+        saveButton.disabled=true;
+        saveCooldownState=true;
+
         $.ajax({
             url:"/essayRevision/save",
             type:"POST",
@@ -1046,24 +595,75 @@ function saveRevision(){
                 "currentNoteContent":JSON.stringify(currentNoteContent)
             },
             success:function(){
-
+                savingNotifiction.hide();
+                saveButton.innerHTML=`<i class="bi bi-floppy-fill"></i> Save`;
+                notify("saved","text-bg-success");
+                
+                setTimeout(function(){
+                    saveCooldownState=false;
+                    saveButton.disabled=false;
+                },5000)
             },
-            error:function(response){
+            error:function(jqXHR, textStatus, errorThrown) {
+                notify("An error has occured. error: "+jqXHR.responseText,"text-bg-danger");
 
+                saveButton.innerHTML=`<i class="bi bi-floppy-fill"></i> Save`;
+                savingNotifiction.hide();
+                saveCooldownState=false;
+                saveButton.disabled=false;
             }
-        })
+        });
+    }
+    else{
+        notify("you can't save repeatedly")
+    }
+}
 
-        // console.log(workedNoteContent);
+var saveCooldownState=false;
 
-        
-       
+function saveRevision(){
+    var saveButton=document.getElementById("saveButton");
+
+    saveButton.addEventListener("click",function(){
+        saveRevisionHandler();
     });
+
+    document.addEventListener("keydown",e=>{
+        if(e.ctrlKey&&e.key=='s'){
+            e.preventDefault();
+            saveRevisionHandler();
+        }
+    })
+}
+
+function countWords() {
+    var allWords=0;
+    for(let sectionID in workedEssayContent){
+        let paragraphContent=workedEssayContent[sectionID].childNodes[1].textContent;
+        let count=0;
+        if(paragraphContent!=="type the paragraph here..."){
+            words=paragraphContent.trim().split(" ");
+            let nonEmptyWords = words.filter(function(str) { return str != "" });
+            count = nonEmptyWords.length;
+        }
+        else{
+            count=0;
+        }
+        allWords=allWords+count;
+        
+    }
+    document.getElementById('wordCount').innerHTML = allWords;
 }
 
 function getCurrentEssayContent(){
     var currentEssayContent=[]
     for(let sectionID in workedEssayContent){
         let paragraphContent=workedEssayContent[sectionID].childNodes[1].textContent;
+        
+        if(paragraphContent=="type the paragraph here..."){
+            paragraphContent=null;
+        }
+        
         let subtitle=workedEssayContent[sectionID].childNodes[0].childNodes[0].textContent;
         currentEssayContent.push({
             "sectionID":sectionID,
@@ -1118,6 +718,36 @@ function getCurrentNoteContent(){
         currentNoteContent.push(noteSection);
     }
     return currentNoteContent;
+}
+
+function throttle(func, delay, message) {
+    let lastCall = 0;
+    return function() {
+        const now = Date.now();
+        if (now - lastCall < delay) {
+            notify(message,"text-bg-warning")
+        }
+        lastCall = now;
+        return func.apply(this, arguments);
+    }
+}
+
+function showMessageToLink(){
+    var essayContentContainer=document.getElementById("essayContentContainer");
+    essayContentContainer.innerHTML=`
+        <div class="align-items-center justify-content-center h-100 w-50 m-auto d-flex flex-column">
+            <h1><i class="bi bi-journal-text"></i></h1>
+            <p class="text-center">Start by linking one essay draft</p>
+        </div>
+    `;
+}
+
+function finishCoverLoadingState(){
+    var photoLoadingStateContainer=document.getElementById("photoLoadingStateContainer");
+    photoLoadingStateContainer.classList.add("opacity-0");
+    setTimeout(() => {
+        photoLoadingStateContainer.classList.add("d-none");
+    }, "2");
 }
 
 function showFailedMessage(){

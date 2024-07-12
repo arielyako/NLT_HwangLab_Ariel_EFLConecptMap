@@ -238,7 +238,7 @@ function countWords() {
     var nonEmptyWords = words.filter(function(str) { return str != "" });
     var count = nonEmptyWords.length;
     document.getElementById('wordCount').innerHTML = count;
-  }
+}
 
 function selectAlbum(){
     var selectButton=document.getElementById("selectAlbum");
