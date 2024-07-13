@@ -53,16 +53,6 @@ function createParagraphScaffolding(sectionID,subtitle,paragraphContent){
             e.preventDefault();
 
         }
-
-        // if (e.key == " " ||
-        //     e.code == "Space" ||
-        //     e.key == "Backspace" ||
-        //     e.code == "Backspace" ||
-        //     e.key == "Delete" ||
-        //     e.code == "Delete"
-        // ) {
-          
-        // }
     });
 
 
@@ -79,34 +69,6 @@ function createParagraphScaffolding(sectionID,subtitle,paragraphContent){
 
 
 function renderNotesHandler(noteContainer,workedNoteSection,workedNoteSectionClone){
-    // noteContainer.appendChild(workedNoteSection["subtitle"]);
-    // noteContainer.appendChild(workedNoteSection["content"]["AINoteHeader"]);
-    // for(let AINoteID in workedNoteSection["content"]["AINotes"]){
-    //     noteContainer.appendChild(workedNoteSection["content"]["AINotes"][AINoteID]);
-    // }
-    // noteContainer.appendChild(workedNoteSection["content"]["FreeNoteHeader"]);
-    // for(let FreeNoteID in workedNoteSection["content"]["FreeNotes"]){
-    //     noteContainer.appendChild(workedNoteSection["content"]["FreeNotes"][FreeNoteID]);
-    // }
-    // function noteInputCloner(notes,noteType){
-    //     clones[noteType]={};
-    //     for(let noteID in notes){
-    //         let note=notes[noteID];
-    //         let noteClone=note.cloneNode(true);
-    //         let inputOfNote=note.childNodes[0].childNodes[0];
-    //         let inputOfNoteClone=noteClone.childNodes[0].childNodes[0];
-    
-    //         //also change the original if the clone is changed
-    //         inputOfNoteClone.addEventListener("change",function(){
-    //             console.log("changed");
-    //             inputOfNote.checked=inputOfNoteClone.checked;
-    //             console.log(inputOfNote.checked);
-    //         })
-    //         clones[noteType][noteID]=inputOfNoteClone;
-            
-    //         noteContainer.appendChild(noteClone);
-    //     }
-    // }
 
     let subtitle=workedNoteSection["subtitle"];
     let AINoteHeader=workedNoteSection["content"]["AINoteHeader"];
@@ -310,6 +272,12 @@ function loadNotes(
         workedNoteContentClones[container]={};
     });
 
+    let noteContainerDesktop=document.getElementById("note-pane");
+    noteContainerDesktop.innerHTML=`<div class="align-items-center justify-content-center h-100 w-50 m-auto d-flex flex-column">
+                            <h1><i class="bi bi-journal-text"></i></h1>
+                            <p class="text-center">start to write in the scaffolding to see your notes</p>
+                        </div>`;
+
     smartNotes.forEach(function(section){ //first loop for the sections
         let sectionID = section["sectionID"];
         let subtitle=section["subtitle"];
@@ -391,7 +359,45 @@ function loadNotes(
             workedNoteContentClones[container][sectionID]=allNodesClone[container];
         });
     });
+}
 
+function loadHandler(response){
+    var saveButton = document.getElementById("saveButton");
+    var finalizeButton = document.getElementById("preFinalizeButton");
+
+    if(response["draftEssay"]!==null){
+        var essayTitle=response["draftEssay"]["essayTitle"];
+        var photoDirectory=response["draftEssay"]["album"]["coverPhoto"];
+        var draftEssayID=response["draftEssay"]["essayID"];
+        var draftEssayContent=response["draftEssay"]["essayContent"];
+
+        changeEssayTitle(essayTitle);
+        changeCoverPhoto(photoDirectory);
+        loadDraftEssay(draftEssayContent);
+        document.getElementById("essay-tab").disabled=false;
+
+        selectedDraftID=draftEssayID;
+    }
+    else{
+        finishCoverLoadingState();
+        changeEssayTitle("");
+    }
+
+    var essayRevisionContent=response["essayRevisionContent"];
+    var smartNotes=response["smartNotes"];
+
+    if(essayRevisionContent!==null){
+        loadParagraphScaffolding(essayRevisionContent);
+        saveButton.disabled=false;
+        finalizeButton.disabled=false;
+    }
+    else{
+        showMessageToLink();
+    }
+    
+    if(smartNotes!==null){
+        loadNotes(smartNotes);
+    }
 }
 
 function loadRevisedEssay(){
@@ -404,42 +410,8 @@ function loadRevisedEssay(){
             url:"/essayRevision/load",
             type:"GET",
             success:function(response){
-                console.log(response)
-
-                if(response["draftEssay"]!==null){
-                    var essayTitle=response["draftEssay"]["essayTitle"];
-                    var photoDirectory=response["draftEssay"]["album"]["coverPhoto"];
-                    var draftEssayID=response["draftEssay"]["essayID"];
-                    var draftEssayContent=response["draftEssay"]["essayContent"];
-
-                    changeEssayTitle(essayTitle);
-                    changeCoverPhoto(photoDirectory);
-                    loadDraftEssay(draftEssayContent);
-                    document.getElementById("essay-tab").disabled=false;
-                }
-                else{
-                    finishCoverLoadingState();
-                    changeEssayTitle("");
-                    showMessageToLink();
-                }
-
-                var essayRevisionContent=response["essayRevisionContent"];
-                var smartNotes=response["smartNotes"];
-
-                if(essayRevisionContent!==null){
-                    loadParagraphScaffolding(essayRevisionContent);
-                }
-                else{
-
-                }
-                
-                if(smartNotes!==null){
-                    loadNotes(smartNotes);
-                }
-
-                selectedDraftID=draftEssayID;
-                
-                resolve(draftEssayID);
+                loadHandler(response);
+                resolve(selectedDraftID);
             },
             error: function(jqXHR, textStatus, errorThrown) {
                 notify(jqXHR.responseText);
@@ -449,7 +421,6 @@ function loadRevisedEssay(){
             }
             
         })
-        
     });
 }
 
@@ -470,58 +441,30 @@ function selectDraft(essayCards) {
         }
 
         selectButton.addEventListener("click",function(){
+            var essyDraftID = document.querySelector('input[name="essayDraft"]:checked').value;
+
             photoLoadingState();
             essayTitleLoadingState();
             essayContentLoadingState();
 
-            var essyDraftID = document.querySelector('input[name="essayDraft"]:checked').value;
-            //this function should send essayDraftID to python
-            //but DO NOT modify the database until the user save it
-            //and should get the scaffolding data, note data, and image data
-            var sampleNewTitle="new title"
-            var sampleNewImage="https://images.pexels.com/photos/417173/pexels-photo-417173.jpeg?cs=srgb&dl=pexels-pixabay-417173.jpg&fm=jpg";
-            var sampleNewScaffoldingData=[
-                {
-                    "sectionID":6,
-                    "subtitle":"sample scaffolding header 6",
-                    "paragraph":null
-                },
-                {
-                    "sectionID":7,
-                    "subtitle":"sample scaffolding header 7",
-                    "paragraph":null
-                },
-                {
-                    "sectionID":8,
-                    "subtitle":"sample scaffolding header 8",
-                    "paragraph":null
-                },
-                {
-                    "sectionID":9,
-                    "subtitle":"sample scaffolding header 9",
-                    "paragraph":null
-                },
-                {
-                    "sectionID":10,
-                    "subtitle":"sample scaffolding header 10",
-                    "paragraph":null
-                },
-            ];
-
-            selectedDraftID=essyDraftID;
-            var newScaffoldingData=sampleNewScaffoldingData;
-            var newPhoto=sampleNewImage;
-            var newEssayTitle=sampleNewTitle;
-
-            changeEssayTitle(newEssayTitle);
-            loadParagraphScaffolding(newScaffoldingData);
-            changeCoverPhoto(newPhoto);
-
-            $("#essayDraftSelectionModal").modal("hide");
-            selectButton.disabled=true;
-
-            console.log("selected:"+essyDraftID);
-            resolve(essyDraftID);
+            //this function should send request to python
+                $.ajax({
+                    url:"/essayRevision/selectDraft",
+                    type:"POST",
+                    data:{"draftEssayID":essyDraftID},
+                    success:function(response){
+                        loadHandler(response);
+                        $("#essayDraftSelectionModal").modal("hide");
+                        selectButton.disabled=true;
+                        countWords();
+                        resolve(selectedDraftID);
+                    },
+                    error: function(jqXHR, textStatus, errorThrown) {
+                        notify(jqXHR.responseText);
+                        showFailedMessage();
+                        reject();
+                    }
+            });
         });
     });
 }

@@ -499,6 +499,12 @@ def essayRevisionLoad():
     cmEssayRevision=cmEssayRevisionClass()
     return cmEssayRevision._load()
 
+@app.route("/essayRevision/selectDraft",methods=["POST"])
+def essayRevisionSelectDraft():
+    draftEssayID=request.form.get("draftEssayID")
+    cmEssayRevision=cmEssayRevisionClass()
+    return cmEssayRevision._selectDraft(draftEssayID)
+
 @app.route("/essayRevision/save",methods=["POST"])
 def essayRevisionSave():
     cmEssayRevision=cmEssayRevisionClass()
