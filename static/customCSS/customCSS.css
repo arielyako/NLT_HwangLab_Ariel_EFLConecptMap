@@ -201,13 +201,18 @@ input:-webkit-autofill:hover
 .essay-writing-body {
     border: none;
     height: auto;
-    min-height:150px;
-    max-height:250px;
+    min-height:30vh;
+    max-height:40vh;
     transition: 0.4s;
     overflow:scroll;
     overflow-x: hidden;
     padding-bottom: 30px;
     margin-bottom: 30px;
+    line-height: normal;
+}
+
+.essay-writing-body > #text{
+    margin-bottom: 20px;
 }
 
 .essay-writing-body:focus {
@@ -223,6 +228,19 @@ input:-webkit-autofill:hover
 div[contenteditable]:empty:before {
     content: attr(placeholder);
     color: #888;
+    cursor:text;
+}
+
+.essay-paragraph[contenteditable]:empty:before {
+    content: attr(placeholder);
+    color: #888;
+    cursor:text;
+}
+
+.essay-paragraph[contenteditable]:empty {
+    content: attr(placeholder);
+    color: #888;
+    cursor:text;
 }
 
 .save-popup {
@@ -394,15 +412,6 @@ div[contenteditable]:empty:before {
 
 .scaffolding-header:focus-within{
     background-color: #8BC6EC;
-}
-
-p[contenteditable=true]:empty:before{
-    content: "aaaa";
-    pointer-events: none;
-}
-
-p[contenteditable=true] {
-    content:"aaaaa";
 }
 
 .cover-img{

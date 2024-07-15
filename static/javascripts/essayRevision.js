@@ -3,6 +3,13 @@ var workedEssayContent={};
 var workedNoteContent={};
 var workedNoteContentClones={};
 
+var contentPlaceholders={
+    "question":"there is no question available",
+    "answer":"You have not answered this question before",
+    "response":"There is no response received",
+    "paragraph":"type the paragraph here..."
+}
+
 function createParagraphScaffolding(sectionID,subtitle,paragraphContent){
     let mainDiv = document.createElement('div');
     mainDiv.className = 'shadow-sm rounded-4 bg-highliter';
@@ -18,33 +25,36 @@ function createParagraphScaffolding(sectionID,subtitle,paragraphContent){
     // Append the h6 to the header div
     headerDiv.appendChild(h6);
 
+    
+
     // Create the paragraph
     let paragraph = document.createElement('p');
     paragraph.contentEditable = 'plaintext-only';
     paragraph.className = 'essay-paragraph p-3';
+    paragraph.setAttribute("placeholder",contentPlaceholders["paragraph"]);
     if(paragraphContent!==""&&paragraphContent!==null){
         paragraph.innerText=paragraphContent;
     }
     else{
-        paragraph.textContent = 'type the paragraph here...'; // Set initial placeholder text
-        paragraph.style.color = '#888'; // Set initial placeholder text color
+        // paragraph.textContent = 'type the paragraph here...'; // Set initial placeholder text
+        // paragraph.style.color = '#888'; // Set initial placeholder text color
     }
     
 
     paragraph.addEventListener("focus",function(){
-        if (this.textContent === 'type the paragraph here...') { // If it's the placeholder
-            this.textContent = ''; // Clear the placeholder
-            this.style.removeProperty("color"); // Reset the color
-        }
+        // if (this.textContent === 'type the paragraph here...') { // If it's the placeholder
+        //     this.textContent = ''; // Clear the placeholder
+        //     this.style.removeProperty("color"); // Reset the color
+        // }
         headerDiv.style.backgroundImage="linear-gradient(140deg, rgba(144, 243, 254, 0.432) 0%, rgba(154, 115, 181, 0.205) 44%, rgba(0,0,0,0) 100%)";
         renderNotes(sectionID);
     });
 
     paragraph.addEventListener("blur",function(){
-        if (this.textContent === '') { // If nothing was entered
-            this.textContent = 'type the paragraph here...'; // Reset the placeholder
-            this.style.color = '#888'; // Reset the color
-        }
+        // if (this.textContent === '') { // If nothing was entered
+        //     this.textContent = 'type the paragraph here...'; // Reset the placeholder
+        //     this.style.color = '#888'; // Reset the color
+        // }
         headerDiv.style.backgroundImage="";
     });
 
@@ -151,6 +161,16 @@ function createAINoteLabel(){
     return label
 }
 
+function getContent(p,noteContent,contentType){
+    if(noteContent[contentType]!==null && noteContent[contentType].trim()!==""){
+        p.textContent=noteContent[contentType].trim();
+    }
+    else{
+        p.textContent=contentPlaceholders[contentType];
+        p.className="text-secondary fw-lighter"
+    }
+}
+
 function createNoteLabel(noteID,noteContent,checkStatus,noteType){
     // Create elements
     let label = document.createElement('label');
@@ -185,9 +205,13 @@ function createNoteLabel(noteID,noteContent,checkStatus,noteType){
         span1.textContent = "Question";
         span2.textContent = "Answer";
         span3.textContent = "Response";
-        p1.textContent = noteContent["question"];
-        p2.textContent = noteContent["answer"];
-        p3.textContent = noteContent["response"];
+        // p1.innerHTML = noteContent["question"].trim();
+        // p2.innerHTML = noteContent["answer"];
+        // p3.innerHTML = noteContent["response"];
+
+        getContent(p1,noteContent,"question");
+        getContent(p2,noteContent,"answer");
+        getContent(p3,noteContent,"response");
 
         div2.appendChild(span1);
         div2.appendChild(p1);
@@ -259,8 +283,21 @@ function changeEssayTitle(essayTitle){
 function loadDraftEssay(draftEssayContent){
     var draftEssayContainer=document.getElementById("essay-pane");
     var draftEssayContainerMobile=document.getElementById("essay-pane-mob");
-    draftEssayContainer.innerHTML=draftEssayContent;
-    draftEssayContainerMobile.innerHTML=draftEssayContent;
+
+    draftEssayContainer.innerHTML="";
+    draftEssayContainerMobile.innerHTML="";
+
+    draftEssayContent=draftEssayContent.split("\n");
+    console.log(draftEssayContent);
+    draftEssayContent.forEach(function(paragraph){
+        if(paragraph!==null&&paragraph.trim()!==""){
+            let p=document.createElement("p");
+            p.innerText=paragraph;
+            draftEssayContainer.appendChild(p.cloneNode(true));
+            draftEssayContainerMobile.appendChild(p.cloneNode(true));
+        }
+    })
+    
 }
 
 
@@ -453,6 +490,7 @@ function selectDraft(essayCards) {
                     type:"POST",
                     data:{"draftEssayID":essyDraftID},
                     success:function(response){
+                        console.log(response);
                         loadHandler(response);
                         $("#essayDraftSelectionModal").modal("hide");
                         selectButton.disabled=true;
@@ -603,7 +641,7 @@ function getCurrentEssayContent(){
     for(let sectionID in workedEssayContent){
         let paragraphContent=workedEssayContent[sectionID].childNodes[1].textContent;
         
-        if(paragraphContent=="type the paragraph here..."){
+        if(paragraphContent==contentPlaceholders["paragraph"]){
             paragraphContent=null;
         }
         
@@ -640,6 +678,12 @@ function getCurrentNoteContent(){
             AINote["content"]["question"]=AINotes[AINoteID].childNodes[1].childNodes[1].innerText;
             AINote["content"]["answer"]=AINotes[AINoteID].childNodes[1].childNodes[3].innerText;
             AINote["content"]["response"]=AINotes[AINoteID].childNodes[1].childNodes[5].innerText;
+
+            for(contentType in ["question,answer,response"]){
+                if(AINote["content"][contentType]==contentPlaceholders[contentType]){
+                    AINote["content"][contentType]=null;
+                }
+            }
 
             AINote["checked"]=AINotes[AINoteID].childNodes[0].childNodes[0].checked;
 

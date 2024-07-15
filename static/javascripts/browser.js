@@ -1,4 +1,4 @@
-statusIcon={
+var statusIcon={
     "working":{"color":"#66CCFF","icon":"bi-pencil-fill"},
     "finalized":{"color":"#996699","icon":"bi-check-lg"},
     "mapped":{"color":"#FFCC33","icon":"bi-diagram-2-fill"},
@@ -122,7 +122,7 @@ function baseEssayCard(essayID,title,content,photoDirectory,essayStatus,lastModi
     // Create h4
     var h4 = document.createElement("h4");
     h4.className = "card-title text-truncate";
-    if(title!==null){
+    if(title!==null && title.trim()!==""){
         h4.textContent = title;
     }
     else{

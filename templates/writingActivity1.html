@@ -8,6 +8,7 @@
     <script>
         window.onload = function() {
             // Get the button element
+            loadEssay();
             saveEssay();
             finalizeEssay();
             clearEssay();
@@ -20,13 +21,13 @@
             });
             loadTopicOption();
         };
-        // document.addEventListener('paste', function(e) {
-        //     // Prevent the default paste action
-        //     e.preventDefault();
+        document.addEventListener('paste', function(e) {
+            // Prevent the default paste action
+            e.preventDefault();
 
-        //     // Additional handling code here
-        //     notify("don't try to paste here!",background="bg-danger")
-        // });
+            // Additional handling code here
+            notify("don't try to paste here!",background="bg-danger")
+        });
 
     </script>
 
@@ -40,6 +41,11 @@
         #essayContent > * {
             margin: 10px;
         }
+
+        #essayTitle:focus{
+            outline: 0;
+        }
+
     </style>
 </head>
 <body class="bg-secondary-subtle">
@@ -63,7 +69,7 @@
         </div>
 
         <div class="row" style="margin-top: 40px;">       
-            <div class="bg-image p-3 shadow-1-strong rounded text-white rounded-3 rounded-bottom-0" id="essayCover" style="background: linear-gradient(180deg,rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.55)), url({{album.coverPhoto}});
+            <div class="bg-image p-3 shadow-1-strong rounded text-white rounded-3 rounded-bottom-0" id="essayCover" style="background: linear-gradient(180deg,rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.55)), url(https://images.pexels.com/photos/1054218/pexels-photo-1054218.jpeg?cs=srgb&dl=pexels-stywo-1054218.jpg&fm=jpg);
                 background-size: cover;
                 background-repeat: no-repeat;
                 background-position: center;">
@@ -80,17 +86,23 @@
 
                 <!-- <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#albumSelectWindow"><i class="bi bi-journal-album" alt="upload essay photo"></i> Select Album</button> -->
                 
-                <div contenteditable="true" id="essayTitle" placeholder="Essay Title" class="mt-5 display-6 w-75 essay-writing-title" spellcheck="false">{%if essayTitle is not none%}{{essayTitle|safe}}{%endif%}</div>
-
+                <div contenteditable="false" id="essayTitle" placeholder="Essay Title" class="mt-5 display-6 w-75 essay-writing-title" spellcheck="false">
+                    <p class="placeholder-glow">
+                        <span class="placeholder col-2"></span>
+                        <span class="placeholder col-6"></span>
+                    </p>
+                </div>
                 <div>by {{session['username']}}</div>
             </div>
         </div>
 
         <div class="row">
-            <div contenteditable="plaintext-only" id="essayContent" class="form-control essay-writing-body rounded-4 rounded-top-0 p-4" oninput="countWords()" placeholder="Start to write your essay here..." spellcheck="false">
-                {%-if essayContent is not none-%}
-                    {{essayContent|safe}}
-                {%-endif-%}
+            <div contenteditable="false" id="essayContent" class="form-control essay-writing-body rounded-4 rounded-top-0 p-4" oninput="countWords()" writingsuggestion="false" spellcheck="false">
+                <p class="placeholder-glow">
+                    <span class="placeholder col-3"></span>
+                    <span class="placeholder col-4"></span>
+                    <span class="placeholder col-5"></span>
+                </p>
             </div>
         </div>
 
@@ -104,7 +116,7 @@
                     </div>
                 </div>
 
-                <button class="btn btn-outline-danger px-4 w-md-auto m-1" type="button" data-bs-toggle="modal" data-bs-target="#clearConfirmation"><i class="bi bi-trash3-fill"></i> Clear Essay</button>
+                <!-- <button class="btn btn-outline-danger px-4 w-md-auto m-1" type="button" data-bs-toggle="modal" data-bs-target="#clearConfirmation"><i class="bi bi-trash3-fill"></i> Clear Essay</button> -->
                 <button class="btn btn-outline-primary w-md-auto m-1" id="saveButton" type="button"><i class="bi bi-floppy-fill"></i> Save</button>
                 <button class="btn btn-primary bigger-button w-md-auto m-1" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#finalizeConfirmation" {{haveAlbumButtonStat}}><i class="bi bi-check-circle-fill"></i> Finalize</button>
         </div>

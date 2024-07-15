@@ -34,11 +34,33 @@ class cmEssayRevisionClass:
         self.draftEssay=None
         self.essayStatus=None
 
-    def _browse():
-        pass
+    def _browse(self):
+        try:
+            cur=current_app.config["database"].connection.cursor()
+            # cur.execute(f"select * from cmessay_version where essayID IN (select essayID from cmessay where username=%s)  order by lastModified desc",(session["username"],))
+            #cur.execute(f"select * from cmessay a join ( select *, row_number() over (partition by essayID order by lastModified desc) as rn from cmessay_version) b on a.essayID=b.essayID where b.rn=1 and a.username=%s and a.essayStatus in %s order by b.lastModified desc",(session["username"],essayStatus,))
+            cur.execute(f"SELECT * from cmessayrevision")
+            essayList=cur.fetchall()
+            essayListContainer=fetchToDict(cur,essayList,outputMany=True)
+            cur.close()
+            essayList=essayListContainer
+            print(essayList)
+            imageDataHandling(essayList)
 
-    def _new():
-        pass
+            return jsonify(essayList)
+        except OperationalError as e:
+            print("error: "+str(e))
+            return str(e),500
+
+    def _new(self):
+        try:
+            cur=current_app.config["database"].connection.cursor()
+            cur.execute(f"insert into cmessayrevision () values ()")
+            cur.execute("SELECT LAST_INSERT_ID()")
+            self.essayRevisionID = cur.fetchone()[0]
+            current_app.config["database"].connection.commit()
+        except Exception as e:
+            return str(e),500
 
     def _load(self):
         sampleDraftEssayID=6
@@ -65,14 +87,20 @@ class cmEssayRevisionClass:
             return str(e),500
     
     def _selectDraft(self,draftEssayID):
-        try:
-            self.draftEssay=cmEssayClass(essayID=draftEssayID)
-            self.draftEssay._load()
-            self.essayRevisionContent=self.constructEssayScaffodling()
-            self.smartNotes=self.constructSmartNotes()
-            return jsonify(jsons.dump(self))
-        except Exception as e:
-            return str(e),500
+        # try:
+        #     self.draftEssay=cmEssayClass(essayID=draftEssayID)
+        #     self.draftEssay._load()
+        #     self.essayRevisionContent=self.constructEssayScaffodling()
+        #     self.smartNotes=self.constructSmartNotes()
+        #     return jsonify(jsons.dump(self))
+        # except Exception as e:
+        #     return str(e),500
+        
+        self.draftEssay=cmEssayClass(essayID=draftEssayID)
+        self.draftEssay._load()
+        self.essayRevisionContent=self.constructEssayScaffodling()
+        self.smartNotes=self.constructSmartNotes()
+        return jsonify(jsons.dump(self))
 
 
     def _save(self,draftEssayID,currentEssayRevisionContent,currentNoteContent):
@@ -89,29 +117,51 @@ class cmEssayRevisionClass:
         sampleNoteContent=[{'sectionID': '6', 'subtitle': 'header sample 6', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'sample question is this a question?', 'answer': 'yessss it is!', 'response': 'obviously!'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '7', 'subtitle': 'header sample 7', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '8', 'subtitle': 'header sample 8', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '9', 'subtitle': 'header sample 9', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '10', 'subtitle': 'header sample 10', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}]
 
         #query the database
+        testFreeNotes=[{"id":i,"content":"content "+str(i)} for i in range(5)]
 
         cur=current_app.config["database"].connection.cursor()
-        cur.execute(f"SELECT noteSectionID,noteSectionName FROM `smartnotesection` WHERE noteID=(SELECT noteID from smartnote where essayID=%s)",(draftEssayID,))
-        self.mysql.connection.commit()
-        noteSections=cur.fetchall()
-        noteSections=fetchToDict(cur,noteSections,outputMany=True)
+        # cur.execute(f"SELECT noteSectionID,noteSectionName FROM `smartnotesection` WHERE noteID=(SELECT noteID from smartnote where essayID=%s)",(draftEssayID,))
+        # # self.mysql.connection.commit()
+        # noteSections=cur.fetchall()
+        # noteSections=fetchToDict(cur,noteSections,outputMany=True)
 
+        cur.execute(f"SELECT smartnotesection.noteSectionID,smartnotesection.noteSectionName,ainote.questionID,ainote.question,ainote.answer,ainote.response FROM ainote INNER JOIN smartnotesection ON ainote.noteSectionID = smartnotesection.noteSectionID where smartnotesection.noteID=(SELECT noteID from smartnote where essayID=%s)",(draftEssayID,))
+        AINotes=cur.fetchall()
+        AINotes=fetchToDict(cur,AINotes,outputMany=True)
 
         cur.close()
 
-        smartNotes=[]
-        for noteSection in noteSections:
-            noteSectionDict={}
-            noteSectionDict["sectionID"]=noteSections["noteSectionID"]
-            noteSectionDict["subtitle"]=noteSections["noteSectionName"]
-            noteSectionDict["noteSectionContent"]={}
-            noteSectionDict["noteSectionContent"]["AINotes"]=[]
-            noteSectionDict["noteSectionContent"]["freeNotes"]=[]
+        smartNotes={}
+        for rawAINote in AINotes:
+            if rawAINote["noteSectionID"] not in smartNotes:
+                smartNotes[rawAINote["noteSectionID"]]={}
+                smartNotes[rawAINote["noteSectionID"]]["subtitle"]=rawAINote["noteSectionName"]
+                smartNotes[rawAINote["noteSectionID"]]["noteSectionContent"]={"AINotes":[],"freeNotes":[]}
+                # smartNotes[rawAINote["noteSectionID"]]["AINotes"]=[]
+                # smartNotes[rawAINote["noteSectionID"]]["freeNotes"]=[]
+            AINote={"id":rawAINote["questionID"],"content":{"question":rawAINote["question"],"answer":rawAINote["answer"],"response":rawAINote["response"]},"checked":False}
+            smartNotes[rawAINote["noteSectionID"]]["noteSectionContent"]["AINotes"].append(AINote)
+            # smartNotes[rawAINote["noteSectionID"]]["noteSectionContent"]["freeNotes"].append(testFreeNotes)
+        
+        smartNotes_correctedFormat=[]
+        for id in smartNotes:
+            smartNotes[id]["sectionID"]=id
+            smartNotes[id]["noteSectionContent"]["freeNotes"]=testFreeNotes
+            smartNotes_correctedFormat.append(smartNotes[id])
+
+        
+        # for noteSection in noteSections:
+        #     noteSectionDict={}
+        #     noteSectionDict["sectionID"]=noteSections["noteSectionID"]
+        #     noteSectionDict["subtitle"]=noteSections["noteSectionName"]
+        #     noteSectionDict["noteSectionContent"]={}
+        #     noteSectionDict["noteSectionContent"]["AINotes"]=[]
+        #     noteSectionDict["noteSectionContent"]["freeNotes"]=[]
 
             
-            smartNotes.append(noteSectionDict)
+        #     smartNotes.append(noteSectionDict)
 
-        smartNotes=sampleNoteContent
+        smartNotes=smartNotes_correctedFormat
 
         return smartNotes
     

@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request, session, redirect, url_for,jsonify,current_app,Response
 from MySQLdb._exceptions import OperationalError
 import time
-import json
+import json, jsons
 import datetime
 from cmFunction.commonFunction import fetchToDict, imageDataHandling
 from cmFunction.album_photo import cmAlbumClass
@@ -71,10 +71,11 @@ class cmEssayClass:
             essayListContainer=fetchToDict(cur,essayList,outputMany=True)
             cur.close()
             essayList=essayListContainer
+            print(essayList)
             imageDataHandling(essayList)
         except OperationalError as e:
             print("error: "+str(e))
-            print(essayList)
+            
         return essayList
 
     def _load(self): #progress
@@ -96,8 +97,12 @@ class cmEssayClass:
             if essayDetail['albumID']:
                 self.album=cmAlbumClass(albumID=essayDetail['albumID'])
                 self.album._load()
+
+            return jsonify(jsons.dump(self))
+            
         except OperationalError as e:
             print("error: "+str(e))
+            return str(e),500
         
         
         # print("essay loaded: ",self.essayID)

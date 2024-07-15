@@ -235,7 +235,7 @@ def writingActivity1():
     cmEssay=cmEssayClass()
     cmAlbum=cmAlbumClass()
     cmEssay._load()  
-    return render_template('writingActivity1.html',essayTitle=cmEssay.essayTitle,essayContent=showDIV(cmEssay.essayContent),albumList=cmAlbum._browse(("good",)), album=cmEssay.album)
+    return render_template('writingActivity1.html',essayTitle=cmEssay.essayTitle,essayContent=cmEssay.essayContent,albumList=cmAlbum._browse(("good",)), album=cmEssay.album)
 
 @app.route('/writingActivity1/save',methods=["GET","POST"])
 def essaySave():
@@ -262,6 +262,11 @@ def loadToWrite():
 def loadToWrite2():
     session["activeEssayID_writingActivity1"]=request.form.get("essayID")
     return "/writingActivity1"
+
+@app.route('/writingActivity1/load/getData',methods=["GET"])
+def loadEssayData():
+    cmEssay=cmEssayClass()
+    return cmEssay._load()
 
 @app.route('/writingActivity1/new',methods=["GET","POST"])
 def createNewEssay():
@@ -480,9 +485,8 @@ def renderEssayRevisionBrowser():
 
 @app.route("/essayRevision/getBrowseData",methods=["GET"])
 def essayRevisionBrowser():
-    cmEssay=cmEssayClass()
-    essayList=cmEssay._browse(("working","finalized","mapped"))
-    return jsonify(essayList)
+    cmEssayRevision=cmEssayRevisionClass()
+    return cmEssayRevision._browse()
 
 @app.route("/essayRevision/browse/draft",methods=["GET"])
 def essayRevisionBrowseDraft():
@@ -498,6 +502,11 @@ def essayRevision():
 def essayRevisionLoad():
     cmEssayRevision=cmEssayRevisionClass()
     return cmEssayRevision._load()
+
+@app.route("/essayRevision/new",methods=["GET"])
+def essayRevisionNew():
+    cmEssayRevision=cmEssayRevisionClass()
+    cmEssayRevision._new()
 
 @app.route("/essayRevision/selectDraft",methods=["POST"])
 def essayRevisionSelectDraft():
