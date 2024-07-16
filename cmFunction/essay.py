@@ -6,6 +6,7 @@ import datetime
 from cmFunction.commonFunction import fetchToDict, imageDataHandling
 from cmFunction.album_photo import cmAlbumClass
 import re
+from cmFunction import configFile
 
 # def fetchToDict(cur,fetch):
 #     container=[]
@@ -112,10 +113,13 @@ class cmEssayClass:
         try:
             cur=self.mysql.connection.cursor()
             cur.execute(f"insert into cmessay (username) values (%s)",(session["username"],))
+            cur.execute("SELECT LAST_INSERT_ID()")
+            self.essayID = cur.fetchone()[0]
             self.mysql.connection.commit()
             cur.close()
         except OperationalError as e:
             print("error: "+str(e))
+            return str(e),500
 
         #select the latest instance
         try:
@@ -199,5 +203,16 @@ class cmEssayClass:
         except OperationalError as e:
             print("error: "+str(e))
             return jsonify({'errorMessage':str(e)})
+    
+    def _getTopic():
+        try:
+            topics=configFile.experimentalConfig["topics"]
+            currentTopic=configFile.experimentalConfig["currentTopic"]
+            return jsonify({"topics":topics,"currentTopic":currentTopic})
+        except Exception as e:
+            return str(e),500
+    
+    def _selectTopic():
+        pass
 
 

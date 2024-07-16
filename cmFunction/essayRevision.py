@@ -6,6 +6,7 @@ import datetime
 from cmFunction.commonFunction import fetchToDict, imageDataHandling
 from cmFunction.essay import cmEssayClass
 import re
+import traceback
 
 # def fetchToDict(cur,fetch):
 #     container=[]
@@ -25,8 +26,8 @@ class cmEssayRevisionClass:
 
         if "essayRevisionID" in kwargs:
             self.essayRevisionID=kwargs["essayRevisionID"]
-        elif "activeRevisionEssayID" in session:
-            self.essayRevisionID=session["activeRevisionEssayID"]
+        elif "activeEssayRevision" in session:
+            self.essayRevisionID=session["activeEssayRevision"]
         else:
             self.essayRevisionID=None
 
@@ -39,12 +40,18 @@ class cmEssayRevisionClass:
             cur=current_app.config["database"].connection.cursor()
             # cur.execute(f"select * from cmessay_version where essayID IN (select essayID from cmessay where username=%s)  order by lastModified desc",(session["username"],))
             #cur.execute(f"select * from cmessay a join ( select *, row_number() over (partition by essayID order by lastModified desc) as rn from cmessay_version) b on a.essayID=b.essayID where b.rn=1 and a.username=%s and a.essayStatus in %s order by b.lastModified desc",(session["username"],essayStatus,))
-            cur.execute(f"SELECT * from cmessayrevision")
+            cur.execute(f"""SELECT cmessayrevision.essayRevisionID as essayID, cmessay_version.essayTitle, cmessay.albumID, cmphoto.photoDirectory, cmessayrevision.essayRevisionContent as essayContent,cmessayrevision.essayStatus, cmessayrevision.lastModified FROM (select * from cmessayrevision where username=%s) as cmessayrevision LEFT JOIN cmessay ON cmessay.essayID = cmessayrevision.draftEssayID LEFT JOIN ( SELECT essayID, essayTitle FROM ( SELECT essayID, essayTitle, lastModified, ROW_NUMBER() OVER(PARTITION BY essayID ORDER BY lastModified DESC) as rn FROM cmessay_version ) tmp WHERE rn = 1 ) cmessay_version ON cmessay.essayID = cmessay_version.essayID LEFT JOIN cmphoto ON cmessay.albumID = cmphoto.albumID AND cmphoto.cover = 'True'""",(session["username"],))
             essayList=cur.fetchall()
             essayListContainer=fetchToDict(cur,essayList,outputMany=True)
             cur.close()
             essayList=essayListContainer
-            print(essayList)
+            for essay in essayList:
+                if essay["essayContent"] is not None:
+                    essay["essayContent"]=json.loads(essay["essayContent"])
+                    paragraphText=[paragraphJson["paragraph"] for paragraphJson in essay["essayContent"]]
+                    paragraphText="\n".join(paragraphText)
+                    paragraphText=paragraphText[:30]
+                    essay["essayContent"]=paragraphText
             imageDataHandling(essayList)
 
             return jsonify(essayList)
@@ -55,21 +62,36 @@ class cmEssayRevisionClass:
     def _new(self):
         try:
             cur=current_app.config["database"].connection.cursor()
-            cur.execute(f"insert into cmessayrevision () values ()")
+            cur.execute(f"insert into cmessayrevision (username) values (%s)",(session["username"],))
             cur.execute("SELECT LAST_INSERT_ID()")
             self.essayRevisionID = cur.fetchone()[0]
             current_app.config["database"].connection.commit()
+            cur.close()
+            return self.essayRevisionID
         except Exception as e:
             return str(e),500
 
     def _load(self):
-        sampleDraftEssayID=6
-        sampleEssayRevisionContent=[{'sectionID': '1', 'subtitle': 'sample scaffolding header 1', 'paragraph': 'sample paragraph 1 test'}, {'sectionID': '2', 'subtitle': 'sample scaffolding header 2', 'paragraph': 'sample paragraph 2'}, {'sectionID': '3', 'subtitle': 'sample scaffolding header 3', 'paragraph': 'sample paragraph 3'}, {'sectionID': '4', 'subtitle': 'sample scaffolding header 4', 'paragraph':None}, {'sectionID': '5', 'subtitle': 'sample scaffolding header 5', 'paragraph': 'sample paragraph 5'}]
+        # sampleDraftEssayID=6
+        # sampleEssayRevisionContent=[{'sectionID': '1', 'subtitle': 'sample scaffolding header 1', 'paragraph': 'sample paragraph 1 test'}, {'sectionID': '2', 'subtitle': 'sample scaffolding header 2', 'paragraph': 'sample paragraph 2'}, {'sectionID': '3', 'subtitle': 'sample scaffolding header 3', 'paragraph': 'sample paragraph 3'}, {'sectionID': '4', 'subtitle': 'sample scaffolding header 4', 'paragraph':None}, {'sectionID': '5', 'subtitle': 'sample scaffolding header 5', 'paragraph': 'sample paragraph 5'}]
 
-        sampleNoteContent=[{'sectionID': '1', 'subtitle': 'header sample 1', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'sample question is this a question?', 'answer': 'yessss it is!', 'response': 'obviously!'}, 'checked': True}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': True}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '2', 'subtitle': 'header sample 2', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '3', 'subtitle': 'header sample 3', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '4', 'subtitle': 'header sample 4', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '5', 'subtitle': 'header sample 5', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}]
+        # sampleNoteContent=[{'sectionID': '1', 'subtitle': 'header sample 1', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'sample question is this a question?', 'answer': 'yessss it is!', 'response': 'obviously!'}, 'checked': True}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': True}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '2', 'subtitle': 'header sample 2', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '3', 'subtitle': 'header sample 3', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '4', 'subtitle': 'header sample 4', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '5', 'subtitle': 'header sample 5', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}]
 
         try:
-            draftEssayID=sampleDraftEssayID
+            cur=current_app.config["database"].connection.cursor()
+            cur.execute(f"select * from cmessayrevision where username=%s and essayRevisionID=%s",(session["username"],self.essayRevisionID,))
+            essayRevision=cur.fetchall()
+            print(essayRevision)
+            essayRevision=fetchToDict(cur,essayRevision,outputMany=False)
+            cur.close()
+
+            if essayRevision["essayRevisionContent"] is not None:
+                essayRevision["essayRevisionContent"]=json.loads(essayRevision["essayRevisionContent"])
+
+            if essayRevision['smartNote'] is not None:
+                essayRevision["smartNote"]=json.loads(essayRevision["smartNote"])
+
+            draftEssayID=essayRevision["draftEssayID"]
 
             if draftEssayID is None:
                 pass
@@ -79,11 +101,15 @@ class cmEssayRevisionClass:
                 # self.essayTitle=self.draftEssay.essayTitle
             
             
-            self.essayRevisionContent=sampleEssayRevisionContent
-            self.smartNotes=sampleNoteContent
+            self.essayRevisionContent=essayRevision["essayRevisionContent"]
+            self.smartNotes=essayRevision["smartNote"]
+
+            if essayRevision["essayStatus"]=="revision_finalized":
+                self._unfinalize()
 
             return jsonify(jsons.dump(self))
         except Exception as e:
+            traceback.print_exc()
             return str(e),500
     
     def _selectDraft(self,draftEssayID):
@@ -105,16 +131,41 @@ class cmEssayRevisionClass:
 
     def _save(self,draftEssayID,currentEssayRevisionContent,currentNoteContent):
         try:
-            currentEssayRevisionContent=json.loads(currentEssayRevisionContent)
-            currentNoteContent=json.loads(currentNoteContent)
+            # currentEssayRevisionContent=json.loads(currentEssayRevisionContent)
+            # currentNoteContent=json.loads(currentNoteContent)
+
+            draftEssayID=int(draftEssayID)
+
+            cur=current_app.config["database"].connection.cursor()
+            cur.execute(f"insert into cmessayrevision_version (essayRevisionID,draftEssayID,essayRevisionContent,smartNote) values (%s,%s,%s,%s)",(self.essayRevisionID,draftEssayID,currentEssayRevisionContent,currentNoteContent))
+            cur.execute(f"update cmessayrevision set draftEssayID=%s,essayRevisionContent=%s,smartNote=%s where essayRevisionID=%s",(draftEssayID,currentEssayRevisionContent,currentNoteContent,self.essayRevisionID,))
+            current_app.config["database"].connection.commit()
+
+
+            cur.close()
+
             return Response(status=204)
         except Exception as e:
             return str(e),500
     
+    def _finalize(self):
+        try:
+            cur=current_app.config["database"].connection.cursor()
+            cur.execute(f"update cmessayrevision set essayStatus=%s where essayRevisionID=%s",("revision_finalized",self.essayRevisionID,))
+            current_app.config["database"].connection.commit()
+            cur.close()
+            return Response(status=204)
+        except Exception as e:
+            return str(e),500
+        
+    def _unfinalize(self):
+        cur=current_app.config["database"].connection.cursor()
+        cur.execute(f"update cmessayrevision set essayStatus=%s where essayRevisionID=%s",("revision_working",self.essayRevisionID,))
+        current_app.config["database"].connection.commit()
+        cur.close()
+    
     def constructSmartNotes(self):
         draftEssayID=self.draftEssay.essayID
-
-        sampleNoteContent=[{'sectionID': '6', 'subtitle': 'header sample 6', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'sample question is this a question?', 'answer': 'yessss it is!', 'response': 'obviously!'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '7', 'subtitle': 'header sample 7', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '8', 'subtitle': 'header sample 8', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '9', 'subtitle': 'header sample 9', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '10', 'subtitle': 'header sample 10', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}]
 
         #query the database
         testFreeNotes=[{"id":i,"content":"content "+str(i)} for i in range(5)]
@@ -174,7 +225,6 @@ class cmEssayRevisionClass:
 
         cur=current_app.config["database"].connection.cursor()
         cur.execute(f"SELECT noteSectionID,noteSectionName FROM `smartnotesection` WHERE noteID=(SELECT noteID from smartnote where essayID=%s)",(draftEssayID,))
-        self.mysql.connection.commit()
         scaffoldings=cur.fetchall()
         scaffoldings=fetchToDict(cur,scaffoldings,outputMany=True)
         cur.close()

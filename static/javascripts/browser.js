@@ -24,7 +24,7 @@ var urlLocations={
     },
     "/essayRevision/browse":{
         dataSourceRoute:"/essayRevision/getBrowseData",
-        nextClickURL:"/essayRevision",
+        nextClickURL:"/essayRevision/loadToSession",
         allowAddNew:true,
         URLForNew:"/essayRevision/new",
         clickType:"redirect_noMapped",
@@ -133,7 +133,7 @@ function baseEssayCard(essayID,title,content,photoDirectory,essayStatus,lastModi
     // Create p
     var p = document.createElement("p");
     p.className = "card-text text-truncate";
-    if(content!==null){
+    if(content!==null&&content.trim()!==""){
         p.textContent = content;
     }
     else{
@@ -186,6 +186,124 @@ function createEssayCardOption(essayID,title,content,photoDirectory,essayStatus,
     return label
 }
 
+function renderEssayList(browserContainer,urlLocation,response){
+    if(urlLocations[urlLocation]["allowAddNew"]){
+        browserContainer.appendChild(createNewEssayCard(urlLocations[urlLocation]["URLForNew"]));
+    }
+    var clickType=urlLocations[urlLocation]["clickType"];
+
+    for(let essay of response){
+        let essayID=essay["essayID"];
+        let title=essay["essayTitle"];
+        let content=essay["essayContent"];
+        let photoDirectory=essay["photoDirectory"];
+        let essayStatus=essay["essayStatus"];
+        let lastModified=essay["lastModified"];
+        
+
+        let essayCard=createEssayCard(
+            essayID=essayID,
+            title=title,
+            content=content,
+            photoDirectory=photoDirectory,
+            essayStatus=essayStatus,
+            lastModified=lastModified
+        );
+
+        if(clickType=="redirect_noMapped"){
+            essayCard.addEventListener("click",function(){
+                if(essayStatus=="mapped"){
+                    notify("you can't modify mapped essay. If you want to see your essay content, please go to concept map activity");
+                }
+                else{
+                    $.ajax({
+                        url:urlLocations[urlLocation]["nextClickURL"],
+                        type:"POST",
+                        data:{"essayID":essayID},
+                        success:function(response){
+                            window.location.replace(response);
+                        },
+                        error:function(){
+    
+                        }
+                    });
+                }
+            });
+        }
+        else if(clickType=="redirect_all"){
+            essayCard.addEventListener("click",function(){
+                $.ajax({
+                    url:urlLocations[urlLocation]["nextClickURL"],
+                    type:"POST",
+                    data:{"essayID":essayID},
+                    success:function(response){
+                        window.location.replace(response);
+                    },
+                    error:function(){
+    
+                    }
+                });
+            })
+        }
+        else{
+            console.log("huh");
+        }
+
+        browserContainer.appendChild(essayCard);
+    }
+}
+
+function renderEmptyBrowser(browserContainer,urlLocation){
+    var div=document.createElement("div");
+    var img=document.createElement("img");
+    div.className="col-12 d-flex flex-column justify-content-center align-items-center bg-body rounded-4 py-5"
+    div.style.minHeight="20vh";
+    var p=document.createElement('p');
+    p.textContent="Nothing to see here...";
+    p.className="fs-1"
+
+    img.src="https://s3.getstickerpack.com/storage/uploads/sticker-pack/blue-archive-2/sticker_21.png?cd95937b291e96521631f2cf54548f40&d=200x200";
+    img.style.width="300px";
+    img.style.height="auto";
+    div.appendChild(img);
+    div.appendChild(p);
+    
+
+    
+
+
+    if(urlLocations[urlLocation]["allowAddNew"]){
+        let p2=document.createElement("p");
+        p2.className="fs-2"
+        let urlForNew=urlLocations[urlLocation]["URLForNew"];
+        let newButton=document.createElement("button");
+        newButton.className="btn btn-primary-invis fs-2";
+        newButton.textContent="click here";
+
+        p2.appendChild(newButton);
+
+        let span= document.createElement("span")
+        span.innerText="to add new"
+        span.className="p-2"
+        p2.appendChild(span)
+        newButton.addEventListener("click",function(){
+            $.ajax({
+                url:urlForNew,
+                type:"GET",
+                success:function(response){
+                    window.location.replace(response);
+                },
+                error:function(){
+    
+                }
+            })
+        });
+        div.appendChild(p2);
+    }
+
+    browserContainer.appendChild(div);
+}
+
 function browseEssays(urlLocation){
     var browserContainer=document.getElementById("browserContainer");
     browserContainer.innerHTML="";
@@ -193,73 +311,16 @@ function browseEssays(urlLocation){
         url:urlLocations[urlLocation]["dataSourceRoute"],
         type:"GET",
         success:function(response){
-            if(urlLocations[urlLocation]["allowAddNew"]){
-                browserContainer.appendChild(createNewEssayCard(urlLocations[urlLocation]["URLForNew"]));
+            console.log(response)
+            if(response.length>0 && response!==null){
+                renderEssayList(browserContainer,urlLocation,response);
             }
-            var clickType=urlLocations[urlLocation]["clickType"];
-
-            for(let essay of response){
-                let essayID=essay["essayID"];
-                let title=essay["essayTitle"];
-                let content=essay["essayContent"];
-                let photoDirectory=essay["photoDirectory"];
-                let essayStatus=essay["essayStatus"];
-                let lastModified=essay["lastModified"];
-                
-
-                let essayCard=createEssayCard(
-                    essayID=essayID,
-                    title=title,
-                    content=content,
-                    photoDirectory=photoDirectory,
-                    essayStatus=essayStatus,
-                    lastModified=lastModified
-                );
-
-                if(clickType=="redirect_noMapped"){
-                    essayCard.addEventListener("click",function(){
-                        if(essayStatus=="mapped"){
-                            notify("you can't modify mapped essay. If you want to see your essay content, please go to concept map activity");
-                        }
-                        else{
-                            $.ajax({
-                                url:urlLocations[urlLocation]["nextClickURL"],
-                                type:"POST",
-                                data:{"essayID":essayID},
-                                success:function(response){
-                                    window.location.replace(response);
-                                },
-                                error:function(){
-            
-                                }
-                            });
-                        }
-                    });
-                }
-                else if(clickType=="redirect_all"){
-                    essayCard.addEventListener("click",function(){
-                        $.ajax({
-                            url:urlLocations[urlLocation]["nextClickURL"],
-                            type:"POST",
-                            data:{"essayID":essayID},
-                            success:function(response){
-                                window.location.replace(response);
-                            },
-                            error:function(){
-            
-                            }
-                        });
-                    })
-                }
-                else{
-                    console.log("huh");
-                }
-
-                browserContainer.appendChild(essayCard);
+            else{
+                renderEmptyBrowser(browserContainer,urlLocation);
             }
         },
         error:function(){
-
+            
         }
     });
 }

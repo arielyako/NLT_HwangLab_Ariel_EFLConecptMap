@@ -232,10 +232,11 @@ def deletePhoto():
 
 @app.route('/writingActivity1')
 def writingActivity1():
-    cmEssay=cmEssayClass()
-    cmAlbum=cmAlbumClass()
-    cmEssay._load()  
-    return render_template('writingActivity1.html',essayTitle=cmEssay.essayTitle,essayContent=cmEssay.essayContent,albumList=cmAlbum._browse(("good",)), album=cmEssay.album)
+    # cmEssay=cmEssayClass()
+    # cmAlbum=cmAlbumClass()
+    # cmEssay._load()  
+    #return render_template('writingActivity1.html',essayTitle=cmEssay.essayTitle,essayContent=cmEssay.essayContent,albumList=cmAlbum._browse(("good",)), album=cmEssay.album)
+    return render_template('writingActivity1.html')
 
 @app.route('/writingActivity1/save',methods=["GET","POST"])
 def essaySave():
@@ -272,6 +273,7 @@ def loadEssayData():
 def createNewEssay():
     cmEssay=cmEssayClass()
     cmEssay._new()
+    session["activeEssayID_writingActivity1"]=cmEssay.essayID
     return "/writingActivity1"
 
 @app.route('/writingActivity1/finalize',methods=["GET","POST"])
@@ -286,6 +288,11 @@ def selectAlbum():
     if request.method=="POST":
         cmEssay=cmEssayClass()
         return cmEssay._selectAlbum(request.form.get('selectedAlbumID'))
+    
+@app.route('/writingActivity1/getTopic',methods=["GET"])
+def getTopic():
+    cmEssay=cmEssayClass()
+    return cmEssay._getTopic()
 
 @app.route('/writingActivity1/selectTopic',methods=["POST"])
 def selectTopic():
@@ -496,6 +503,7 @@ def essayRevisionBrowseDraft():
 
 @app.route("/essayRevision",methods=["POST","GET"])
 def essayRevision():
+    print(session["activeEssayRevision"])
     return render_template("essayRevision.html")
 
 @app.route("/essayRevision/load",methods=["GET"])
@@ -503,10 +511,17 @@ def essayRevisionLoad():
     cmEssayRevision=cmEssayRevisionClass()
     return cmEssayRevision._load()
 
+@app.route("/essayRevision/loadToSession",methods=["POST"])
+def essayRevisionLoadToSession():
+    session["activeEssayRevision"]=request.form.get("essayID")
+    return "/essayRevision"
+
 @app.route("/essayRevision/new",methods=["GET"])
 def essayRevisionNew():
     cmEssayRevision=cmEssayRevisionClass()
     cmEssayRevision._new()
+    session["activeEssayRevision"]=cmEssayRevision.essayRevisionID
+    return "/essayRevision"
 
 @app.route("/essayRevision/selectDraft",methods=["POST"])
 def essayRevisionSelectDraft():
@@ -521,6 +536,12 @@ def essayRevisionSave():
     currentEssayRevisionContent=request.form.get("currentEssayRevisionContent")
     currentNoteContent=request.form.get("currentNoteContent")
     response=cmEssayRevision._save(draftEssayID,currentEssayRevisionContent,currentNoteContent)
+    return response
+
+@app.route("/essayRevision/finalize",methods=["GET"])
+def essayRevisionFinalize():
+    cmEssayRevision=cmEssayRevisionClass()
+    response=cmEssayRevision._finalize()
     return response
 
 

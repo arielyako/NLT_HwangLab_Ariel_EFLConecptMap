@@ -10,6 +10,8 @@ var contentPlaceholders={
     "paragraph":"type the paragraph here..."
 }
 
+var haveUnsaved=false;
+
 function createParagraphScaffolding(sectionID,subtitle,paragraphContent){
     let mainDiv = document.createElement('div');
     mainDiv.className = 'shadow-sm rounded-4 bg-highliter';
@@ -58,16 +60,18 @@ function createParagraphScaffolding(sectionID,subtitle,paragraphContent){
         headerDiv.style.backgroundImage="";
     });
 
+    paragraph.addEventListener("input",function(){
+        console.log("in");
+        haveUnsaved=true;
+        countWords();
+    })
+
     paragraph.addEventListener("keydown",e=>{
         if(e.key=='Enter'){
             e.preventDefault();
 
         }
     });
-
-
-
-    paragraph.addEventListener("input",countWords);
 
     // Append the header and paragraph to the main div
     mainDiv.appendChild(headerDiv);
@@ -358,6 +362,7 @@ function loadNotes(
                 let inputOfNoteClone=noteClone.childNodes[0].childNodes[0];
 
                 inputOfNoteClone.addEventListener("change",function(){
+                    haveUnsaved=true;
                     inputOfNote.checked=inputOfNoteClone.checked;
                     containers.forEach(function(container){
                         let noteClone=allNodesClone[container][noteType][noteID];
@@ -492,6 +497,7 @@ function selectDraft(essayCards) {
                     success:function(response){
                         console.log(response);
                         loadHandler(response);
+                        haveUnsaved=true;
                         $("#essayDraftSelectionModal").modal("hide");
                         selectButton.disabled=true;
                         countWords();
@@ -567,7 +573,7 @@ function saveRevisionHandler(){
         saveButton.disabled=true;
         saveCooldownState=true;
 
-        $.ajax({
+        return $.ajax({
             url:"/essayRevision/save",
             type:"POST",
             data:{
@@ -579,6 +585,7 @@ function saveRevisionHandler(){
                 savingNotifiction.hide();
                 saveButton.innerHTML=`<i class="bi bi-floppy-fill"></i> Save`;
                 notify("saved","text-bg-success");
+                haveUnsaved=false;
                 
                 setTimeout(function(){
                     saveCooldownState=false;
@@ -596,7 +603,7 @@ function saveRevisionHandler(){
         });
     }
     else{
-        notify("you can't save repeatedly")
+        notify("you can't save repeatedly");
     }
 }
 
@@ -614,6 +621,34 @@ function saveRevision(){
             e.preventDefault();
             saveRevisionHandler();
         }
+    })
+}
+
+function finalizeRevision(){
+    var finalizeButton=document.getElementById("finalizeButton");
+
+    finalizeButton.addEventListener("click",function(){
+        saveCooldownState=false;
+        saveRevisionHandler().done(function(){
+            var finalizingNotifiction=notify(`<div class="spinner-border me-3" role="status"></div><span class="">   finalizing...</span>`,autoHide=false);
+            $.ajax({
+                url:"/essayRevision/finalize",
+                type:"GET",
+                success:function(){
+                    finalizingNotifiction.hide();
+                    notify("finalizing success","bg-text-success");
+                    window.location.replace("/");
+                },
+                error:function(jqXHR){
+                    finalizingNotifiction.hide();
+                    notify("An error has occured. error: "+jqXHR.responseText,"text-bg-danger");
+                }
+
+
+
+            });
+        });
+
     })
 }
 
@@ -746,4 +781,15 @@ function showFailedMessage(){
                         <p class="text-center">If this issue persist, please contact the teacher</p>
                         </div>`;
     workedEssayContent={};
+}
+
+function haveUnsavedCheck(){
+    window.addEventListener("beforeunload", function(e) {
+        if (haveUnsaved) {
+            const warningMessage = "Warning, you have unsaved content.";
+            e.preventDefault();
+            return warningMessage;
+        }
+    });
+     
 }

@@ -158,6 +158,20 @@ input:-webkit-autofill:hover
     opacity:1;
 }
 
+.btn-primary-invis{
+    background-color: #3cffbb00;
+    border-color:transparent;
+    color:#8dbfea;
+    
+}
+
+.btn-primary-invis:hover {
+    background-color:#8dbfea80;
+    border-color:transparent;
+    color:#74beff;
+    
+}
+
 .loginBackground {
     background: linear-gradient(211deg, #c7e9ff, #7276c6, #3cffbc);
     background-size: 600% 600%;
