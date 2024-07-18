@@ -31,12 +31,6 @@
 
     </script>
 
-    {%if album.albumID is none%}
-        {%set haveAlbumButtonStat='disabled'%}
-    {%else%}
-        {%set haveAlbumWindowButtonStat=''%}
-    {%endif%}
-
     <style>
         #essayContent > * {
             margin: 10px;
@@ -188,32 +182,11 @@
                             <!--off canvas viewing photo-->
                             <div class="offcanvas offcanvas-start" data-bs-scroll="true" data-bs-backdrop="false" tabindex="-1" id="photoViewingWindow" aria-labelledby="photoViewingWindowLabel">
                             <div class="offcanvas-header">
-                                <h5 class="offcanvas-title" id="photoViewingWindowLabel">{{album.albumName}}</h5>
+                                <h5 class="offcanvas-title" id="photoViewingWindowLabel"></h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
                             </div>
                             <div class="offcanvas-body" id="photoViewingWindowBody">
 
-                                <div class="row row-cols-1 g-2">
-                                    {%if album%}
-                                    {%for photo in album.photos.values()%}
-                                    <div class="col">
-                                        <div class="card clickable-card">
-                                            <img src="/cmphotos/{{photo.photoDirectory}}" class="card-img-top object-fit-cover album-cover">
-                                            <div class="card-body">
-                                                <p>
-                                                {%if photo.photoDescription_byStudent%}
-                                                    {{photo.photoDescription_byStudent}}
-                                                {%else%}
-                                                    {{photo.photoDescription_byModel}}
-                                                {%endif%}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    {%endfor%}
-                                    {%endif%}
-                                </div>
-                                
                             </div>
                             </div>
 </body>

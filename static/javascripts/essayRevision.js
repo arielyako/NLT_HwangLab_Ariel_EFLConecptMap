@@ -2,6 +2,7 @@ var selectedDraftID=null;
 var workedEssayContent={};
 var workedNoteContent={};
 var workedNoteContentClones={};
+var allowWrite=true;
 
 var contentPlaceholders={
     "question":"there is no question available",
@@ -31,9 +32,54 @@ function createParagraphScaffolding(sectionID,subtitle,paragraphContent){
 
     // Create the paragraph
     let paragraph = document.createElement('p');
-    paragraph.contentEditable = 'plaintext-only';
     paragraph.className = 'essay-paragraph p-3';
-    paragraph.setAttribute("placeholder",contentPlaceholders["paragraph"]);
+
+    if(allowWrite){
+        paragraph.contentEditable = 'plaintext-only';
+        paragraph.setAttribute("placeholder",contentPlaceholders["paragraph"]);
+
+        paragraph.addEventListener("focus",function(){
+            // if (this.textContent === 'type the paragraph here...') { // If it's the placeholder
+            //     this.textContent = ''; // Clear the placeholder
+            //     this.style.removeProperty("color"); // Reset the color
+            // }
+            headerDiv.style.backgroundImage="linear-gradient(140deg, rgba(144, 243, 254, 0.432) 0%, rgba(154, 115, 181, 0.205) 44%, rgba(0,0,0,0) 100%)";
+            renderNotes(sectionID);
+        });
+
+        paragraph.addEventListener("blur",function(){
+            // if (this.textContent === '') { // If nothing was entered
+            //     this.textContent = 'type the paragraph here...'; // Reset the placeholder
+            //     this.style.color = '#888'; // Reset the color
+            // }
+            headerDiv.style.backgroundImage="";
+        });
+    
+        paragraph.addEventListener("input",function(){
+            console.log("in");
+            haveUnsaved=true;
+            countWords();
+        })
+    
+        paragraph.addEventListener("keydown",e=>{
+            if(e.key=='Enter'){
+                e.preventDefault();
+    
+            }
+        });
+    }
+    else{
+        paragraph.contentEditable=allowWrite;
+        if(paragraphContent==""||paragraphContent==null){
+            paragraph.innerText="the author is still working on this";
+            paragraph.classList.add("text-secondary");
+        }
+        mainDiv.style.cursor="pointer";
+        mainDiv.addEventListener("click",function(){
+            renderNotes(sectionID);
+        })
+    }
+
     if(paragraphContent!==""&&paragraphContent!==null){
         paragraph.innerText=paragraphContent;
     }
@@ -41,37 +87,6 @@ function createParagraphScaffolding(sectionID,subtitle,paragraphContent){
         // paragraph.textContent = 'type the paragraph here...'; // Set initial placeholder text
         // paragraph.style.color = '#888'; // Set initial placeholder text color
     }
-    
-
-    paragraph.addEventListener("focus",function(){
-        // if (this.textContent === 'type the paragraph here...') { // If it's the placeholder
-        //     this.textContent = ''; // Clear the placeholder
-        //     this.style.removeProperty("color"); // Reset the color
-        // }
-        headerDiv.style.backgroundImage="linear-gradient(140deg, rgba(144, 243, 254, 0.432) 0%, rgba(154, 115, 181, 0.205) 44%, rgba(0,0,0,0) 100%)";
-        renderNotes(sectionID);
-    });
-
-    paragraph.addEventListener("blur",function(){
-        // if (this.textContent === '') { // If nothing was entered
-        //     this.textContent = 'type the paragraph here...'; // Reset the placeholder
-        //     this.style.color = '#888'; // Reset the color
-        // }
-        headerDiv.style.backgroundImage="";
-    });
-
-    paragraph.addEventListener("input",function(){
-        console.log("in");
-        haveUnsaved=true;
-        countWords();
-    })
-
-    paragraph.addEventListener("keydown",e=>{
-        if(e.key=='Enter'){
-            e.preventDefault();
-
-        }
-    });
 
     // Append the header and paragraph to the main div
     mainDiv.appendChild(headerDiv);
@@ -187,6 +202,7 @@ function createNoteLabel(noteID,noteContent,checkStatus,noteType){
     label.className = "p-3 shadow-sm rounded-4 d-flex mb-2 bg-highliter";
     input.type = "checkbox";
     input.className = "form-check-input";
+    input.disabled=!allowWrite;
     input.checked=checkStatus;
     div2.className = "ms-3";
 
@@ -430,8 +446,12 @@ function loadHandler(response){
 
     if(essayRevisionContent!==null){
         loadParagraphScaffolding(essayRevisionContent);
-        saveButton.disabled=false;
-        finalizeButton.disabled=false;
+        if(saveButton){
+            saveButton.disabled=false;
+        }
+        if(finalizeButton){
+            finalizeButton.disabled=false;
+        }
     }
     else{
         showMessageToLink();
@@ -449,9 +469,10 @@ function loadRevisedEssay(){
     //this function should send request to python
     return new Promise((resolve,reject)=>{
         $.ajax({
-            url:"/essayRevision/load",
+            url:window.location.pathname+"/load/getData",
             type:"GET",
             success:function(response){
+                allowWrite=response["allowWrite"];
                 loadHandler(response);
                 resolve(selectedDraftID);
             },
@@ -495,7 +516,6 @@ function selectDraft(essayCards) {
                     type:"POST",
                     data:{"draftEssayID":essyDraftID},
                     success:function(response){
-                        console.log(response);
                         loadHandler(response);
                         haveUnsaved=true;
                         $("#essayDraftSelectionModal").modal("hide");
@@ -792,4 +812,17 @@ function haveUnsavedCheck(){
         }
     });
      
+}
+
+function increaseViewCount(){
+    $.ajax({
+        url:window.location.pathname+"/increaseViewCount",
+        type:"GET",
+        success:function(){
+
+        },
+        error:function(){
+
+        }
+    });
 }

@@ -248,7 +248,7 @@ def essaySave():
 def EssayDraftBrowser():
     cmEssay=cmEssayClass()
     essayList=cmEssay._browse(("working","finalized","mapped"))
-    return jsonify(essayList)
+    return jsonify({"items":essayList,"allowAddNew":True,"restrictions":["mapped"]})
 
 @app.route('/writingActivity1/browse',methods=["GET"])
 def renderEssayDraftBrowser():
@@ -343,18 +343,18 @@ def essayBrowserMap2():
 def getDataForEssayBrowserMap():
     cmEssay=cmEssayClass()
     essayList=cmEssay._browse(("finalized","mapped",))
-    return jsonify(essayList)
+    return jsonify({"items":essayList,"allowAddNew":False,"restrictions":None})
 
 @app.route('/conceptMapInteractionAI/load',methods=["POST"])
 def loadConceptMapActivity():
     session["activeEssay_AIInteraction"]=request.form.get("essayID")
     return "/conceptMapInteractionAI"
 
-@app.route('/loadToAIInteraction',methods=["GET"])
-def getActiveEssayForAIInteraction():
-    selectedID=request.args['id']
-    session["activeEssay_AIInteraction"]=selectedID
-    return redirect("/conceptMapInteractionAI")
+# @app.route('/loadToAIInteraction',methods=["GET"])
+# def getActiveEssayForAIInteraction():
+#     selectedID=request.args['id']
+#     session["activeEssay_AIInteraction"]=selectedID
+#     return redirect("/conceptMapInteractionAI")
 
 @app.route("/conceptMapInteractionAI")
 def conceptMapInteractionAI():
@@ -490,7 +490,7 @@ def testtest():
 def renderEssayRevisionBrowser():
     return render_template("essayRevisionBrowser.html")
 
-@app.route("/essayRevision/getBrowseData",methods=["GET"])
+@app.route("/essayRevision/browse/getData",methods=["GET"])
 def essayRevisionBrowser():
     cmEssayRevision=cmEssayRevisionClass()
     return cmEssayRevision._browse()
@@ -506,12 +506,12 @@ def essayRevision():
     print(session["activeEssayRevision"])
     return render_template("essayRevision.html")
 
-@app.route("/essayRevision/load",methods=["GET"])
+@app.route("/essayRevision/load/getData",methods=["GET"])
 def essayRevisionLoad():
     cmEssayRevision=cmEssayRevisionClass()
     return cmEssayRevision._load()
 
-@app.route("/essayRevision/loadToSession",methods=["POST"])
+@app.route("/essayRevision/load",methods=["POST"])
 def essayRevisionLoadToSession():
     session["activeEssayRevision"]=request.form.get("essayID")
     return "/essayRevision"
@@ -545,7 +545,29 @@ def essayRevisionFinalize():
     return response
 
 
+#peer browsing
+@app.route("/friendEssay/browse",methods=["GET"])
+def renderPeerEssayRevisionBrowser():
+    return render_template("essayRevisionBrowser.html")
 
+@app.route("/friendEssay/browse/getData",methods=["GET"])
+def essayPeerRevisionBrowser():
+    cmEssayRevision=cmEssayRevisionClass()
+    return cmEssayRevision._peerBrowse()
+
+@app.route("/friendEssay/<essayRevisionID>",methods=["POST","GET"])
+def essaypeerRevision(essayRevisionID):
+    return render_template("peerEssay.html")
+
+@app.route("/friendEssay/<essayRevisionID>/load/getData",methods=["GET"])
+def essayPeerRevisionLoad(essayRevisionID):
+    cmEssayRevision=cmEssayRevisionClass(essayRevisionID=essayRevisionID)
+    return cmEssayRevision._load(allowWrite=False)
+
+@app.route("/friendEssay/<essayRevisionID>/increaseViewCount",methods=["GET"])
+def essayPeerRevisionLoad(essayRevisionID):
+    cmEssayRevision=cmEssayRevisionClass(essayRevisionID=essayRevisionID)
+    return cmEssayRevision._increaseViewCount()
 
 #tools
 @app.route("/help",methods=["GET"])

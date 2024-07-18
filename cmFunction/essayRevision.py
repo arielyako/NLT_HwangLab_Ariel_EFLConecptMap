@@ -34,6 +34,7 @@ class cmEssayRevisionClass:
 
         self.draftEssay=None
         self.essayStatus=None
+        self.viewCount=0
 
     def _browse(self):
         try:
@@ -54,7 +55,31 @@ class cmEssayRevisionClass:
                     essay["essayContent"]=paragraphText
             imageDataHandling(essayList)
 
-            return jsonify(essayList)
+            return jsonify({"items":essayList,"allowAddNew":True,"restrictions":None})
+        except OperationalError as e:
+            print("error: "+str(e))
+            return str(e),500
+    
+    def _peerBrowse(self):
+        try:
+            cur=current_app.config["database"].connection.cursor()
+            # cur.execute(f"select * from cmessay_version where essayID IN (select essayID from cmessay where username=%s)  order by lastModified desc",(session["username"],))
+            #cur.execute(f"select * from cmessay a join ( select *, row_number() over (partition by essayID order by lastModified desc) as rn from cmessay_version) b on a.essayID=b.essayID where b.rn=1 and a.username=%s and a.essayStatus in %s order by b.lastModified desc",(session["username"],essayStatus,))
+            cur.execute(f"""SELECT cmessayrevision.essayRevisionID as essayID, cmessay_version.essayTitle, cmessay.albumID, cmphoto.photoDirectory, cmessayrevision.essayRevisionContent as essayContent,cmessayrevision.essayStatus, cmessayrevision.lastModified, cmuser.realName as author, cmessayrevision.viewCount FROM (select * from cmessayrevision) as cmessayrevision LEFT JOIN cmessay ON cmessay.essayID = cmessayrevision.draftEssayID LEFT JOIN ( SELECT essayID, essayTitle FROM ( SELECT essayID, essayTitle, lastModified, ROW_NUMBER() OVER(PARTITION BY essayID ORDER BY lastModified DESC) as rn FROM cmessay_version ) tmp WHERE rn = 1 ) cmessay_version ON cmessay.essayID = cmessay_version.essayID LEFT JOIN cmphoto ON cmessay.albumID = cmphoto.albumID AND cmphoto.cover = 'True' LEFT JOIN cmuser ON cmessayrevision.username=cmuser.username""")
+            essayList=cur.fetchall()
+            essayListContainer=fetchToDict(cur,essayList,outputMany=True)
+            cur.close()
+            essayList=essayListContainer
+            for essay in essayList:
+                if essay["essayContent"] is not None:
+                    essay["essayContent"]=json.loads(essay["essayContent"])
+                    paragraphText=[paragraphJson["paragraph"] for paragraphJson in essay["essayContent"]]
+                    paragraphText="\n".join(paragraphText)
+                    paragraphText=paragraphText[:30]
+                    essay["essayContent"]=paragraphText
+            imageDataHandling(essayList)
+
+            return jsonify({"items":essayList,"allowAddNew":False,"restrictions":None,"cardType":"link","filters":["essayTitle","author"]})
         except OperationalError as e:
             print("error: "+str(e))
             return str(e),500
@@ -71,7 +96,7 @@ class cmEssayRevisionClass:
         except Exception as e:
             return str(e),500
 
-    def _load(self):
+    def _load(self,allowWrite=True):
         # sampleDraftEssayID=6
         # sampleEssayRevisionContent=[{'sectionID': '1', 'subtitle': 'sample scaffolding header 1', 'paragraph': 'sample paragraph 1 test'}, {'sectionID': '2', 'subtitle': 'sample scaffolding header 2', 'paragraph': 'sample paragraph 2'}, {'sectionID': '3', 'subtitle': 'sample scaffolding header 3', 'paragraph': 'sample paragraph 3'}, {'sectionID': '4', 'subtitle': 'sample scaffolding header 4', 'paragraph':None}, {'sectionID': '5', 'subtitle': 'sample scaffolding header 5', 'paragraph': 'sample paragraph 5'}]
 
@@ -79,7 +104,7 @@ class cmEssayRevisionClass:
 
         try:
             cur=current_app.config["database"].connection.cursor()
-            cur.execute(f"select * from cmessayrevision where username=%s and essayRevisionID=%s",(session["username"],self.essayRevisionID,))
+            cur.execute(f"select * from cmessayrevision where essayRevisionID=%s",(self.essayRevisionID,))
             essayRevision=cur.fetchall()
             print(essayRevision)
             essayRevision=fetchToDict(cur,essayRevision,outputMany=False)
@@ -103,11 +128,15 @@ class cmEssayRevisionClass:
             
             self.essayRevisionContent=essayRevision["essayRevisionContent"]
             self.smartNotes=essayRevision["smartNote"]
+            self.viewCount=int(essayRevision["viewCount"])
 
             if essayRevision["essayStatus"]=="revision_finalized":
                 self._unfinalize()
 
-            return jsonify(jsons.dump(self))
+            response=jsons.dump(self)
+            response["allowWrite"]=allowWrite
+
+            return jsonify(response)
         except Exception as e:
             traceback.print_exc()
             return str(e),500
@@ -239,3 +268,6 @@ class cmEssayRevisionClass:
 
         # essayRevisionContent=sampleEssayRevisionContent
         return essayRevisionContent
+    
+    def _increaseViewCount():
+        pass

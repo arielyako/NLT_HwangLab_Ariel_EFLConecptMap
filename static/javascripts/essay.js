@@ -227,6 +227,8 @@ function loadEssay(){
             else{
                 essayWritingBody.appendChild(addParagraph(placeholderP=true));
             }
+
+            displayPhoto(response["album"]["albumID"]);
             
 
 
