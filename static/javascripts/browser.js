@@ -1,9 +1,9 @@
 var statusIcon={
-    "working":{"color":"#66CCFF","icon":"bi-pencil-fill"},
-    "finalized":{"color":"#996699","icon":"bi-check-lg"},
-    "mapped":{"color":"#FFCC33","icon":"bi-diagram-2-fill"},
-    "revision_working":{"color":"#0066CC","icon":"bi-journal-richtext"},
-    "revision_finalized":{"color":"#00CC66","icon":"bi-check2-all"}
+    "working":{"color":"#66CCFF","icon":"bi-pencil-fill","name":"working"},
+    "finalized":{"color":"#996699","icon":"bi-check-lg","name":"finalized"},
+    "mapped":{"color":"#FFCC33","icon":"bi-diagram-2-fill","name":"ongoing concept map activity"},
+    "revision_working":{"color":"#0066CC","icon":"bi-journal-richtext","name":"working"},
+    "revision_finalized":{"color":"#00CC66","icon":"bi-check2-all","name":"finalized"}
 }
 
 var globalResponse=null;
@@ -115,7 +115,7 @@ function baseEssayCard(essay){
     var icon=document.createElement("i");
     icon.classList.add("bi"); icon.classList.add(statusIcon[essayStatus]["icon"]);
     span.appendChild(icon);
-    span.title="working";
+    span.title=statusIcon[essayStatus]["name"];
 
     // Append span to overlay div
     overlayDiv.appendChild(span);
@@ -200,8 +200,9 @@ function basePeerEssayCard(essay){
 
     var span2 = document.createElement("span");
     span2.className = "shadow rounded-pill bg-body py-1 px-3 ms-1";
-    span2.innerHTML=`<i class="bi bi-eye-fill"></i> `+viewCount
-    span.title="working";
+    span2.innerHTML=`<i class="bi bi-eye-fill"></i> `+viewCount;
+    span.title=statusIcon[essayStatus]["name"];
+    span2.title="number of view(s): "+viewCount;
 
     // Append span to overlay div
     overlayDiv.appendChild(span);
@@ -354,7 +355,7 @@ function createEssayCardOption(essay,inputName,checkedStat){
     return label
 }
 
-function createEssayLink(cardData,url=null){
+function createEssayLink(cardData,url=null,specialURL=null){
     
 
     var a = document.createElement("a");
@@ -372,7 +373,11 @@ function createEssayLink(cardData,url=null){
         a.href=mainPath+"/"+cardData["essayID"];
     }
     else{
-        a.href=url;
+        a.href=url+"/"+cardData["essayID"];
+    }
+
+    if(specialURL){
+        a.href=specialURL;
     }
     
     var cardDiv=basePeerEssayCard(cardData);
@@ -490,7 +495,6 @@ function browse(){
         url:window.location.pathname+"/getData",
         type:"GET",
         success:function(response){
-            console.log(response);
             globalResponse=response;
             if(response["items"].length>0 && response["items"]!==null){
                 if("filters" in response){
@@ -583,6 +587,43 @@ function browseEssayOption(container,inputName,selectedEssayDraftID,routeSourceD
     });
 }
 
-function browsePeerEssay(){
+function browseRecommendedPeerEssay(container){
     var browserContainer=document.getElementById(container);
+    $.ajax({
+        url:"/friendEssay/browse/getData",
+        type:"POST",
+        data:{"topRecommendation":true},
+        success:function(response){
+            browserContainer.innerHTML="";
+            var items=response["items"];
+            var limit=response["limit"];
+            //to test empty browser, uncomment the line below
+            // items=[];
+            if(items.length>0){
+                items.forEach((essay, index) => {
+                    console.log("The index of the current essay is: " + index);
+                    if(index==limit-1){
+                        let essayCard = createEssayLink(essay,url=null,specialURL="/friendEssay/browse");
+                        let blurOverlayer=document.createElement("div");
+                        blurOverlayer.className="blur-overlay rounded-4 d-flex align-items-center justify-content-center primary-gradient-bg";
+                        blurOverlayer.innerHTML=`<span class="text-white fs-5">see more...</span>`;
+                        essayCard.childNodes[0].appendChild(blurOverlayer);
+                        essayCard.title="see more...";
+                        browserContainer.appendChild(essayCard);
+                    }
+                    else{
+                        let essayCard = createEssayLink(essay,url="/friendEssay");
+                        browserContainer.appendChild(essayCard);
+                    }
+                });
+            }
+            else{
+                renderEmptyBrowser(browserContainer,false);
+            }
+            
+        },
+        error:function(){
+
+        }
+    })
 }

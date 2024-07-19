@@ -460,6 +460,10 @@ function loadHandler(response){
     if(smartNotes!==null){
         loadNotes(smartNotes);
     }
+
+    if(!allowWrite){
+        updateViewCount("insert",response["viewCount"]);
+    }
 }
 
 function loadRevisedEssay(){
@@ -474,11 +478,14 @@ function loadRevisedEssay(){
             success:function(response){
                 allowWrite=response["allowWrite"];
                 loadHandler(response);
+                loadEssayLinkForPeer(response["essayRevisionID"]);
                 resolve(selectedDraftID);
             },
             error: function(jqXHR, textStatus, errorThrown) {
                 notify(jqXHR.responseText);
                 showFailedMessage();
+                finishCoverLoadingState();
+                changeEssayTitle("");
                 reject();
         
             }
@@ -818,11 +825,56 @@ function increaseViewCount(){
     $.ajax({
         url:window.location.pathname+"/increaseViewCount",
         type:"GET",
-        success:function(){
-
+        success:function(response){
+            switch(response["viewCountCode"]){
+                case 1:
+                    notify("you have read your friend's work. Increasing the view count");
+                    updateViewCount("increase",1);
+                    break;
+                case 0:
+                    notify("you are reading your own essay");
+                    break;
+            }
         },
         error:function(){
 
         }
     });
+}
+
+function updateViewCount(updateType,number=1){
+    viewCountContainer=document.getElementById("viewCount");
+    switch(updateType){
+        case "insert":
+            viewCountContainer.innerText=number;
+            break;
+        case "increase":
+            viewcountContainer.innerText=parseInt(viewcountContainer.innerText)+number;
+    }
+}
+
+function loadEssayLinkForPeer(essayRevisionID){
+    var essayURLContainer=document.getElementById("essayURL");
+    var host=window.location.host;
+    var link=host+"/friendEssay/"+essayRevisionID;
+
+    
+    if(essayURLContainer){
+        essayURLContainer.innerText=link;
+
+        let message = encodeURIComponent("Hey, check out this amazing essay! "+link);
+        document.getElementById('whatsappLink').href = 'https://wa.me/?text=' + message;
+        document.getElementById('outlookLink').href = 'mailto:?subject=Ligmap%20share&body=' + message;
+
+
+        var copyButton = document.getElementById("copyButton");
+
+        copyButton.addEventListener("click", function() {
+            navigator.clipboard.writeText(link).then(() => {
+                notify("link copied to clipboard")
+            }).catch(err => {
+                console.error('Could not copy text: ', err);
+            });
+        });
+    }
 }

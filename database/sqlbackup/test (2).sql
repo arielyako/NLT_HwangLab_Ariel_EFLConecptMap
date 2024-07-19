@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jun 17, 2024 at 02:22 PM
+-- Generation Time: Jul 19, 2024 at 10:23 AM
 -- Server version: 10.4.27-MariaDB
 -- PHP Version: 8.2.0
 
@@ -60,6 +60,49 @@ CREATE TABLE `cmessay` (
   `username` char(32) DEFAULT NULL,
   `essayStatus` char(32) DEFAULT 'working',
   `albumID` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `cmessayrevision`
+--
+
+CREATE TABLE `cmessayrevision` (
+  `essayRevisionID` int(11) NOT NULL,
+  `draftEssayID` int(11) DEFAULT NULL,
+  `essayRevisionContent` text DEFAULT NULL,
+  `smartNote` text DEFAULT NULL,
+  `lastModified` timestamp NOT NULL DEFAULT current_timestamp(),
+  `essayStatus` text DEFAULT 'revision_working',
+  `username` varchar(32) NOT NULL,
+  `viewCount` int(11) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `cmessayrevision_version`
+--
+
+CREATE TABLE `cmessayrevision_version` (
+  `essayRevisionID` int(11) DEFAULT NULL,
+  `draftEssayID` int(11) NOT NULL,
+  `essayRevisionContent` text DEFAULT NULL,
+  `smartNote` text DEFAULT NULL,
+  `dateSaved` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `cmessayrevision_view`
+--
+
+CREATE TABLE `cmessayrevision_view` (
+  `username` char(32) DEFAULT NULL,
+  `essayRevisionID` int(11) DEFAULT NULL,
+  `dateViewed` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 -- --------------------------------------------------------
@@ -165,7 +208,8 @@ CREATE TABLE `cmphoto` (
 CREATE TABLE `cmuser` (
   `username` char(32) NOT NULL,
   `userType` char(32) DEFAULT NULL,
-  `userTheme` varchar(32) DEFAULT 'light'
+  `userTheme` varchar(32) DEFAULT 'light',
+  `realName` text NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 -- --------------------------------------------------------
@@ -229,6 +273,28 @@ ALTER TABLE `cmessay`
   ADD PRIMARY KEY (`essayID`),
   ADD KEY `username` (`username`),
   ADD KEY `albumID` (`albumID`);
+
+--
+-- Indexes for table `cmessayrevision`
+--
+ALTER TABLE `cmessayrevision`
+  ADD PRIMARY KEY (`essayRevisionID`),
+  ADD KEY `draftEssayID` (`draftEssayID`),
+  ADD KEY `username` (`username`);
+
+--
+-- Indexes for table `cmessayrevision_version`
+--
+ALTER TABLE `cmessayrevision_version`
+  ADD KEY `essayRevisionID` (`essayRevisionID`),
+  ADD KEY `draftEssayID` (`draftEssayID`);
+
+--
+-- Indexes for table `cmessayrevision_view`
+--
+ALTER TABLE `cmessayrevision_view`
+  ADD KEY `username` (`username`),
+  ADD KEY `essayRevisionID` (`essayRevisionID`);
 
 --
 -- Indexes for table `cmessay_version`
@@ -327,6 +393,12 @@ ALTER TABLE `cmessay`
   MODIFY `essayID` int(11) NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `cmessayrevision`
+--
+ALTER TABLE `cmessayrevision`
+  MODIFY `essayRevisionID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `cmessay_version`
 --
 ALTER TABLE `cmessay_version`
@@ -396,6 +468,27 @@ ALTER TABLE `cmalbum`
 ALTER TABLE `cmessay`
   ADD CONSTRAINT `cmessay_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`),
   ADD CONSTRAINT `cmessay_ibfk_2` FOREIGN KEY (`albumID`) REFERENCES `cmalbum` (`albumID`);
+
+--
+-- Constraints for table `cmessayrevision`
+--
+ALTER TABLE `cmessayrevision`
+  ADD CONSTRAINT `cmessayrevision_ibfk_1` FOREIGN KEY (`draftEssayID`) REFERENCES `cmessay` (`essayID`),
+  ADD CONSTRAINT `cmessayrevision_ibfk_2` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`);
+
+--
+-- Constraints for table `cmessayrevision_version`
+--
+ALTER TABLE `cmessayrevision_version`
+  ADD CONSTRAINT `cmessayrevision_version_ibfk_1` FOREIGN KEY (`essayRevisionID`) REFERENCES `cmessayrevision` (`essayRevisionID`),
+  ADD CONSTRAINT `cmessayrevision_version_ibfk_2` FOREIGN KEY (`draftEssayID`) REFERENCES `cmessay` (`essayID`);
+
+--
+-- Constraints for table `cmessayrevision_view`
+--
+ALTER TABLE `cmessayrevision_view`
+  ADD CONSTRAINT `cmessayrevision_view_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`),
+  ADD CONSTRAINT `cmessayrevision_view_ibfk_2` FOREIGN KEY (`essayRevisionID`) REFERENCES `cmessayrevision` (`essayRevisionID`);
 
 --
 -- Constraints for table `cmessay_version`

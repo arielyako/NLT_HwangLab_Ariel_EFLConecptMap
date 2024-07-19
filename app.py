@@ -550,10 +550,14 @@ def essayRevisionFinalize():
 def renderPeerEssayRevisionBrowser():
     return render_template("essayRevisionBrowser.html")
 
-@app.route("/friendEssay/browse/getData",methods=["GET"])
+@app.route("/friendEssay/browse/getData",methods=["GET","POST"])
 def essayPeerRevisionBrowser():
+    if "topRecommendation" in request.form:
+        topRecommendation=request.form.get("topRecommendation")
+    else:
+        topRecommendation=False
     cmEssayRevision=cmEssayRevisionClass()
-    return cmEssayRevision._peerBrowse()
+    return cmEssayRevision._peerBrowse(topRecommendation)
 
 @app.route("/friendEssay/<essayRevisionID>",methods=["POST","GET"])
 def essaypeerRevision(essayRevisionID):
@@ -565,7 +569,7 @@ def essayPeerRevisionLoad(essayRevisionID):
     return cmEssayRevision._load(allowWrite=False)
 
 @app.route("/friendEssay/<essayRevisionID>/increaseViewCount",methods=["GET"])
-def essayPeerRevisionLoad(essayRevisionID):
+def essayPeerRevisionViewCounter(essayRevisionID):
     cmEssayRevision=cmEssayRevisionClass(essayRevisionID=essayRevisionID)
     return cmEssayRevision._increaseViewCount()
 

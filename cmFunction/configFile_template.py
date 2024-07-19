@@ -25,7 +25,19 @@ fileStorageConfig={
 }
 
 experimentalConfig={
-    "minPhoto":3
+    "minPhoto":3,
+    "topics":{
+        1:{
+            "topicName":"favorite restaurant around school"
+        },
+        2:{
+            "topicName":"Indonesia Independence Day Celebration"
+        },
+        3:{}
+    
+    },
+    "currentTopic":1,
+    "topRecommendationLimit":3
 }
 
 visualConfig={

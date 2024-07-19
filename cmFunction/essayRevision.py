@@ -5,6 +5,7 @@ import json, jsons
 import datetime
 from cmFunction.commonFunction import fetchToDict, imageDataHandling
 from cmFunction.essay import cmEssayClass
+from cmFunction import configFile
 import re
 import traceback
 
@@ -35,6 +36,7 @@ class cmEssayRevisionClass:
         self.draftEssay=None
         self.essayStatus=None
         self.viewCount=0
+        self.username=None
 
     def _browse(self):
         try:
@@ -60,12 +62,19 @@ class cmEssayRevisionClass:
             print("error: "+str(e))
             return str(e),500
     
-    def _peerBrowse(self):
+    def _peerBrowse(self,topRecommendation=False):
         try:
             cur=current_app.config["database"].connection.cursor()
             # cur.execute(f"select * from cmessay_version where essayID IN (select essayID from cmessay where username=%s)  order by lastModified desc",(session["username"],))
             #cur.execute(f"select * from cmessay a join ( select *, row_number() over (partition by essayID order by lastModified desc) as rn from cmessay_version) b on a.essayID=b.essayID where b.rn=1 and a.username=%s and a.essayStatus in %s order by b.lastModified desc",(session["username"],essayStatus,))
-            cur.execute(f"""SELECT cmessayrevision.essayRevisionID as essayID, cmessay_version.essayTitle, cmessay.albumID, cmphoto.photoDirectory, cmessayrevision.essayRevisionContent as essayContent,cmessayrevision.essayStatus, cmessayrevision.lastModified, cmuser.realName as author, cmessayrevision.viewCount FROM (select * from cmessayrevision) as cmessayrevision LEFT JOIN cmessay ON cmessay.essayID = cmessayrevision.draftEssayID LEFT JOIN ( SELECT essayID, essayTitle FROM ( SELECT essayID, essayTitle, lastModified, ROW_NUMBER() OVER(PARTITION BY essayID ORDER BY lastModified DESC) as rn FROM cmessay_version ) tmp WHERE rn = 1 ) cmessay_version ON cmessay.essayID = cmessay_version.essayID LEFT JOIN cmphoto ON cmessay.albumID = cmphoto.albumID AND cmphoto.cover = 'True' LEFT JOIN cmuser ON cmessayrevision.username=cmuser.username""")
+            query=f"""SELECT cmessayrevision.essayRevisionID as essayID, cmessay_version.essayTitle, cmessay.albumID, cmphoto.photoDirectory, cmessayrevision.essayRevisionContent as essayContent,cmessayrevision.essayStatus, cmessayrevision.lastModified, cmuser.realName as author, cmessayrevision.viewCount FROM (select * from cmessayrevision) as cmessayrevision LEFT JOIN cmessay ON cmessay.essayID = cmessayrevision.draftEssayID LEFT JOIN ( SELECT essayID, essayTitle FROM ( SELECT essayID, essayTitle, lastModified, ROW_NUMBER() OVER(PARTITION BY essayID ORDER BY lastModified DESC) as rn FROM cmessay_version ) tmp WHERE rn = 1 ) cmessay_version ON cmessay.essayID = cmessay_version.essayID LEFT JOIN cmphoto ON cmessay.albumID = cmphoto.albumID AND cmphoto.cover = 'True' LEFT JOIN cmuser ON cmessayrevision.username=cmuser.username order by cmessayrevision.viewCount DESC"""
+            if topRecommendation:
+                limit=configFile.experimentalConfig["topRecommendationLimit"]+1
+                query=query+" limit %s"
+                cur.execute(query,(limit,))
+            else:
+                limit=None
+                cur.execute(query)
             essayList=cur.fetchall()
             essayListContainer=fetchToDict(cur,essayList,outputMany=True)
             cur.close()
@@ -79,7 +88,7 @@ class cmEssayRevisionClass:
                     essay["essayContent"]=paragraphText
             imageDataHandling(essayList)
 
-            return jsonify({"items":essayList,"allowAddNew":False,"restrictions":None,"cardType":"link","filters":["essayTitle","author"]})
+            return jsonify({"items":essayList,"allowAddNew":False,"restrictions":None,"cardType":"link","filters":["essayTitle","author"],"limit":limit})
         except OperationalError as e:
             print("error: "+str(e))
             return str(e),500
@@ -106,7 +115,6 @@ class cmEssayRevisionClass:
             cur=current_app.config["database"].connection.cursor()
             cur.execute(f"select * from cmessayrevision where essayRevisionID=%s",(self.essayRevisionID,))
             essayRevision=cur.fetchall()
-            print(essayRevision)
             essayRevision=fetchToDict(cur,essayRevision,outputMany=False)
             cur.close()
 
@@ -129,6 +137,7 @@ class cmEssayRevisionClass:
             self.essayRevisionContent=essayRevision["essayRevisionContent"]
             self.smartNotes=essayRevision["smartNote"]
             self.viewCount=int(essayRevision["viewCount"])
+            self.username=essayRevision["username"]
 
             if essayRevision["essayStatus"]=="revision_finalized":
                 self._unfinalize()
@@ -269,5 +278,17 @@ class cmEssayRevisionClass:
         # essayRevisionContent=sampleEssayRevisionContent
         return essayRevisionContent
     
-    def _increaseViewCount():
-        pass
+    def _increaseViewCount(self):
+        self._load()
+        if session["username"]!=self.username:
+            try:
+                cur=current_app.config["database"].connection.cursor()
+                cur.execute(f"insert into cmessayrevision_view (username,essayRevisionID) values (%s,%s)",(session["username"],self.essayRevisionID,))
+                cur.execute(f"update cmessayrevision set viewCount=viewCount+1 where essayRevisionID=%s",{self.essayRevisionID})
+                current_app.config["database"].connection.commit()
+                cur.close()
+                return jsonify({"viewCountCode":1})
+            except Exception as e:
+                return str(e),500
+        else:
+            return jsonify({"viewCountCode":0})
