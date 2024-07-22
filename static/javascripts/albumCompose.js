@@ -413,13 +413,17 @@ function createUploader(divID){
 
 }
 
-function displayPhoto(container){
+function displayPhoto(container,albumNameContainer){
     var photoViewingWindowBody=document.getElementById(container);
+    var albumNameContainer=document.getElementById(albumNameContainer)
     return $.ajax({
         url:"/myalbum/loadRawAlbum",
         type:"POST",
         success:function(response){
             photoViewingWindowBody.style.opacity=0;
+            albumNameContainer.innerHTML="";
+            albumNameContainer.innerText=response["albumName"];
+
             setTimeout(() => {
                 photoViewingWindowBody.innerHTML="";
                 
@@ -523,7 +527,6 @@ function uploadPhoto(container){
                 // photoUploadWindow._config.keyboard = true;
             },
             error: function(error) { 
-                console.log(error);
                 alert("failed to upload, please contact the teacher. ", error)
                 
                 photoUploadButton.disabled=false;
@@ -535,4 +538,77 @@ function uploadPhoto(container){
 
         });
     });
+}
+
+function updateAlbumName1(){
+    //setup before functions
+    var typingTimer;                //timer identifier
+    var doneTypingInterval = 2000;  //time in ms, 5 seconds for example
+    var $albumName = $('#albumName');
+
+    //on keyup, start the countdown
+    $albumName.on('keyup', function (e) {
+        clearTimeout(typingTimer);
+        if (e.keyCode != 13) {  // If the key pressed was not the Enter key
+            typingTimer = setTimeout(doneTyping, doneTypingInterval);
+        }
+    });
+
+    //on keydown, clear the countdown and prevent default if Enter key
+    $albumName.on('keydown', function (e) {
+        clearTimeout(typingTimer);
+        if (e.keyCode == 13) {  // If the key pressed was the Enter key
+            e.preventDefault();  // Prevent the default action
+            doneTyping();
+        }
+    });
+
+    //user is "finished typing," do something
+    function doneTyping () {
+        var albumName=document.getElementById("albumName").innerHTML;
+        $.ajax({
+            url:'/albumCompose/updateAlbumName',
+            type:'POST',
+            data:{'albumName':albumName},
+            succcess:function(){
+                notify("album name changed","bg-success")
+            },
+            error: function(error) { 
+                console.log(error['errorMessage']); 
+            }
+        });
+    }
+}
+
+function updateAlbumName(){
+    //setup before functions
+    var albumNameContainer=document.getElementById("albumName");
+
+    albumNameContainer.addEventListener("focusout",function(){
+        doneTyping();
+    });
+
+    albumNameContainer.addEventListener("keydown",function(e){
+        if (e.key == "Enter") {  // If the key pressed was the Enter key
+            e.preventDefault();  // Prevent the default action
+            doneTyping();
+        }
+    });
+
+    //user is "finished typing," do something
+    function doneTyping () {
+        var albumName=document.getElementById("albumName").innerHTML;
+        $.ajax({
+            url:'/albumCompose/updateAlbumName',
+            type:'POST',
+            data:{'albumName':albumName},
+            success:function(){
+                console.log("success");
+                notify("album name changed","bg-success");
+            },
+            error: function(error) { 
+                console.log(error['errorMessage']); 
+            }
+        });
+    }
 }

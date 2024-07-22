@@ -144,7 +144,7 @@ class cmAlbumClass:
             return Response(status=204)
         except OperationalError as e:
             print("error: "+str(e))
-            return jsonify({'errorMessage':str(e)})
+            return str(e),500
 
     def _generateDescription(self,photoFile):
         if (self.processor is None) or (self.model is None):
@@ -210,7 +210,7 @@ class cmAlbumClass:
 
         except OperationalError as e:
             print("error: "+str(e))
-            return jsonify({'errorMessage':str(e)})
+            return str(e),500
         
     def _updateStatus(self):
         if len(self.photos.values())>=self.minPhotos:

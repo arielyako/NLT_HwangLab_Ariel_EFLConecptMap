@@ -6,6 +6,12 @@ a:hover, a:visited{
     text-decoration:none;
     color:inherit;
 }
+.fade-overflow{
+    mask-image: linear-gradient(to bottom, black calc(100% - 1lh), transparent 100%);
+}
+
+
+
 
 .navbar.navbar-custom{
     background-color: #8BC6EC;
@@ -408,6 +414,11 @@ div[contenteditable]:empty:before {
     opacity:1;
 }
 
+.overlay-selected{
+    background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.379) 0%, rgba(0, 0, 0, 0.122) 50%);
+    opacity:1;
+}
+
 .radioImage:checked + .clickable-card{
     border-color:aqua !important;
 }
@@ -435,6 +446,10 @@ div[contenteditable]:empty:before {
 }
 
 .radioImage:not(:checked) + .radioReplacement:hover > .overlay-selected{
+    background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.308) 0%, rgba(0,0,0,0) 50%);
+}
+
+.radioReplacement:hover > .overlay-selected{
     background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.308) 0%, rgba(0,0,0,0) 50%);
 }
 
@@ -481,23 +496,6 @@ div[contenteditable]:empty:before {
     width:100%;
     height:100px;
     object-fit: cover;
-}
-
-.clusterColorPicker{
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    background-color:transparent;
-    cursor: pointer;
-    width:40px;
-    height:40px;
-    border:none;
-    border-radius: 50%;
-}
-
-.clusterColorPicker::-webkit-color-swatch{
-    border-radius:50%;
-    border: none;
 }
 
 .album-cover{

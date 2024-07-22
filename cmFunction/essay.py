@@ -58,7 +58,7 @@ class cmEssayClass:
         except OperationalError as e:
             print("error: "+str(e))
             time.sleep(1)
-            return e
+            return e,500
         
 
     def _browse(self,essayStatus):

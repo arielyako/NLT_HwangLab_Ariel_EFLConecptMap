@@ -159,22 +159,34 @@ def loadRawAlbum():
     cmAlbum._load()
     return jsonify(jsons.dump(cmAlbum))
 
+@app.route('/albumCompose/load',methods=["POST","GET"])
+def albumComposeLoad2():
+    cmAlbum=cmAlbumClass()
+    cmAlbum._initializeModel()
+    time.sleep(0.75)
+    session["activeAlbumID"]=request.form.get("albumID")
+    return "/albumCompose"
+
+@app.route('/albumCompose/browse',methods=["GET","POST"])
+def albumComposeBrowse2():
+    return render_template("essayRevisionBrowser.html")
+
+@app.route('/albumCompose/browse/getData',methods=["GET"])
+def albumComposeBrowse2GetData():
+    cmAlbum=cmAlbumClass()
+    albumList=cmAlbum._browse(("working","good"))
+    return jsonify({"items":albumList,"allowAddNew":True,"restrictions":None,"cardType":"album","filters":["albumName"]})
+
 @app.route('/albumCompose',methods=["GET","POST"])
 def albumCompose():
     cmAlbum=cmAlbumClass()
     if "activeAlbumID" in session:
         cmAlbum._load()
-        return render_template('albumCompose.html',albumName=cmAlbum.albumName,photos=cmAlbum.photos)
+        return render_template('albumCompose.html')
     else:
         return redirect(url_for("browseAlbum"))
 
 #add random line to test git push after transfer
-
-@app.route('/albumCompose/photoListHandler',methods=["GET","POST"])
-def photoListHandler():
-    cmAlbum=cmAlbumClass()
-    cmAlbum._load()
-    return render_template('photoListHandler.html',albumName=cmAlbum.albumName,photos=cmAlbum.photos.values(),requiredPhoto=cmAlbum.minPhotos)
 
 @app.route('/albumCompose/uploadPhoto',methods=["GET","POST"])
 def uploadPhoto():

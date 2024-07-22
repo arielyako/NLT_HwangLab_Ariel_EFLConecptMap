@@ -41,7 +41,7 @@ var globalResponse=null;
 
 function createNewEssayCard(urlForNew){
     var outerDiv = document.createElement("div");
-    outerDiv.className = "col-xl-3 col-lg-4 col-md-6 col-sm-12";
+    outerDiv.className = "col-xl-3 col-lg-4 col-md-6 col-sm-12 d-none d-md-block";
     // Create a new div element
     var newDiv = document.createElement('div');
     newDiv.className = 'card add-essay clickable-card h-100 rounded-4';
@@ -78,10 +78,50 @@ function createNewEssayCard(urlForNew){
 
             }
         })
-    })
+    });
+
+    //create button for smaller breakpoints
+
+    var addButton=document.createElement("button");
+    addButton.className="d-md-none position-fixed bottom-0 start-50 translate-middle-x btn btn-primary mb-3 mx-auto shadow";
+    addButton.innerHTML=`<i class="bi bi-plus-square-dotted"></i> new`;
+
+    document.body.appendChild(addButton);
 
     return outerDiv
 
+}
+
+function baseAlbum(album){
+    let albumID=album["albumID"];
+    let albumName=album["albumName"];
+    let dateCreated=album["dateCreated"];
+    let photoDirectory=album["photoDirectory"];
+
+    let buttonReplacement=document.createElement("div");
+    buttonReplacement.className="card border-2 rounded-md-4 radioReplacement h-100";
+    let image=document.createElement("img");
+    image.className="card-img cover-img";
+    image.src=photoDirectory;
+    let imageOverlay=document.createElement("div");
+    imageOverlay.className="card-img-overlay overlay-selected d-flex align-items-end";
+    let albumTextContainer=document.createElement("div");
+    let title=document.createElement("h5");
+    title.className="text-white";
+    title.innerText=albumName;
+    let dateText=document.createElement("p");
+    dateText.className="text-white opacity-75 m-0";
+    dateText.innerText=dateCreated;
+
+    albumTextContainer.appendChild(title);
+    albumTextContainer.appendChild(dateText);
+    imageOverlay.appendChild(albumTextContainer);
+    // imageOverlay.appendChild(title);
+    // imageOverlay.appendChild(dateText);
+    buttonReplacement.appendChild(image);
+    buttonReplacement.appendChild(imageOverlay);
+
+    return buttonReplacement;
 }
 
 function baseEssayCard(essay){
@@ -126,7 +166,8 @@ function baseEssayCard(essay){
 
     // Create h4
     var h4 = document.createElement("h5");
-    h4.className = "card-title text-truncate";
+    h4.className = "card-title fade-overflow overflow-hidden position-relative mb-2";
+    h4.style.height="2.7lh";
     if(title!==null && title.trim()!==""){
         h4.textContent = title;
     }
@@ -137,7 +178,8 @@ function baseEssayCard(essay){
 
     // Create p
     var p = document.createElement("p");
-    p.className = "card-text text-truncate";
+    p.className = "card-text fade-overflow overflow-hidden position-relative ";
+    p.style.height="2.7lh";
     if(content!==null&&content.trim()!==""){
         p.textContent = content;
     }
@@ -214,7 +256,8 @@ function basePeerEssayCard(essay){
 
     // Create h4
     var h4 = document.createElement("h5");
-    h4.className = "card-title text-truncate";
+    h4.className = "card-title  fade-overflow overflow-hidden position-relative";
+    h4.style.height="2.7lh";
     if(title!==null && title.trim()!==""){
         h4.textContent = title;
     }
@@ -237,7 +280,8 @@ function basePeerEssayCard(essay){
 
     // Create p
     var p = document.createElement("p");
-    p.className = "card-text text-truncate";
+    p.className = "card-text fade-overflow overflow-hidden position-relative";
+    p.style.height="2.7lh";
     if(content!==null&&content.trim()!==""){
         p.textContent = content;
     }
@@ -281,6 +325,19 @@ function createEssayCard(essay){
     return outerDiv
 }
 
+function createAlbumCard(album){
+    var outerDiv = document.createElement("div");
+    outerDiv.className = "col-xl-3 col-lg-4 col-md-6 col-sm-12 radioReplacement";
+    outerDiv.style.height="300px";
+    outerDiv.style.cursor="pointer";
+
+    var cardDiv=baseAlbum(album);
+    //var cardDiv=basePeerEssayCard(essayID,"username",title,content,photoDirectory,essayStatus,10,lastModified);
+    outerDiv.appendChild(cardDiv);
+
+    return outerDiv
+}
+
 function createSearchBar(allowAddNew,filters,renderFunction){
     var browserContainer=document.getElementById("browserContainer");
     var searchDiv=document.createElement("div");
@@ -296,8 +353,8 @@ function createSearchBar(allowAddNew,filters,renderFunction){
     input.placeholder="search here..."
     input.setAttribute("aria-describedby","searchIcon")
     span=document.createElement("span");
-    span.className="input-group-text rounded-pill rounded-end-0"
-    span.innerText="test";
+    span.className="input-group-text rounded-pill rounded-end-0 px-4"
+    span.innerHTML=`<i class="bi bi-search"></i>`;
 
     inputGroupDiv.append(span);
     inputGroupDiv.append(input);
@@ -356,7 +413,6 @@ function createEssayCardOption(essay,inputName,checkedStat){
 }
 
 function createEssayLink(cardData,url=null,specialURL=null){
-    
 
     var a = document.createElement("a");
     a.className = "col-xl-3 col-lg-4 col-md-6 col-sm-12";
@@ -417,7 +473,7 @@ function renderEssayList(browserContainer,items,restrictions,allowAddNew){
                 });
             }
             else{
-                notify("haha")
+                notify("Restricted action. Maybe you should access this in other activities.");
             }
         });
 
@@ -425,6 +481,78 @@ function renderEssayList(browserContainer,items,restrictions,allowAddNew){
     }
 }
 
+function renderAlbumList(browserContainer,items,restrictions,allowAddNew){
+    var path = window.location.pathname;
+    var pathSegments = path.split('/'); 
+
+    if (pathSegments[pathSegments.length - 1] !== "") {
+        pathSegments.pop();
+    }
+
+    var mainPath = pathSegments.join('/');
+
+    if(allowAddNew){
+        browserContainer.appendChild(createNewEssayCard(mainPath+"/new"));
+    }
+
+    for(let album of items){
+        
+        let albumCard=createAlbumCard(album);
+        albumCard.addEventListener("click",function(){
+            
+            if(restrictions==null){
+                var loadingModal=createLoadingModal();
+                document.body.append(loadingModal);
+
+                var bsLoadingModal=new bootstrap.Modal(loadingModal);
+                bsLoadingModal.show();
+                $.ajax({
+                    url:mainPath+"/load",
+                    type:"POST",
+                    data:{"albumID":album["albumID"]},
+                    success:function(response){
+                        bsLoadingModal.hide();
+                        loadingModal.remove();
+                        setTimeout(function(){
+                            window.location.replace(response);
+                        },200);
+                    },
+                    error:function(){
+
+                    }
+                });
+            }
+            else{
+                notify("Restricted action. Maybe you should access this in other activities.");
+            }
+        });
+
+        browserContainer.appendChild(albumCard);
+    }
+}
+
+function itemClickAction(){
+    var loadingModal=createLoadingModal();
+    document.body.append(loadingModal);
+
+    var bsLoadingModal=new bootstrap.Modal(loadingModal);
+    bsLoadingModal.show();
+    $.ajax({
+        url:mainPath+"/load",
+        type:"POST",
+        data:{"albumID":album["albumID"]},
+        success:function(response){
+            bsLoadingModal.hide();
+            loadingModal.remove();
+            setTimeout(function(){
+                window.location.replace(response);
+            },200);
+        },
+        error:function(){
+
+        }
+    });
+}
 
 function renderEmptyBrowser(browserContainer,allowAdNew){
     var div=document.createElement("div");
@@ -506,10 +634,22 @@ function browse(){
 
                 var renderFunction;
                 if("cardType" in response){
-                    renderFunction = {
-                        func: renderPeerEssayList,
-                        params: [browserContainer, response["items"]]
-                    };
+                    switch(response["cardType"]){
+                        case "link":
+                            renderFunction = {
+                                func: renderPeerEssayList,
+                                params: [browserContainer, response["items"]]
+                            };
+                            break;
+                        
+                        case "album":
+                            renderFunction = {
+                                func: renderAlbumList,
+                                params: [browserContainer, response["items"],response["restrictions"],response["allowAddNew"]]
+                            };
+                            break;
+                    }
+                    
                 }
                 else{
                     renderFunction = {
@@ -552,8 +692,9 @@ function browseEssayOption(container,inputName,selectedEssayDraftID,routeSourceD
             type:"GET",
             success:function(response){
                 for(let essay of response){
-                    if(essay["essayID"]==selectedEssayDraftID){
-                        var checkedStat=true;
+                    let checkedStat=false;
+                    if(essay["essayID"]===selectedEssayDraftID){
+                        checkedStat=true;
                     }
                     
                     let essayCard=createEssayCardOption(essay,inputName,checkedStat);
@@ -608,7 +749,7 @@ function browseRecommendedPeerEssay(container){
                         blurOverlayer.className="blur-overlay rounded-4 d-flex align-items-center justify-content-center primary-gradient-bg";
                         blurOverlayer.innerHTML=`<span class="text-white fs-5">see more...</span>`;
                         essayCard.childNodes[0].appendChild(blurOverlayer);
-                        essayCard.title="see more...";
+                        essayCard.childNodes[0].title="see more...";
                         browserContainer.appendChild(essayCard);
                     }
                     else{
@@ -626,4 +767,57 @@ function browseRecommendedPeerEssay(container){
 
         }
     })
+}
+
+function createLoadingModal() {
+    // Create the main modal div
+    var modalDiv = document.createElement("div");
+    modalDiv.className = "modal fade";
+    modalDiv.id = "modelLoadingNotification";
+    modalDiv.tabIndex = "-1";
+    modalDiv.setAttribute("aria-labelledby", "exampleModalLabel");
+    modalDiv.setAttribute("aria-hidden", "true");
+    modalDiv.setAttribute("data-bs-backdrop", "static");
+    modalDiv.setAttribute("data-bs-keyboard", "false");
+
+    // Create the modal dialog div
+    var dialogDiv = document.createElement("div");
+    dialogDiv.className = "modal-dialog modal-dialog-centered";
+    modalDiv.appendChild(dialogDiv);
+
+    // Create the modal content div
+    var contentDiv = document.createElement("div");
+    contentDiv.className = "modal-content";
+    dialogDiv.appendChild(contentDiv);
+
+    // Create the modal body div
+    var bodyDiv = document.createElement("div");
+    bodyDiv.className = "modal-body d-flex flex-column justify-content-center align-items-center h-100 p-y-3";
+    contentDiv.appendChild(bodyDiv);
+
+    // Create the spinner div
+    var spinnerDiv = document.createElement("div");
+    spinnerDiv.className = "spinner-grow";
+    spinnerDiv.role = "status";
+    bodyDiv.appendChild(spinnerDiv);
+
+    // Create the visually hidden span
+    var span = document.createElement("span");
+    span.className = "visually-hidden";
+    span.innerText = "Loading...";
+    spinnerDiv.appendChild(span);
+
+    // Create the paragraph elements
+    var p1 = document.createElement("p");
+    p1.className = "fs-4";
+    p1.innerText = "loading AI model...";
+    bodyDiv.appendChild(p1);
+
+    var p2 = document.createElement("p");
+    p2.className = "fs-6 text-body-secondary";
+    p2.innerText = "This might take a very long time. Be patient. Thank you";
+    bodyDiv.appendChild(p2);
+
+    // Return the main modal div
+    return modalDiv;
 }

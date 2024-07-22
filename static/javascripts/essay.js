@@ -1,3 +1,5 @@
+var selectedAlbumID=null;
+
 function loadTopicOption(){
     var sampleTopic={1:"food",2:"Indonesian Independence Day"};
     var sampleCurrentTopic=2;
@@ -29,7 +31,7 @@ function setTopic(){
             type:"POST",
             data:{"selectedTopic":selectedTopic},
             success:function(){
-                notify("topic changed")
+
             },
             error:function(){
 
@@ -40,7 +42,6 @@ function setTopic(){
 }
 function saveEssay() {
     var saveButton = document.getElementById("saveButton");
-    var lastSaveTime = 0;
 
     // Add a click event listener to the button
     saveButton.addEventListener("click", function(event) {
@@ -48,23 +49,13 @@ function saveEssay() {
     });
 
     document.addEventListener('keydown', e => {
-        var currentTime = new Date().getTime();
 
         if (e.ctrlKey && e.key === 's') {
-            // If less than 5 seconds have passed since the last Ctrl+S press, prevent the action
-            if (currentTime - lastSaveTime < 5000) {
-                e.preventDefault();
-                return;
-            }
-
             // Prevent the Save dialog to open
             e.preventDefault();
-
             // Call the save handler
             saveEssayHandler();
 
-            // Update the last save time
-            lastSaveTime = currentTime;
         }
     });
 }
@@ -102,38 +93,48 @@ function saveEssay() {
 var saveCooldownState=false;
 
 function saveEssayHandler(){
-    // let popup=displayProcessing();
-    var saveLoadingNotification=notify('<div class="spinner-border spinner-border-sm" role="status"> <span class="visually-hidden">Loading...</span> </div> saving...',background="bg-body-tertiary",autoHide=false);
-    var saveButton = document.getElementById("saveButton");
-    saveButton.disabled=true;
+    if(saveCooldownState==false){
+        saveCooldownState=true;
+        // let popup=displayProcessing();
+        var saveLoadingNotification=notify('<div class="spinner-border spinner-border-sm" role="status"> <span class="visually-hidden">Loading...</span> </div> saving...',background="bg-body-tertiary",autoHide=false);
+        var saveButton = document.getElementById("saveButton");
+        saveButton.disabled=true;
 
-    var essayContent = document.getElementById("essayContent");
-    var essayTitle = document.getElementById("essayTitle");
+        var essayContent = document.getElementById("essayContent");
+        var essayTitle = document.getElementById("essayTitle");
 
-    essayContentCleaned=[];
-    essayContent.childNodes.forEach(function(p){
-        essayContentCleaned.push(p.textContent.trim());
-    });
+        essayContentCleaned=[];
+        essayContent.childNodes.forEach(function(p){
+            essayContentCleaned.push(p.textContent.trim());
+        });
 
-    console.log(essayContentCleaned.join("\n"));
+        console.log(essayContentCleaned.join("\n"));
 
-    var essayTitle = essayTitle.textContent;
+        var essayTitle = essayTitle.textContent;
 
-    $.ajax({ 
-        url: '/writingActivity1/save', 
-        type: 'POST', 
-        data: { 'essayContent': essayContentCleaned.join("\n"), 'essayTitle':essayTitle}, 
-        success: function() { 
-            document.getElementById("toastContainer").innerHTML="";
-            notify("saved",background="bg-success");
-            setTimeout(function () {
+        $.ajax({ 
+            url: '/writingActivity1/save', 
+            type: 'POST', 
+            data: { 'essayContent': essayContentCleaned.join("\n"), 'essayTitle':essayTitle}, 
+            success: function() { 
+                saveLoadingNotification.hide();
+                notify("saved",background="bg-success");
+                setTimeout(function () {
+                    saveButton.disabled = false;
+                    saveCooldownState = false;
+                }, 5000);
+            }, 
+            error: function(jqXHR) { 
+                notify("An error has occured. error: "+jqXHR.responseText,"text-bg-danger");
+                saveLoadingNotification.hide();
                 saveButton.disabled = false;
-            }, 5000);
-        }, 
-        error: function(error) { 
-            notify("error",background="bg-danger");
-        } 
-    });
+                saveCooldownState = false;
+            } 
+        });
+    }
+    else{
+        notify("you can't save repeatedly");
+    }
 }
 
 
@@ -180,6 +181,8 @@ function addParagraph(placeholderP=false,paragraphContent=null){
 
     p.textContent=paragraphContent;
 
+    p.addEventListener("input",countWords);
+
     p.addEventListener("keydown",function(e){
         if(e.key==="Enter"){
             e.preventDefault();
@@ -201,20 +204,25 @@ function loadEssay(){
         type:"GET",
         success:function(response){
             console.log(response);
+
+            //empty the body
             essayWritingBody.innerHTML="";
             essayWritingBody.contentEditable="plaintext-only";
 
+            //change title
             let essayTitleText=response["essayTitle"];
             essayTitle.innerHTML="";
             essayTitle.contentEditable="plaintext-only";
             essayTitle.innerText=essayTitleText;
 
+            //change the essay cover
             let essayContent=response["essayContent"];
             if(response["album"]!==null){
                 let photoDirectory=response["album"]["coverPhoto"];
                 essayCover.style.backgroundImage = 'linear-gradient(180deg,rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.55)), url(' + photoDirectory + ')';
             }
 
+            //change the paragraph contents
             if(essayContent!==null){
                 essayContent=essayContent.split("\n");
                 essayContent.forEach(function(paragraphContent){
@@ -227,8 +235,12 @@ function loadEssay(){
             else{
                 essayWritingBody.appendChild(addParagraph(placeholderP=true));
             }
-
-            displayPhoto(response["album"]["albumID"]);
+            
+            if(response["album"]!==null){
+            //render photos in the window
+                renderPhotos("photoViewingWindowBody",'photoViewingWindowLabel',response["album"]);
+                selectedAlbumID=response["album"]["albumID"];
+            }
             
 
 
@@ -254,31 +266,23 @@ function clearEssay(){
     });
 }
 
-function albumBrowse_essayWriting1(){
-    let albumIDs = Array.from(document.querySelectorAll('[albumID]')).map(el => el.getAttribute('albumID'));
-    
-    albumIDs.forEach(albumID =>{
-        document.getElementById("album-"+albumID).addEventListener("click", function(event) {
-            albumIDs.forEach(albumID_2 =>{
-                document.getElementById("albumOverlay-"+albumID_2).classList.add("deselect-album-bg1");
-                document.getElementById("albumOverlay-"+albumID_2).classList.remove("album-select-effect1");
-            });
-            document.getElementById("albumOverlay-"+albumID).classList.remove("deselect-album-bg1");
-            document.getElementById("albumOverlay-"+albumID).classList.add("album-select-effect1");
-            document.getElementById("selectAlbum").disabled=false;
-            let selectedAlbumID=albumID
-            selectAlbum(selectedAlbumID);
-        });
-        
-    });
-}
 
 function countWords() {
-    var text = document.getElementById('essayContent').innerText;
-    var words = text.trim().split(" ");
-    var nonEmptyWords = words.filter(function(str) { return str != "" });
-    var count = nonEmptyWords.length;
-    document.getElementById('wordCount').innerHTML = count;
+    var allWords=0;
+    var textContainer = document.getElementById('essayContent');
+    var paragraphs=textContainer.childNodes;
+    
+    let count=0;
+    for(let paragraph of paragraphs){
+        console.log(paragraph);
+        let text=paragraph.innerText;
+        let words = text.trim().split(" ");
+        let nonEmptyWords = words.filter(function(str) { return str != "" });
+        count = nonEmptyWords.length;
+        allWords=allWords+count;
+    }
+
+    document.getElementById('wordCount').innerHTML = allWords;
 }
 
 function selectAlbum(){
@@ -290,13 +294,15 @@ function selectAlbum(){
     selectButton.addEventListener("click",function(event){
         var albumID = document.querySelector('input[name="album"]:checked').value;
         selectButton.disabled=true;
+        selectButton.innerHTML=`<div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Loading...</span></div>`;
         $.ajax({
             url:'/writingActivity1/selectAlbum',
             type: 'POST',
             data: {'selectedAlbumID':albumID},
             success: function(FlaskResponse){
                 albumSelectWindow.modal('hide');
-                selectButton.disabled=false;
+                // selectButton.disabled=false;
+                selectButton.innerHTML="Select";
                 preFinalizeButton.disabled=false;
                 photoViewingWindowButton.classList.remove("disabled");
                 let newCoverPhoto=FlaskResponse['newCoverPhoto']
@@ -310,6 +316,7 @@ function selectAlbum(){
                 // .then(response=>{return response.text();})
                 // .then(html=>{photoViewingWindowBody.innerHTML=html;});
                 displayPhoto(albumID); 
+                selectedAlbumID=albumID;
             }
 
         })
@@ -324,23 +331,29 @@ function displayPhoto(albumID){
         type:"POST",
         data:{"albumID":albumID},
         success:function(response){
-            for(let photoID in response.photos){
-                var photoDirectory = response.photos[photoID]["photoDirectory"];
-                var photoDescription_byStudent = response.photos[photoID]["photoDescription_byStudent"];
-                var photoDescription_byModel = response.photos[photoID]["photoDescription_byModel"];
-                let photoCard=createPhotoCard(photoID,photoDirectory,photoDescription_byStudent,photoDescription_byModel);
-                photoViewingWindowBody.appendChild(photoCard);
-            }
-            let photoViewingWindowLabel=document.getElementById("photoViewingWindowLabel")
-            photoViewingWindowLabel.innerText=response["albumName"];
+            renderPhotos("photoViewingWindowBody",'photoViewingWindowLabel',response);
         }
     })
+}
+
+function renderPhotos(photoContainer,albumNameContainer,album){
+    var photoViewingWindowBody=document.getElementById(photoContainer);
+    var photos=album.photos;
+    for(let photoID in photos){
+        var photoDirectory = photos[photoID]["photoDirectory"];
+        var photoDescription_byStudent = photos[photoID]["photoDescription_byStudent"];
+        var photoDescription_byModel = photos[photoID]["photoDescription_byModel"];
+        let photoCard=createPhotoCard(photoID,photoDirectory,photoDescription_byStudent,photoDescription_byModel);
+        photoViewingWindowBody.appendChild(photoCard);
+    }
+    let photoViewingWindowLabel=document.getElementById(albumNameContainer)
+    photoViewingWindowLabel.innerText=album["albumName"];
 }
 
 function createPhotoCard(photoID,photoDirectory,photoDescription_byStudent,photoDescription_byModel){
     let photoCard=document.createElement("div");photoCard.className="card clickable-card mb-2";
     let photo=document.createElement("img"); photo.className="card-img-top object-fit-cover album-cover";
-    photo.src="/cmphotos/"+photoDirectory
+    photo.src="/cmphotos/"+photoDirectory;
     let photoDescriptionContainer=document.createElement("div"); photoDescriptionContainer.className="card-body";
     let photoDescription=document.createElement("p");
     if(photoDescription_byStudent){
@@ -356,6 +369,7 @@ function createPhotoCard(photoID,photoDirectory,photoDescription_byStudent,photo
 
 function loadOptions(){
     choiceContainer=document.getElementById("albumSelectWindowBody");
+    var selectButton=document.getElementById("selectAlbum");
     return $.ajax({
         url:"/myalbums/browseGood",
         type:"get",
@@ -365,8 +379,19 @@ function loadOptions(){
                 let albumName=option["albumName"];
                 let dateCreated=option["dateCreated"];
                 let photoDirectory=option["photoDirectory"];
+                let checkedStat=false;
+                if(albumID==selectedAlbumID){
+                    checkedStat=true;
+                }
 
-                thumbnail=createThumbnail(albumID,albumName,dateCreated,photoDirectory);
+                thumbnail=createThumbnail(albumID,albumName,dateCreated,photoDirectory,checkedStat);
+
+                thumbnail.addEventListener("change",function(){
+                    if(albumID){
+
+                    }
+                });
+
                 choiceContainer.appendChild(thumbnail);
                 setTimeout(function() {
                     thumbnail.style.opacity=1;
@@ -379,8 +404,11 @@ function loadOptions(){
         
             radios.forEach(function(radio) {
                 radio.addEventListener('change', function() {
-                    if (this.checked) {
+                    if (this.checked && this.value!=selectedAlbumID) {
                         submitButton.disabled = false;
+                    }
+                    else{
+                        submitButton.disabled=true;
                     }
                 });
             }); 
@@ -391,7 +419,7 @@ function loadOptions(){
     });
 }
 
-function createThumbnail(albumID,albumName,dateCreated,photoDirectory){
+function createThumbnail(albumID,albumName,dateCreated,photoDirectory,checkedStat=false){
     let label=document.createElement("label");
     label.className="col-12 col-xl-3 col-lg-4 col-md-6 p-2";
     label.style="height:300px;";
@@ -400,6 +428,7 @@ function createThumbnail(albumID,albumName,dateCreated,photoDirectory){
     input.className="radioImage";
     input.name="album",
     input.value=albumID;
+    input.checked=checkedStat;
 
     if(albumID==""){
         input.checked=true;
@@ -428,10 +457,9 @@ function createThumbnail(albumID,albumName,dateCreated,photoDirectory){
     // imageOverlay.appendChild(dateText);
     buttonReplacement.appendChild(image);
     buttonReplacement.appendChild(imageOverlay);
+    
     label.appendChild(input);
     label.appendChild(buttonReplacement);
-
-    
 
     return label;
 }
