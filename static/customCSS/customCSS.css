@@ -397,25 +397,22 @@ div[contenteditable]:empty:before {
     
 }
 
-.radioImage + .radioReplacement > .overlay-selected >h5{
+.radioImage + .radioReplacement > .overlay-selected > div{
     position:relative;
     top:0;
     transition:ease 0.2s;
 }
 
-.radioImage:checked + .radioReplacement > .overlay-selected >h5{
-    opacity:0;
-    top:20px;
+.radioImage:checked + .radioReplacement > .overlay-selected > div{
+    opacity:0 !important;
+    top:20px !important;
     
 }
 
-.radioImage:not(:checked) + .radioReplacement > .overlay-selected{
-    background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.379) 0%, rgba(0, 0, 0, 0.122) 50%);
-    opacity:1;
-}
+
 
 .overlay-selected{
-    background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.379) 0%, rgba(0, 0, 0, 0.122) 50%);
+    background-image: linear-gradient(0deg, rgb(0 0 0 / 64%) 20%, rgba(0, 0, 0, 0.122) 70%);
     opacity:1;
 }
 

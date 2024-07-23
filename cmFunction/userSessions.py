@@ -20,9 +20,8 @@ class cmUserClass():
         if activeUser:
             session['username']=activeUser[0]
             session['logged_in']=True
-            session["userTheme"]=activeUser[2]
+            session['userType']=activeUser[1]
             
-
             userSession=cmSession(activeUser[0])
             userSession.saveSession()
             self.username=username

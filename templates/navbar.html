@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="{{session['userTheme']}}">
+<!-- <html lang="en" data-bs-theme="{{session['userTheme']}}"> -->
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,11 +48,12 @@
             <li>
               <div class="dropdown-item">
             <div class="form-check form-switch">
-              {% if session['userTheme'] == "dark": %}
+              <!-- {% if session['userTheme'] == "dark": %}
                 <input class="form-check-input" type="checkbox" role="switch" id="darkModeSwitch" checked>
               {% else %}
                 <input class="form-check-input" type="checkbox" role="switch" id="darkModeSwitch">
-              {% endif %}              
+              {% endif %} -->
+              <input class="form-check-input" type="checkbox" role="switch" id="darkModeSwitch">          
               <label class="form-check-label" for="darkModeSwitch"><i class="bi bi-moon"></i> Dark mode</label>
             </div>
           </div>
@@ -69,20 +71,44 @@
 </div>
 
 <script>
-  function toggleTheme(){
-  var saveButton = document.getElementById("darkModeSwitch");
-    // Add a click event listener to the button
-    saveButton.addEventListener("click", function(event) {
-      $.ajax({ 
-            url: '/toggleTheme',
-            success: function(response) {
-            document.documentElement.setAttribute('data-bs-theme', response);
-      }
+    function toggleTheme(){
+        var darkModeSwitch = document.getElementById("darkModeSwitch");
+        var theme="light";
+            // Add a click event listener to the button
+            darkModeSwitch.addEventListener("change", function(event) {
+                if(darkModeSwitch.checked){
+                    theme="dark";
+                }
+            // $.ajax({ 
+            //         url: '/toggleTheme',
+            //         success: function(response) {
+            //             document.documentElement.setAttribute('data-bs-theme', response);
+            //         }
+            // });
+
+                localStorage.setItem("theme",theme);
+                document.documentElement.setAttribute('data-bs-theme', theme);
         });
-    });
-  }
+    }
+
+    function setTheme(){
+        var theme=localStorage.getItem("theme");
+        var darkModeSwitch = document.getElementById("darkModeSwitch");
+        document.documentElement.setAttribute('data-bs-theme', localStorage.getItem("theme"));
+        switch(theme){
+            case "dark":
+                darkModeSwitch.checked=true;
+                break;
+            case "light":
+                darkModeSwitch.checked=false;
+                break;
+        }
+    }
+
+
   document.addEventListener('DOMContentLoaded', function() {
-  toggleTheme();
+    setTheme();
+    toggleTheme();
   });
 </script>
 

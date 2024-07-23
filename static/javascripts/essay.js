@@ -374,17 +374,15 @@ function loadOptions(){
         url:"/myalbums/browseGood",
         type:"get",
         success:function(response){
-            response.forEach(option=>{
-                let albumID=option["albumID"];
-                let albumName=option["albumName"];
-                let dateCreated=option["dateCreated"];
-                let photoDirectory=option["photoDirectory"];
+            response.forEach(album=>{
+                let albumID=album["albumID"];
                 let checkedStat=false;
+
                 if(albumID==selectedAlbumID){
                     checkedStat=true;
                 }
 
-                thumbnail=createThumbnail(albumID,albumName,dateCreated,photoDirectory,checkedStat);
+                thumbnail=createThumbnail(album,checkedStat);
 
                 thumbnail.addEventListener("change",function(){
                     if(albumID){
@@ -419,7 +417,7 @@ function loadOptions(){
     });
 }
 
-function createThumbnail(albumID,albumName,dateCreated,photoDirectory,checkedStat=false){
+function createThumbnail(album,checkedStat=false){
     let label=document.createElement("label");
     label.className="col-12 col-xl-3 col-lg-4 col-md-6 p-2";
     label.style="height:300px;";
@@ -427,36 +425,10 @@ function createThumbnail(albumID,albumName,dateCreated,photoDirectory,checkedSta
     input.type="radio";
     input.className="radioImage";
     input.name="album",
-    input.value=albumID;
+    input.value=album["albumID"];
     input.checked=checkedStat;
 
-    if(albumID==""){
-        input.checked=true;
-    }
-
-
-    let buttonReplacement=document.createElement("div");
-    buttonReplacement.className="card border-2 rounded-3 radioReplacement h-100";
-    let image=document.createElement("img");
-    image.className="card-img cover-img";
-    image.src=photoDirectory;
-    let imageOverlay=document.createElement("div");
-    imageOverlay.className="card-img-overlay overlay-selected d-flex align-items-end";
-    let albumTextContainer=document.createElement("div");
-    let title=document.createElement("h5");
-    title.className="text-white";
-    title.innerText=albumName;
-    let dateText=document.createElement("p");
-    dateText.className="text-white opacity-75 m-0";
-    dateText.innerText=dateCreated;
-
-    albumTextContainer.appendChild(title);
-    albumTextContainer.appendChild(dateText);
-    imageOverlay.appendChild(albumTextContainer);
-    // imageOverlay.appendChild(title);
-    // imageOverlay.appendChild(dateText);
-    buttonReplacement.appendChild(image);
-    buttonReplacement.appendChild(imageOverlay);
+    let buttonReplacement=baseAlbum(album)
     
     label.appendChild(input);
     label.appendChild(buttonReplacement);

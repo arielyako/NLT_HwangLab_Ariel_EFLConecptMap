@@ -20,7 +20,7 @@
     <div class="container-xxl" style="margin-top:90px;">
         <div class="row justify-content-lg-start justify-content-center">
             <div class="col col-auto ms-lg-5">
-                <h3 contenteditable="plaintext-only" class="pe-5" id="albumName">
+                <h3 contenteditable="false" class="pe-5" id="albumName">
                     <p class="placeholder-glow">
                         <span class="placeholder col-3"></span>
                         <span class="placeholder col-6"></span>
@@ -102,8 +102,7 @@
         window.onload=function(){
             displayPhoto("photoListContainer","albumName").then(function(){
                 uploadPhoto("photoListContainer");
-            }).catch(function(error) {
-                console.error("Error: ", error);});
+            });
         }
         updateAlbumName();
 

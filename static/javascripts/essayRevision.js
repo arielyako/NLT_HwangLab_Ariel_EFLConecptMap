@@ -849,7 +849,7 @@ function updateViewCount(updateType,number=1){
             viewCountContainer.innerText=number;
             break;
         case "increase":
-            viewcountContainer.innerText=parseInt(viewcountContainer.innerText)+number;
+            viewCountContainer.innerText=parseInt(viewCountContainer.innerText)+number;
     }
 }
 

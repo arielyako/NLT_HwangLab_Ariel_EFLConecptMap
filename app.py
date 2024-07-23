@@ -85,10 +85,10 @@ def home():
     else:
         return render_template("dashboard.html")
 
-@app.route('/toggleTheme',methods=['GET','POST'])
-def toggleTheme():
-    cmUser=cmUserClass()
-    return cmUser._toggleTheme()
+# @app.route('/toggleTheme',methods=['GET','POST'])
+# def toggleTheme():
+#     cmUser=cmUserClass()
+#     return cmUser._toggleTheme()
     
 @app.route("/login",methods=["GET","POST"])
 def login():

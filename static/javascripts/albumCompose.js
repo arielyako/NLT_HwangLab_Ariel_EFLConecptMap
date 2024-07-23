@@ -416,51 +416,57 @@ function createUploader(divID){
 function displayPhoto(container,albumNameContainer){
     var photoViewingWindowBody=document.getElementById(container);
     var albumNameContainer=document.getElementById(albumNameContainer)
-    return $.ajax({
-        url:"/myalbum/loadRawAlbum",
-        type:"POST",
-        success:function(response){
-            photoViewingWindowBody.style.opacity=0;
-            albumNameContainer.innerHTML="";
-            albumNameContainer.innerText=response["albumName"];
-
-            setTimeout(() => {
-                photoViewingWindowBody.innerHTML="";
-                
-                for(var photoID in response.photos){
-                    var photoDirectory = response.photos[photoID]["photoDirectory"];
-                    var photoDescription_byStudent = response.photos[photoID]["photoDescription_byStudent"];
-                    var photoDescription_byModel = response.photos[photoID]["photoDescription_byModel"];
-                    var cover=response.photos[photoID]["cover"];
-                    let photoCard=createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byModel,photoDescription_byStudent,cover);
-                    photoViewingWindowBody.appendChild(photoCard);
-                }
-                mandatoryUploader=createUploader("mandatoryUploader");
-                photoViewingWindowBody.appendChild(mandatoryUploader);
-
-                photoViewingWindowBody.style.opacity=1;
-
-                var numberOfCurrentPhotos=Object.keys(response.photos).length;
-                console.log(response.minPhotos);
-                console.log(numberOfCurrentPhotos<response.minPhotos);
-                if(numberOfCurrentPhotos<response.minPhotos){
-
-                    let photoLeft=response.minPhotos-numberOfCurrentPhotos;
-                    for(let i=0;i<=photoLeft-2;i++){
-                        let uploaderID="additionalUploader"+i;
-                        let additionalUploader=createUploader(uploaderID);
-                        photoViewingWindowBody.appendChild(additionalUploader);
-                        
+    return new Promise((resolve,reject)=>{
+        $.ajax({
+            url:"/myalbum/loadRawAlbum",
+            type:"POST",
+            success:function(response){
+                photoViewingWindowBody.style.opacity=0;
+                albumNameContainer.innerHTML="";
+                albumNameContainer.contentEditable="plaintext-only";
+                albumNameContainer.innerText=response["albumName"];
+    
+                setTimeout(() => {
+                    photoViewingWindowBody.innerHTML="";
+                    
+                    for(var photoID in response.photos){
+                        var photoDirectory = response.photos[photoID]["photoDirectory"];
+                        var photoDescription_byStudent = response.photos[photoID]["photoDescription_byStudent"];
+                        var photoDescription_byModel = response.photos[photoID]["photoDescription_byModel"];
+                        var cover=response.photos[photoID]["cover"];
+                        let photoCard=createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byModel,photoDescription_byStudent,cover);
+                        photoViewingWindowBody.appendChild(photoCard);
                     }
+                    var mandatoryUploader=createUploader("mandatoryUploader");
+                    photoViewingWindowBody.appendChild(mandatoryUploader);
+    
+                    photoViewingWindowBody.style.opacity=1;
+    
+                    var numberOfCurrentPhotos=Object.keys(response.photos).length;
+                    console.log(response.minPhotos);
+                    console.log(numberOfCurrentPhotos<response.minPhotos);
+                    if(numberOfCurrentPhotos<response.minPhotos){
+    
+                        let photoLeft=response.minPhotos-numberOfCurrentPhotos;
+                        for(let i=0;i<=photoLeft-2;i++){
+                            let uploaderID="additionalUploader"+i;
+                            let additionalUploader=createUploader(uploaderID);
+                            photoViewingWindowBody.appendChild(additionalUploader);
+                            
+                        }
+                    }
+
+                    resolve();
+                },200);
                 
-            }},200);
-            
-            
-        },
-        error:function(){
-            notify("fail to load album. Please contact the teacher");
-        }
-    })
+                
+            },
+            error:function(){
+                notify("fail to load album. Please contact the teacher");
+                reject();
+            }
+        })
+    }) 
 }
 
 function uploadPhoto(container){
@@ -476,7 +482,7 @@ function uploadPhoto(container){
     var cancelUploadButton=document.getElementById("cancelUploadButton")
     var closeButtonUploadWindow=document.getElementById("closeButtonUploadWindow");
 
-    photoUploadButton.addEventListener("click", function(event) {
+    photoUploadButton.addEventListener("click", function() {
         //some function
         var photoFile = document.getElementById('photoFileUpload').files[0];
         var formData = new FormData();

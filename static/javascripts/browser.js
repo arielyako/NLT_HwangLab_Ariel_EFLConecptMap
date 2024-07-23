@@ -39,7 +39,7 @@ var globalResponse=null;
 
 // };
 
-function createNewEssayCard(urlForNew){
+function createNewEssayCard(loadingMessage){
     var outerDiv = document.createElement("div");
     outerDiv.className = "col-xl-3 col-lg-4 col-md-6 col-sm-12 d-none d-md-block";
     // Create a new div element
@@ -68,16 +68,7 @@ function createNewEssayCard(urlForNew){
     outerDiv.appendChild(newDiv);
 
     outerDiv.addEventListener("click",function(){
-        $.ajax({
-            url:urlForNew,
-            type:"GET",
-            success:function(response){
-                window.location.replace(response);
-            },
-            error:function(){
-
-            }
-        })
+        itemClickAction("new",null,loadingMessage);
     });
 
     //create button for smaller breakpoints
@@ -85,6 +76,10 @@ function createNewEssayCard(urlForNew){
     var addButton=document.createElement("button");
     addButton.className="d-md-none position-fixed bottom-0 start-50 translate-middle-x btn btn-primary mb-3 mx-auto shadow";
     addButton.innerHTML=`<i class="bi bi-plus-square-dotted"></i> new`;
+
+    addButton.addEventListener("click",function(){
+        itemClickAction("new",null,loadingMessage);
+    })
 
     document.body.appendChild(addButton);
 
@@ -104,22 +99,26 @@ function baseAlbum(album){
     image.className="card-img cover-img";
     image.src=photoDirectory;
     let imageOverlay=document.createElement("div");
-    imageOverlay.className="card-img-overlay overlay-selected d-flex align-items-end";
+    imageOverlay.className="card-img-overlay overlay-selected d-flex align-items-end ";
     let albumTextContainer=document.createElement("div");
     let title=document.createElement("h5");
-    title.className="text-white";
+    title.className="text-white overflow-hidden";
+    title.style.maxHeight="2.7lh";
+    title.style.textOverflow="ellipsis";
     title.innerText=albumName;
     let dateText=document.createElement("p");
     dateText.className="text-white opacity-75 m-0";
     dateText.innerText=dateCreated;
 
     albumTextContainer.appendChild(title);
+
     albumTextContainer.appendChild(dateText);
     imageOverlay.appendChild(albumTextContainer);
     // imageOverlay.appendChild(title);
     // imageOverlay.appendChild(dateText);
     buttonReplacement.appendChild(image);
     buttonReplacement.appendChild(imageOverlay);
+    buttonReplacement.title=albumName;
 
     return buttonReplacement;
 }
@@ -442,6 +441,11 @@ function createEssayLink(cardData,url=null,specialURL=null){
 }
 
 function renderEssayList(browserContainer,items,restrictions,allowAddNew){
+    var loadingMessage={
+        1:"loading essay",
+        2:"this might take a while. Please be patient"
+    }
+
     var path = window.location.pathname;
     var pathSegments = path.split('/'); 
 
@@ -452,7 +456,7 @@ function renderEssayList(browserContainer,items,restrictions,allowAddNew){
     var mainPath = pathSegments.join('/');
 
     if(allowAddNew){
-        browserContainer.appendChild(createNewEssayCard(mainPath+"/new"));
+        browserContainer.appendChild(createNewEssayCard(loadingMessage));
     }
 
     for(let essay of items){
@@ -460,17 +464,8 @@ function renderEssayList(browserContainer,items,restrictions,allowAddNew){
         let essayCard=createEssayCard(essay);
         essayCard.addEventListener("click",function(){
             if(restrictions==null || !restrictions.includes(essay["essayStatus"])){
-                $.ajax({
-                    url:mainPath+"/load",
-                    type:"POST",
-                    data:{"essayID":essay["essayID"]},
-                    success:function(response){
-                        window.location.replace(response);
-                    },
-                    error:function(){
-
-                    }
-                });
+                let dataToFlask={"essayID":essay["essayID"]};
+                itemClickAction("load",dataToFlask,loadingMessage);
             }
             else{
                 notify("Restricted action. Maybe you should access this in other activities.");
@@ -482,17 +477,13 @@ function renderEssayList(browserContainer,items,restrictions,allowAddNew){
 }
 
 function renderAlbumList(browserContainer,items,restrictions,allowAddNew){
-    var path = window.location.pathname;
-    var pathSegments = path.split('/'); 
-
-    if (pathSegments[pathSegments.length - 1] !== "") {
-        pathSegments.pop();
+    var loadingMessage={
+        1:"loading AI model",
+        2:"this might take a while. Please be patient"
     }
 
-    var mainPath = pathSegments.join('/');
-
     if(allowAddNew){
-        browserContainer.appendChild(createNewEssayCard(mainPath+"/new"));
+        browserContainer.appendChild(createNewEssayCard(loadingMessage));
     }
 
     for(let album of items){
@@ -501,26 +492,9 @@ function renderAlbumList(browserContainer,items,restrictions,allowAddNew){
         albumCard.addEventListener("click",function(){
             
             if(restrictions==null){
-                var loadingModal=createLoadingModal();
-                document.body.append(loadingModal);
-
-                var bsLoadingModal=new bootstrap.Modal(loadingModal);
-                bsLoadingModal.show();
-                $.ajax({
-                    url:mainPath+"/load",
-                    type:"POST",
-                    data:{"albumID":album["albumID"]},
-                    success:function(response){
-                        bsLoadingModal.hide();
-                        loadingModal.remove();
-                        setTimeout(function(){
-                            window.location.replace(response);
-                        },200);
-                    },
-                    error:function(){
-
-                    }
-                });
+                let dataToFlask={"albumID":album["albumID"]}
+                
+                itemClickAction("load",dataToFlask,loadingMessage);
             }
             else{
                 notify("Restricted action. Maybe you should access this in other activities.");
@@ -531,27 +505,48 @@ function renderAlbumList(browserContainer,items,restrictions,allowAddNew){
     }
 }
 
-function itemClickAction(){
-    var loadingModal=createLoadingModal();
+function itemClickAction(actionType,dataToFlask,loadingMessage){
+    //search the main path
+    var path = window.location.pathname;
+    var pathSegments = path.split('/'); 
+
+    if (pathSegments[pathSegments.length - 1] !== "") {
+        pathSegments.pop();
+    }
+
+    var mainPath = pathSegments.join('/');
+
+    var loadingModal=createLoadingModal(loadingMessage);
     document.body.append(loadingModal);
 
-    var bsLoadingModal=new bootstrap.Modal(loadingModal);
-    bsLoadingModal.show();
-    $.ajax({
-        url:mainPath+"/load",
-        type:"POST",
-        data:{"albumID":album["albumID"]},
-        success:function(response){
-            bsLoadingModal.hide();
-            loadingModal.remove();
-            setTimeout(function(){
-                window.location.replace(response);
-            },200);
-        },
-        error:function(){
+    var APIMethod={
+        "new":"GET",
+        "load":"POST"
+    }
 
-        }
+    var bsLoadingModal = new bootstrap.Modal(loadingModal);
+    $(loadingModal).on('shown.bs.modal', function(e) {
+        $.ajax({
+            url: mainPath + "/" + actionType,
+            type: APIMethod[actionType],
+            data: dataToFlask,
+            success: function(response) {
+                bsLoadingModal.hide();
+                $(loadingModal).on('hidden.bs.modal', function(e) {
+                    loadingModal.remove();
+                    notify("loading successful, redirecting now...");
+                    setTimeout(function() {
+                        
+                        window.location.assign(response);
+                    }, 10);
+                });
+            },
+            error: function() {
+                // handle error
+            }
+        });
     });
+    bsLoadingModal.show();
 }
 
 function renderEmptyBrowser(browserContainer,allowAdNew){
@@ -588,9 +583,9 @@ function renderEmptyBrowser(browserContainer,allowAdNew){
         p2.appendChild(newButton);
 
         let span= document.createElement("span")
-        span.innerText="to add new"
-        span.className="p-2"
-        p2.appendChild(span)
+        span.innerText="to add new";
+        span.className="p-2";
+        p2.appendChild(span);
         newButton.addEventListener("click",function(){
             $.ajax({
                 url:mainPath+"/new",
@@ -769,7 +764,7 @@ function browseRecommendedPeerEssay(container){
     })
 }
 
-function createLoadingModal() {
+function createLoadingModal(loadingMessage) {
     // Create the main modal div
     var modalDiv = document.createElement("div");
     modalDiv.className = "modal fade";
@@ -810,12 +805,12 @@ function createLoadingModal() {
     // Create the paragraph elements
     var p1 = document.createElement("p");
     p1.className = "fs-4";
-    p1.innerText = "loading AI model...";
+    p1.innerText = loadingMessage[1];
     bodyDiv.appendChild(p1);
 
     var p2 = document.createElement("p");
     p2.className = "fs-6 text-body-secondary";
-    p2.innerText = "This might take a very long time. Be patient. Thank you";
+    p2.innerText = loadingMessage[2];
     bodyDiv.appendChild(p2);
 
     // Return the main modal div
