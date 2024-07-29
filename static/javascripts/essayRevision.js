@@ -113,12 +113,13 @@ function renderNotesHandler(noteContainer,workedNoteSection,workedNoteSectionClo
     for(let noteID in AINotes){
         noteContainer.appendChild(AINotes[noteID]);
     }
+    if(Object.keys(FreeNotes).length>0){
+        noteContainer.appendChild(FreeNoteHeader.cloneNode(true));
 
-    noteContainer.appendChild(FreeNoteHeader.cloneNode(true));
-
-    // noteInputCloner(FreeNotes,"FreeNotes");
-    for(let noteID in FreeNotes){
-        noteContainer.appendChild(FreeNotes[noteID]);
+        // noteInputCloner(FreeNotes,"FreeNotes");
+        for(let noteID in FreeNotes){
+            noteContainer.appendChild(FreeNotes[noteID]);
+        }
     }
 }
 
@@ -325,6 +326,11 @@ function loadNotes(
     smartNotes,
     containers=["note-pane","note-pane-mob"]
 ){
+    //empty the note contents
+    workedNoteContent={};
+    workedNoteContentClones={};
+
+    //prepare for clone container
     containers.forEach(function(container){
         workedNoteContentClones[container]={};
     });
@@ -349,6 +355,7 @@ function loadNotes(
 
         let subsection1=createNoteHeader("AI Notes");
         allNodes["content"]["AINoteHeader"]=subsection1;
+
         let subsection2=createNoteHeader("Free Notes");
         allNodes["content"]["FreeNoteHeader"]=subsection2;
         
@@ -356,9 +363,9 @@ function loadNotes(
         allNodes["content"]["FreeNotes"]={}
 
         containers.forEach(function(container){
-            allNodesClone[container]={}
-            allNodesClone[container]["AINotes"]={};
-            allNodesClone[container]["FreeNotes"]={};
+            allNodesClone[container]={"AINotes":{},"FreeNotes":{}}
+            // allNodesClone[container]["AINotes"]={};
+            // allNodesClone[container]["FreeNotes"]={};
         });
 
         function noteloadHandler(noteID,noteContents,checkStatus,noteType){
@@ -369,14 +376,17 @@ function loadNotes(
                 noteType=noteType
             );
 
+            //append the master note node
             allNodes["content"][noteType][noteID]=note;
             let inputOfNote=note.childNodes[0].childNodes[0];
 
+            //clone the master note to each container
             containers.forEach(function(container){
                 allNodesClone[container][noteType][noteID]=note.cloneNode(true);
                 let noteClone=allNodesClone[container][noteType][noteID]
                 let inputOfNoteClone=noteClone.childNodes[0].childNodes[0];
 
+                //mimics the change action of one container to other containers and master
                 inputOfNoteClone.addEventListener("change",function(){
                     haveUnsaved=true;
                     inputOfNote.checked=inputOfNoteClone.checked;

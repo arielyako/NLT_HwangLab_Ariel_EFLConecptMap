@@ -1,11 +1,29 @@
 function createAINote(question){
     let questionID=question["questionID"];
     let interactionContainer=document.createElement("div");
-    interactionContainer.className="p-3 rounded-3 mb-2 bg-body-tertiary glow-border"
-    interactionContainer.innerText=question["question"]
+    interactionContainer.className="p-3 rounded-4 mb-2 bg-body glow-border bg-highliter shadow";
+
+    let questionSpan=document.createElement("span");
+    
+    questionSpan.innerText="Question";
+
+    let answerSpan=document.createElement("span");
+    answerSpan.innerText="Answer";
+
+    let responseSpan=document.createElement("span");
+    responseSpan.innerText="Response";
+
+    questionSpan.className=responseSpan.className=answerSpan.className="text-secondary fw-lighter";
+
+    let questionP=document.createElement("p");
+    questionP.innerText=question["question"];
+
+    interactionContainer.appendChild(questionSpan);
+    interactionContainer.appendChild(questionP);
+
     //create the textarea
     let textButtonContainer=document.createElement("div");
-    textButtonContainer.className="d-flex align-items-end"
+    textButtonContainer.className="d-flex align-items-end mb-3"
     let textArea=document.createElement("div");
     textArea.contentEditable="plaintext-only"
     textArea.setAttribute("placeholder","write your answer here...");
@@ -20,6 +38,9 @@ function createAINote(question){
 
     let response=document.createElement("div"); response.className="mx-2 my-2";
 
+    let responseP=document.createElement("p");
+
+
     textArea.addEventListener("input",function(){
         if(textArea.innerText.trim()!==currentAnswer&textArea.innerText.trim() !== ""){
             sendButton.disabled=false;
@@ -32,74 +53,109 @@ function createAINote(question){
     textArea.addEventListener('keydown', function(event) {
         if (event.key === 'Enter'&&!event.shiftKey) {
             event.preventDefault(); // prevent the default action (new line)
-            sendAINoteAnswer(textArea, currentAnswer,questionID, response, sendButton).then(function(result) {
+            sendAINoteAnswer(textArea, currentAnswer,questionID, interactionContainer, responseSpan,responseP, sendButton).then(function(result) {
                 currentAnswer = result;
             });
         }
     });
 
     sendButton.addEventListener("click", function() {
-        sendAINoteAnswer(textArea, currentAnswer,questionID, response, sendButton).then(function(result) {
+        sendAINoteAnswer(textArea, currentAnswer,questionID, interactionContainer, responseSpan,responseP, sendButton).then(function(result) {
             currentAnswer = result;
         }); 
     });
     
-
+    interactionContainer.appendChild(answerSpan);
     textButtonContainer.appendChild(textArea);
     textButtonContainer.appendChild(sendButton);
     interactionContainer.appendChild(textButtonContainer);
-    interactionContainer.appendChild(response);
+    // interactionContainer.appendChild(response);
+    if(question["resonse"]!==null&&question["response"].trim()!==""){
+        interactionContainer.appendChild(responseSpan);
+        responseP.innerText=question["resonse"];
+        interactionContainer.appendChild(responseP)
+    }
     return interactionContainer
 }
 
-function createFreeNote(idx,value){
+function addList(placeholderLi=false,listContent=null){
+    var li=document.createElement("li");
+    li.setAttribute("contenteditable",true);
+    li.className="freeNoteItem mb-2"
+
+    if(placeholderLi==true){
+        li.setAttribute("placeholder","what concept you want to include? what do you want to explain about that?")
+    }
+
+    li.textContent=listContent;
+    // li.addEventListener("keydown",function(e){
+    //     if(e.key==="Enter"){
+    //         e.preventDefault();
+    //         let nextP=addParagraph(placeholderP=false,paragraphContent=null);
+    //         li.parentElement.appendChild(nextP);
+    //         nextP.focus();
+    //     }
+    // });
+
+    return li
+}
+
+function createFreeNote(idx,sectionID,value){
     let freeNoteContainer=document.createElement("div");
-    freeNoteContainer.className="border pt-3 pb-1 mb-3 rounded-3 text-break d-flex flex-column glow-border";
+    freeNoteContainer.className="pt-3 pb-1 mb-3 rounded-4 text-break d-flex flex-column glow-border p-2 shadow bg-highliter";
 
 
-    let editableDiv = document.createElement("ul");
+    let editableDiv = document.createElement("div");
+    editableDiv.className="mb-3 ps-2";
     editableDiv.style="min-height:100px; outline:0px solid transparent;";
-    editableDiv.contentEditable = "true";
-    editableDiv.setAttribute("placeholder", "Start to write your note here...");
+    editableDiv.contentEditable = "plaintext-only";
     editableDiv.id="noteContent"+idx;
     
     if(value){
-        editableDiv.innerHTML = value;
+        value.forEach(item=>{
+            editableDiv.appendChild(addList(false,item));
+        })
     }
-    else{
-        let li=document.createElement("li")
-        li.innerText="what concept you want to include? what do you want to explain about that?"
-        editableDiv.appendChild(li)
-    }
+
+    editableDiv.appendChild(addList(true,null));
+
 
     let sendButton=document.createElement("button");
     sendButton.className="btn btn-primary rounded-pill ms-auto me-2 mb-1";
     sendButton.innerHTML=`<i class="bi bi-floppy-fill"></i> save`;
 
     sendButton.addEventListener("click",function(){
-        let freeNoteContent=editableDiv.innerHTML;
-        sendFreeNote(freeNoteContent,sendButton);
+        let freeNoteContent=editableDiv.children;
+        sendFreeNote(sectionID,freeNoteContent,sendButton);
     })
 
+    editableDiv.addEventListener("focusout",function(){
+        let freeNoteContent=editableDiv.children;
+        console.log(freeNoteContent);
+        if(freeNoteContent[freeNoteContent.length-1].innerText!==null&&freeNoteContent[freeNoteContent.length-1].innerText.trim()!==""){
+            editableDiv.appendChild(addList(true,null));
+        }
+    });
+
     //text only paste
-    editableDiv.addEventListener("paste", function(e) {
-        // cancel paste
-        e.preventDefault();
-        // get text representation of clipboard
-        var text = (e.originalEvent || e).clipboardData.getData('text/plain');
-        // insert text manually
-        document.execCommand("insertHTML", false, text);
-    });
+    // editableDiv.addEventListener("paste", function(e) {
+    //     // cancel paste
+    //     e.preventDefault();
+    //     // get text representation of clipboard
+    //     var text = (e.originalEvent || e).clipboardData.getData('text/plain');
+    //     // insert text manually
+    //     document.execCommand("insertHTML", false, text);
+    // });
 
-    let observer = new MutationObserver(function(mutations) {
-        mutations.forEach(function(mutation) {
-            if (!editableDiv.hasChildNodes()) {
-                editableDiv.appendChild(document.createElement("li"));
-            }
-        });
-    });
+    // let observer = new MutationObserver(function(mutations) {
+    //     mutations.forEach(function(mutation) {
+    //         if (!editableDiv.hasChildNodes()) {
+    //             editableDiv.appendChild(document.createElement("li"));
+    //         }
+    //     });
+    // });
 
-    observer.observe(editableDiv, { childList: true });
+    // observer.observe(editableDiv, { childList: true });
 
     freeNoteContainer.appendChild(editableDiv);
     freeNoteContainer.appendChild(sendButton);
@@ -107,10 +163,23 @@ function createFreeNote(idx,value){
     return freeNoteContainer;
 }
 
-function sendAINoteAnswer(textArea,currentAnswer,questionID,response,sendButton){
+function sendAINoteAnswer(textArea,currentAnswer,questionID,interactionContainer, responseSpan,responseP,sendButton){
     let answer=textArea.innerText.trim()
     if(answer!== ""&answer!==currentAnswer){
-        response.innerHTML=`<div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div>`;
+        
+        if(responseSpan.parentNode==interactionContainer){
+            interactionContainer.removeChild(responseSpan);
+        }
+        if(responseP.parentNode==interactionContainer){
+            interactionContainer.removeChild(responseP);
+        }
+
+        let responseLoading=document.createElement("div");
+        responseLoading.className="d-flex align-items-center justify-content-center";
+        responseLoading.innerHTML=`<div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div>`;
+        interactionContainer.appendChild(responseLoading);
+
+
         sendButton.disabled=true;
         textArea.contentEditable=false;
         return new Promise((resolve, reject) => {$.ajax({
@@ -118,7 +187,10 @@ function sendAINoteAnswer(textArea,currentAnswer,questionID,response,sendButton)
             method:"post",
             data:{"answer":answer,"questionID":questionID},
             success:function(reply){
-                response.innerText=reply["response"];
+                responseLoading.remove();
+                interactionContainer.appendChild(responseSpan);
+                responseP.innerText=reply["response"];
+                interactionContainer.appendChild(responseP);
                 textArea.contentEditable="plaintext-only";
                 resolve(answer); //update the stored answer to the current answer
             },
@@ -143,27 +215,36 @@ function sendAINoteAnswer(textArea,currentAnswer,questionID,response,sendButton)
     
 }
 
-function sendFreeNote(freeNoteContent,sendButton){
+function sendFreeNote(sectionID,freeNoteContent,sendButton){
     sendButton.disabled=true;
     sendButton.innerHTML=`<div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Loading...</span></div>`;
-    console.log(freeNoteContent);
+    var freeNoteContentText=[];
+    for(let listItem of freeNoteContent){
+        if(listItem!==null&&listItem.innerText.trim()!==""){
+            freeNoteContentText.push(listItem.innerText);
+        }
+    }
+    freeNoteContentText=JSON.stringify(freeNoteContentText);
     $.ajax({
         url:"/smartNote/saveFreenote",
         method:"post",
-        data:{"freeNoteContent":freeNoteContent},
+        data:{"sectionID":sectionID,"freeNoteContent":freeNoteContentText},
         success:function(){
             notify("saved!")
+            
+        },
+        error:function(jqXHR){   
+            notify("error: "+jqXHR.responseText+". Please contact the teacher about this");
+        },
+        complete:function(){
             sendButton.disabled=false;
             sendButton.innerHTML=`<i class="bi bi-floppy-fill"></i> save`;
-        },
-        error:function(){
-
         }
 
-    })
+    });
 }
 
-function loadNote() {
+function loadNote(){
     $.ajax({
         url:"/ConceptMapInteractionAI/loadNote",
         method:"GET",
@@ -172,19 +253,19 @@ function loadNote() {
             // let entries = Object.entries(obj);
             // let note = new Map(entries);
 
-            console.log(note)
+            console.log(note);
             let container = document.getElementById("freeNoteContainer_note");
             container.innerHTML=""
             // Create a new div element for the accordion
             let accordion = document.createElement("div");
-            accordion.className = "accordion";
+            accordion.className = "accordion rounded-4";
             accordion.id = "smartNote";
 
-            let idx=0
-            note.forEach((section)=>{
+            let idx=0;
+            for(let sectionID in note){
                     // Create a new div for the accordion item
                     let accordionItem = document.createElement("div");
-                    accordionItem.className = "accordion-item";
+                    accordionItem.className = "accordion-item border-0";
 
                     // Create the accordion header
                     let accordionHeader = document.createElement("h2");
@@ -199,7 +280,7 @@ function loadNote() {
                     button.dataset.bsTarget = "#collapse" + idx;
                     button.setAttribute("aria-expanded", "false");
                     button.setAttribute("aria-controls", "collapse" + idx);
-                    button.textContent = section["subtitle"];
+                    button.textContent = note[sectionID]["subtitle"];
                     
                     // Append the button to the accordion header
                     accordionHeader.appendChild(button);
@@ -225,7 +306,7 @@ function loadNote() {
                     accordionBody.appendChild(AIheader);
 
                     //create the form
-                    section["question"].forEach((question)=>{
+                    note[sectionID]["question"].forEach((question)=>{
                         let interactionContainer=createAINote(question)
                         accordionBody.appendChild(interactionContainer);
                     }
@@ -257,7 +338,7 @@ function loadNote() {
                     //     document.execCommand("insertHTML", false, text);
                     // });
                     // editableDiv.appendChild(document.createElement("li"))
-                    editableDiv=createFreeNote(idx,section["freeNote"]);
+                    editableDiv=createFreeNote(idx,sectionID,note[sectionID]["freeNote"]);
                     // Append the editable div to the accordion body
                     
                     accordionBody.appendChild(freeNoteHeader);
@@ -274,11 +355,11 @@ function loadNote() {
                     container.appendChild(accordion);
                     idx++;
                 }
-            );
+
             notify("note loaded");
         }
+    });
+}
 
             // Iterate over each header in the sampleHeader array
-    });
     
-}

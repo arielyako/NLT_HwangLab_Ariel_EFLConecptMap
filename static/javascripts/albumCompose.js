@@ -589,15 +589,24 @@ function updateAlbumName1(){
 function updateAlbumName(){
     //setup before functions
     var albumNameContainer=document.getElementById("albumName");
+    var currentAlbumName=albumNameContainer.innerText;
+
+    albumNameContainer.addEventListener("focus",function(){
+        currentAlbumName=albumNameContainer.innerText;
+    })
 
     albumNameContainer.addEventListener("focusout",function(){
-        doneTyping();
+        if(albumNameContainer.innerText!==currentAlbumName){
+            doneTyping();
+        }
     });
 
     albumNameContainer.addEventListener("keydown",function(e){
         if (e.key == "Enter") {  // If the key pressed was the Enter key
             e.preventDefault();  // Prevent the default action
-            doneTyping();
+            if(albumNameContainer.innerText!==currentAlbumName){
+                doneTyping();
+            }
         }
     });
 

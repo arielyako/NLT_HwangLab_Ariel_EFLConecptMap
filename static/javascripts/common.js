@@ -21,3 +21,54 @@ function notify(message,background="bg-body-tertiary",autoHide=true){
     return notificationToast;
 }
 
+function toggleTheme(){
+    var darkModeSwitch = document.getElementById("darkModeSwitch");
+    var theme="light";
+        // Add a click event listener to the button
+        darkModeSwitch.addEventListener("change", function(event) {
+            if(darkModeSwitch.checked){
+                theme="dark";
+            }
+            else{
+                theme="light";
+            }
+
+            localStorage.setItem("theme",theme);
+            document.documentElement.setAttribute('data-bs-theme', theme);
+            console.log(theme);
+    });
+}
+
+function setTheme(){
+    //assign the theme from local storage
+    var theme=localStorage.getItem("theme");
+
+    //if they can't find a theme being set
+    if(theme==null){
+        //set to default by user
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            theme="dark";
+        }
+        else{
+            theme="light";
+        }
+    }
+
+    //match the theme switcher
+    var darkModeSwitch = document.getElementById("darkModeSwitch");
+    document.documentElement.setAttribute('data-bs-theme', theme);
+    switch(theme){
+        case "dark":
+            darkModeSwitch.checked=true;
+            break;
+        case "light":
+            darkModeSwitch.checked=false;
+            break;
+    }
+}
+
+function getRealName(container){
+    var realNameContainer=document.getElementById(container);
+    var realName=localStorage.getItem("realName");
+    realNameContainer.innerText=realName;
+}

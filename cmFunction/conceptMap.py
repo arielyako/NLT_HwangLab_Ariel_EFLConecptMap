@@ -63,12 +63,12 @@ class conceptMapClass:
         # print(prompt)
 
         client = OpenAI(
-        base_url = configFile.nvidiaConfig["baseURL"],
-        api_key = configFile.nvidiaConfig["nvidiaKey"]
+        base_url = configFile.LLMConfig["baseURL"],
+        api_key = configFile.LLMConfig["APIKey"]
         )
 
         completion = client.chat.completions.create(
-        model="meta/llama3-70b-instruct",
+        model=configFile.LLMConfig["model"],
         messages=[{"role":"user","content":prompt}],
         temperature=0.00,
         top_p=1,
@@ -199,12 +199,12 @@ make sure the JSON properties is enclosed in double quotes"""
         # print(prompt)
 
         client = OpenAI(
-        base_url = configFile.nvidiaConfig["baseURL"],
-        api_key = configFile.nvidiaConfig["nvidiaKey"]
+        base_url = configFile.LLMConfig["baseURL"],
+        api_key = configFile.LLMConfig["APIKey"]
         )
 
         completion = client.chat.completions.create(
-        model="meta/llama3-70b-instruct",
+        model=configFile.LLMConfig["model"],
         messages=[{"role":"user","content":prompt}],
         temperature=0.5,
         top_p=1,

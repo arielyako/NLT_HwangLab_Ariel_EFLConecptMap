@@ -1,50 +1,49 @@
 from flask_mysqldb import MySQL
 import time
-from flask import Flask, render_template, request, session, redirect, url_for, current_app
+from flask import Flask,jsonify, Response, render_template, request, session, redirect, url_for, current_app
 import cmFunction.essay as essay
 from MySQLdb._exceptions import OperationalError
 
 class cmUserClass():
     def __init__(self):
-        # self.username=username
-        # self.app=app
+        if "username" in session:
+            self.username=session["username"]
+        else:
+            self.username=None
+
         self.mysql=current_app.config['database']
 
     def _login(self,username):
-        
-        cur=self.mysql.connection.cursor()
-        cur.execute(f"select * from CMuser where username = '{username}'")
+        try:
+            cur=current_app.config['database'].connection.cursor()
+            cur.execute(f"select * from CMuser where username = '{username}'")
+            activeUser=cur.fetchone()
+            cur.close()
+
+            if activeUser:
+                session['username']=activeUser[0]
+                session['logged_in']=True
+                session['userType']=activeUser[1]
+                
+                self.username=username
+                return jsonify({"loggedIn":True,"realName":activeUser[2]})
+            else:
+                return jsonify({"loggedIn":False})
+        except Exception as e:
+            print(e)
+            return str(e),500
+
+    def _getUserRealName(self):
+        cur=current_app.config['database'].cursor()
+        cur.execute(f"select realName from cmuser where username = '{self.username}'")
         activeUser=cur.fetchone()
         cur.close()
-
-        if activeUser:
-            session['username']=activeUser[0]
-            session['logged_in']=True
-            session['userType']=activeUser[1]
-            
-            userSession=cmSession(activeUser[0])
-            userSession.saveSession()
-            self.username=username
 
 
     def _logout(self):
         session.pop("username",None)
         session['logged_in']=False
         session.clear()
-    
-    def _toggleTheme(self):
-            if session["userTheme"]=="dark":
-                session["userTheme"]="light"
-            else:
-                session["userTheme"]="dark"
-            try:
-                cur=self.mysql.connection.cursor()
-                cur.execute(f"update CMuser set userTheme=%s where username=%s",(session["userTheme"],session['username']))
-                self.mysql.connection.commit()
-                cur.close()
-            except OperationalError as e:
-                print("error: "+str(e))
-            return session["userTheme"]
          
 
 class cmSession():

@@ -130,7 +130,7 @@
                     </div> -->
 
                     <!-- free note pane -->
-                    <div class="tab-pane fade" id="notePane" role="tabpanel" aria-labelledby="notesButton" tabindex="0">
+                    <div class="tab-pane fade p-0" id="notePane" role="tabpanel" aria-labelledby="notesButton" tabindex="0">
                         <div class="overflow-auto d-flex flex-column AIInteraction-paneGroup" id="freeNoteContainer">
                             <div class="overflow-auto" id="freeNoteContainer_note">
                                 {%for a in range(7)%}<p class="placeholder-glow">
@@ -236,14 +236,14 @@
         async function sequentialRun() {
     try {
         // Simulate a longer running time for Function 1
-        const response1 = await new Promise(resolve => setTimeout(() => resolve(loadExpertEssay()), 2000));
+        const response1 = await new Promise(resolve => resolve(loadExpertEssay()));
         console.log('Function 1 success:', response1);
 
         // Run Function 2 and Function 3 simultaneously with different timeouts
-        const response2 = await new Promise(resolve => setTimeout(() => resolve(loadExpertConceptMap()), 1000));
+        const response2 = await new Promise(resolve => resolve(loadExpertConceptMap()));
         console.log('Function 2 success:', response2);
 
-        const response3 = await new Promise(resolve => setTimeout(() => resolve(loadNote()), 1000));
+        const response3 = await new Promise(resolve => resolve(loadNote()));
         console.log('Function 3 success:', response3);  
     } catch (error) {
         console.error('An operation failed:', error);

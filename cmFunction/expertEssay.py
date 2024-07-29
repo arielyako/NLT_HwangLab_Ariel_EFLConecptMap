@@ -36,7 +36,6 @@ class cmExpertEssayClass:
             self.referenceEssay=None
 
         self.mysql=current_app.config['database']
-        self.llm = ChatOpenAI(openai_api_key=configFile.openAIConfig["openAIKey"],temperature=0,model="gpt-4")
 
     def _generateExpertEssay_llama3(self):
         essayTopic=self.referenceEssay.essayTitle
@@ -58,12 +57,12 @@ please create the essay with this JSON format: {jsonFormat}
 note that the essay should consist at least 5 paragraphs. You need to think the content between introduction and conclusion."""
         
         client = OpenAI(
-        base_url = configFile.nvidiaConfig["baseURL"],
-        api_key = configFile.nvidiaConfig["nvidiaKey"]
+        base_url = configFile.LLMConfig["baseURL"],
+        api_key = configFile.LLMConfig["APIKey"]
         )
 
         completion = client.chat.completions.create(
-            model="meta/llama3-70b-instruct",
+            model=configFile.LLMConfig["model"],
             messages=[{"role":"user","content":prompt}],
             temperature=0.6,
             top_p=1,
@@ -90,7 +89,7 @@ note that the essay should consist at least 5 paragraphs. You need to think the 
 
         return subtitles,info,expertEssayContent
 
-    def _generateExpertEssay(self):
+    def _generateExpertEssay_langChain(self):
     
         essayTopic=self.referenceEssay.essayTitle
         pictureContext=[]
@@ -128,8 +127,8 @@ note that the essay should consist at least 5 paragraphs. You need to think the 
         and include the vocabularies mentioned in that context"""
         
         
-        chain1 = LLMChain(llm=self.llm, prompt=ChatPromptTemplate.from_template(structurePromptTemplate),output_key="structure")
-        chain2 = LLMChain(llm=self.llm, prompt=ChatPromptTemplate.from_template(expertEssayTemplate),output_key="expertEssay")
+        chain1 = LLMChain(llm=ChatOpenAI(openai_api_key=configFile.LLMConfig["APIKey"],temperature=0,model=configFile.LLMConfig["model"]), prompt=ChatPromptTemplate.from_template(structurePromptTemplate),output_key="structure")
+        chain2 = LLMChain(llm=ChatOpenAI(openai_api_key=configFile.LLMConfig["APIKey"],temperature=0,model=configFile.LLMConfig["model"]), prompt=ChatPromptTemplate.from_template(expertEssayTemplate),output_key="expertEssay")
         
         inputToGPT = {"topic":essayTopic,"context":pictureContext}
         allChain=SequentialChain(chains=[chain1,chain2],input_variables=["topic","context"],output_variables=["structure","expertEssay"])

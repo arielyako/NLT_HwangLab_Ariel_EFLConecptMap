@@ -8,16 +8,20 @@ databaseConfiguration={
 'database':''
 }
 
-#openAI configuration
-openAIConfig={
-    "openAIKey":""
+LLMConfig_depo={
+    "openAI":{
+        "APIKey":"",
+        "baseURL":"https://api.openai.com/v1",
+        "model":"gpt-4o"
+    },
+    "nvidia":{
+        "APIKey":"",
+        "baseURL":"https://integrate.api.nvidia.com/v1",
+        "model":"meta/llama3-70b-instruct"
+    }
 }
 
-nvidiaConfig={
-    # "nvidiaKey":"",
-    "nvidiaKey":"",
-    "baseURL":""
-}
+LLMConfig=LLMConfig_depo["nvidia"]
 
 fileStorageConfig={
     "rootFolder":"",

@@ -53,7 +53,7 @@ class cmEssayRevisionClass:
                     essay["essayContent"]=json.loads(essay["essayContent"])
                     paragraphText=[paragraphJson["paragraph"] for paragraphJson in essay["essayContent"]]
                     paragraphText="\n".join(paragraphText)
-                    paragraphText=paragraphText[:30]
+                    paragraphText=paragraphText[:250]
                     essay["essayContent"]=paragraphText
             imageDataHandling(essayList)
 
@@ -84,7 +84,7 @@ class cmEssayRevisionClass:
                     essay["essayContent"]=json.loads(essay["essayContent"])
                     paragraphText=[paragraphJson["paragraph"] for paragraphJson in essay["essayContent"]]
                     paragraphText="\n".join(paragraphText)
-                    paragraphText=paragraphText[:30]
+                    paragraphText=paragraphText[:250]
                     essay["essayContent"]=paragraphText
             imageDataHandling(essayList)
 
@@ -205,9 +205,6 @@ class cmEssayRevisionClass:
     def constructSmartNotes(self):
         draftEssayID=self.draftEssay.essayID
 
-        #query the database
-        testFreeNotes=[{"id":i,"content":"content "+str(i)} for i in range(5)]
-
         cur=current_app.config["database"].connection.cursor()
         # cur.execute(f"SELECT noteSectionID,noteSectionName FROM `smartnotesection` WHERE noteID=(SELECT noteID from smartnote where essayID=%s)",(draftEssayID,))
         # # self.mysql.connection.commit()
@@ -217,6 +214,11 @@ class cmEssayRevisionClass:
         cur.execute(f"SELECT smartnotesection.noteSectionID,smartnotesection.noteSectionName,ainote.questionID,ainote.question,ainote.answer,ainote.response FROM ainote INNER JOIN smartnotesection ON ainote.noteSectionID = smartnotesection.noteSectionID where smartnotesection.noteID=(SELECT noteID from smartnote where essayID=%s)",(draftEssayID,))
         AINotes=cur.fetchall()
         AINotes=fetchToDict(cur,AINotes,outputMany=True)
+
+        cur.execute(f"SELECT freenote.noteSectionID,freenote.freeNoteContent from freenote where noteSectionID in (select noteSectionID from smartnotesection where noteID=(select noteID from smartnote where essayID=%s))",(draftEssayID,))
+
+        freeNotes=cur.fetchall()
+        freeNotes=fetchToDict(cur,freeNotes,outputMany=True)
 
         cur.close()
 
@@ -231,11 +233,17 @@ class cmEssayRevisionClass:
             AINote={"id":rawAINote["questionID"],"content":{"question":rawAINote["question"],"answer":rawAINote["answer"],"response":rawAINote["response"]},"checked":False}
             smartNotes[rawAINote["noteSectionID"]]["noteSectionContent"]["AINotes"].append(AINote)
             # smartNotes[rawAINote["noteSectionID"]]["noteSectionContent"]["freeNotes"].append(testFreeNotes)
-        
+
+        for rawFreeNote in freeNotes:
+            if rawFreeNote["freeNoteContent"] is not None:
+                rawFreeNote["freeNoteContent"]=json.loads(rawFreeNote["freeNoteContent"])
+                for idx,itemText in enumerate(rawFreeNote["freeNoteContent"]):
+                    item={"id":idx,"content":itemText,"checked":False}
+                    smartNotes[rawFreeNote["noteSectionID"]]["noteSectionContent"]["freeNotes"].append(item)
+
         smartNotes_correctedFormat=[]
         for id in smartNotes:
             smartNotes[id]["sectionID"]=id
-            smartNotes[id]["noteSectionContent"]["freeNotes"]=testFreeNotes
             smartNotes_correctedFormat.append(smartNotes[id])
 
         

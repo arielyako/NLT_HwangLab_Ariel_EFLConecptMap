@@ -58,7 +58,7 @@ app.config["appName"]="ligmap"
 @app.before_request
 def checkLogin():
     if "logged_in" not in session or session['logged_in']==False:
-        if not request.path.startswith('/static') and request.endpoint != 'login':
+        if not request.path.startswith('/static') and request.endpoint != 'login' and request.endpoint != 'loginSubmit':
             return redirect(url_for('login'))
 
 
@@ -79,7 +79,6 @@ def retreiveImage(filename):
 #user and home
 @app.route('/')
 def home():
-    
     if session.get('logged_in')==None:
         return redirect(url_for("login"))
     else:
@@ -90,15 +89,23 @@ def home():
 #     cmUser=cmUserClass()
 #     return cmUser._toggleTheme()
     
-@app.route("/login",methods=["GET","POST"])
+@app.route("/login",methods=["GET"])
 def login():
-    cmUser=cmUserClass()
-    if request.method=="POST":
-        cmUser._login(request.form['username'])
+    # cmUser=cmUserClass()
+    # if request.method=="POST":
+    #     cmUser._login(request.form['username'])
 
-    if session.get('logged_in')==True:
-        return redirect(url_for("home"))
+    # if session.get('logged_in')==True:
+    #     return redirect(url_for("home"))
+    
     return render_template("login.html")
+
+@app.route("/login/submit",methods=["POST"])
+def loginSubmit():
+    username=request.form.get("username")
+    print(username)
+    cmUser=cmUserClass()
+    return cmUser._login(username)
 
 @app.route("/logout")
 def logout():
@@ -467,8 +474,7 @@ def getMapInfo():
 @app.route("/ConceptMapInteractionAI/loadNote",methods=["GET"])
 def loadNote():
     smartNote=noteClass()
-    smartNote._new_load()
-    return json.dumps(smartNote.noteContent)
+    return smartNote._new_load()
 
 @app.route("/smartNote/submitAIAnswer",methods=["POST"])
 def submitAIAnswer():
@@ -483,8 +489,8 @@ def submitFreeNote():
     freeNoteContent=request.form.get('freeNoteContent')
     sectionID=request.form.get('sectionID')
     smartNote=noteClass()
-    smartNote._saveFreeNote(sectionID=sectionID,freeNoteContent=freeNoteContent)
-    return Response(status=204)
+    
+    return smartNote._saveFreeNote(sectionID=sectionID,freeNoteContent=freeNoteContent)
 
 @app.route("/test10",methods=["GET"])
 def testtest():

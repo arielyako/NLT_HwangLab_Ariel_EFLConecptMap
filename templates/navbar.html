@@ -42,22 +42,21 @@
       <ul class="navbar-nav ms-auto">
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-person-fill"></i> {{ session['username'] }}
+            <i class="bi bi-person-fill"></i>
           </a>
           <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+            <span class="p-3 pt-4 fs-6 text-secondary">logged user</span><br>
+            <p class="p-3 py-1 text-wrap" id="yourNameNavbar"></p>
+            <hr class="w-75 mx-auto">
             <li>
-              <div class="dropdown-item">
-            <div class="form-check form-switch">
-              <!-- {% if session['userTheme'] == "dark": %}
-                <input class="form-check-input" type="checkbox" role="switch" id="darkModeSwitch" checked>
-              {% else %}
-                <input class="form-check-input" type="checkbox" role="switch" id="darkModeSwitch">
-              {% endif %} -->
-              <input class="form-check-input" type="checkbox" role="switch" id="darkModeSwitch">          
-              <label class="form-check-label" for="darkModeSwitch"><i class="bi bi-moon"></i> Dark mode</label>
-            </div>
-          </div>
-          </li>
+                <div class="dropdown-item">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="darkModeSwitch"> 
+                        <label class="form-check-label" for="darkModeSwitch"><i class="bi bi-moon"></i> Dark mode</label>
+                    </div>
+                </div>
+            </li>
+            <hr class="w-75 mx-auto">
             <li><a class="dropdown-item" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
           </ul>
         </li>
@@ -71,44 +70,13 @@
 </div>
 
 <script>
-    function toggleTheme(){
-        var darkModeSwitch = document.getElementById("darkModeSwitch");
-        var theme="light";
-            // Add a click event listener to the button
-            darkModeSwitch.addEventListener("change", function(event) {
-                if(darkModeSwitch.checked){
-                    theme="dark";
-                }
-            // $.ajax({ 
-            //         url: '/toggleTheme',
-            //         success: function(response) {
-            //             document.documentElement.setAttribute('data-bs-theme', response);
-            //         }
-            // });
-
-                localStorage.setItem("theme",theme);
-                document.documentElement.setAttribute('data-bs-theme', theme);
-        });
-    }
-
-    function setTheme(){
-        var theme=localStorage.getItem("theme");
-        var darkModeSwitch = document.getElementById("darkModeSwitch");
-        document.documentElement.setAttribute('data-bs-theme', localStorage.getItem("theme"));
-        switch(theme){
-            case "dark":
-                darkModeSwitch.checked=true;
-                break;
-            case "light":
-                darkModeSwitch.checked=false;
-                break;
-        }
-    }
+   
 
 
   document.addEventListener('DOMContentLoaded', function() {
     setTheme();
     toggleTheme();
+    getRealName("yourNameNavbar")
   });
 </script>
 
