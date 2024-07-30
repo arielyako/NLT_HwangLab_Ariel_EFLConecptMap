@@ -277,7 +277,7 @@ class noteClass:
         cur=current_app.config["database"].connection.cursor()
         cur.execute(f"select question from AInote where questionID=%s",(questionID,))
         queryResult=cur.fetchone()
-        cur.close()
+        
         question=queryResult[0]
 
         json_answer={"question":question,"answer":answer}
@@ -289,7 +289,7 @@ class noteClass:
             {json_answer}
             give a short response for it. State your aggreement and give input to improve their idea. You can disagree if the answer is not satisfying.
         """
-
+        #generate the response
         client = OpenAI(
         base_url = configFile.LLMConfig["baseURL"],
         api_key = configFile.LLMConfig["APIKey"]
@@ -310,5 +310,11 @@ class noteClass:
                 output+=chunk.choices[0].delta.content
 
         response=output
+
+        #save student's answer and response to the database
+        cur.execute(f"update ainote set answer=%s, response=%s where questionID=%s",(answer,response,questionID,))
+        current_app.config["database"].connection.commit()
+
+        cur.close()
 
         return response

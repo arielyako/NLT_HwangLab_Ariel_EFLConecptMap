@@ -10,6 +10,8 @@ class cmUserClass():
             self.username=session["username"]
         else:
             self.username=None
+        
+        self.realName=None
 
         self.mysql=current_app.config['database']
 

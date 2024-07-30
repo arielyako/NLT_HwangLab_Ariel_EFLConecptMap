@@ -8,6 +8,14 @@ databaseConfiguration={
 'database':''
 }
 
+#models:
+#OpenAI:
+#gpt-4o-mini
+#gpt-4o
+#nvida:
+#meta/llama-3.1-405b-instruct
+#meta/llama3-70b-instruct
+
 LLMConfig_depo={
     "openAI":{
         "APIKey":"",
@@ -17,11 +25,12 @@ LLMConfig_depo={
     "nvidia":{
         "APIKey":"",
         "baseURL":"https://integrate.api.nvidia.com/v1",
-        "model":"meta/llama3-70b-instruct"
+        "model":"meta/llama-3.1-405b-instruct"
     }
 }
 
-LLMConfig=LLMConfig_depo["nvidia"]
+#to change the API service, change the key in this
+LLMConfig=LLMConfig_depo["openAI"]
 
 fileStorageConfig={
     "rootFolder":"",
@@ -32,16 +41,21 @@ experimentalConfig={
     "minPhoto":3,
     "topics":{
         1:{
-            "topicName":"favorite restaurant around school"
+            "topicName":"favorite restaurant around school",
+            "scaffoldingForCG":["introduction","","","","conclusion"]
         },
         2:{
-            "topicName":"Indonesia Independence Day Celebration"
+            "topicName":"Indonesia Independence Day Celebration",
+            "scaffoldingForCG":["introduction","","","","conclusion"]
         },
-        3:{}
+        3:{
+            "topicName":"free topic",
+            "scaffoldingForCG":["introduction","","","","conclusion"]
+        }
     
     },
-    "currentTopic":1,
-    "topRecommendationLimit":3
+    "currentTopic":2,
+    "topRecommendationLimit":7
 }
 
 visualConfig={

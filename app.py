@@ -316,8 +316,8 @@ def getTopic():
 @app.route('/writingActivity1/selectTopic',methods=["POST"])
 def selectTopic():
     selectedTopic=request.form.get("selectedTopic")
-    #todo: make function to modify it in the database
-    return Response(status=204)
+    cmEssay=cmEssayClass()
+    return cmEssay._selectTopic(selectedTopic)
 # @app.route('/writingActivity1/photoViewingWindowHandler')
 # def photoViewingWindowHandler():
 #     cmEssay=cmEssayClass()
@@ -516,12 +516,14 @@ def essayRevisionBrowser():
 @app.route("/essayRevision/browse/draft",methods=["GET"])
 def essayRevisionBrowseDraft():
     cmEssay=cmEssayClass()
-    essayList=cmEssay._browse(("mapped",))
+    if session["userType"]=="EG":
+        essayList=cmEssay._browse(("mapped",))
+    elif session["userType"]=="CG1":
+        essayList=cmEssay._browse(("finalized",))
     return jsonify(essayList)
 
 @app.route("/essayRevision",methods=["POST","GET"])
 def essayRevision():
-    print(session["activeEssayRevision"])
     return render_template("essayRevision.html")
 
 @app.route("/essayRevision/load/getData",methods=["GET"])

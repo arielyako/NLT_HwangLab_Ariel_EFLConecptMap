@@ -1,40 +1,45 @@
 var selectedAlbumID=null;
 
 function loadTopicOption(){
-    var sampleTopic={1:"food",2:"Indonesian Independence Day"};
-    var sampleCurrentTopic=2;
 
-    var topicList=sampleTopic;
-    var currentTopic=sampleCurrentTopic;
-    topicSelection=document.getElementById("topicSelection");
-    for(let topicID in topicList){
-        option=document.createElement("option");
-        option.innerText=topicList[topicID];
-        option.value=topicID;
-        if(topicID==currentTopic){
-            option.selected=true;
+    return $.ajax({
+        url:"/writingActivity1/getTopic",
+        type:"GET",
+        success:function(response){
+            
+            var topicList=response["topics"];
+            var currentTopic=parseInt(response["currentTopic"]);
+            topicSelection=document.getElementById("topicSelection");
+            for(let topicID in topicList){
+                option=document.createElement("option");
+                option.innerText=topicList[topicID]["topicName"];
+                option.value=parseInt(topicID);
+                if(topicID==currentTopic){
+                    option.selected=true;
+                }
+
+                topicSelection.appendChild(option);
+            }
+        },
+        error:function(){
+
         }
-
-        topicSelection.appendChild(option);
-    }
-
-    setTopic();
+    })
 }
 
 function setTopic(){
     topicSelection=document.getElementById("topicSelection");
     topicSelection.addEventListener("change",function(){
         var selectedTopic=this.value;
-        console.log(selectedTopic);
         $.ajax({
             url:"/writingActivity1/selectTopic",
             type:"POST",
             data:{"selectedTopic":selectedTopic},
             success:function(){
-
+                notify("essay topic changed");
             },
-            error:function(){
-
+            error:function(jqXHR){
+                notify("failed to change topic"+jqXHR.responseText);
             }
 
         })
@@ -108,8 +113,6 @@ function saveEssayHandler(){
             essayContentCleaned.push(p.textContent.trim());
         });
 
-        console.log(essayContentCleaned.join("\n"));
-
         var essayTitle = essayTitle.textContent;
 
         $.ajax({ 
@@ -150,7 +153,7 @@ function finalizeEssay(){
         essayContent=essayContent.replace(/<div>/g, "\n")
         essayContent=essayContent.replace(/<\/div>/g, "")
         var essayTitle = essayTitle.textContent || essayTitle.innerText;
-        console.log(essayContent);
+
         $.ajax({ 
             url: '/writingActivity1/finalize', 
             type: 'POST', 
@@ -203,7 +206,6 @@ function loadEssay(){
         url:"writingActivity1/load/getData",
         type:"GET",
         success:function(response){
-            console.log(response);
 
             //empty the body
             essayWritingBody.innerHTML="";
@@ -242,6 +244,14 @@ function loadEssay(){
                 selectedAlbumID=response["album"]["albumID"];
             }
             
+            //change option based on the actual essay topic
+            if(response["essayTopic"]!==null){
+                var topicSelection=document.getElementById("topicSelection");
+                var options=topicSelection.getElementsByTagName('option');
+                Array.from(options).forEach((option)=>{
+                    option.selected = (parseInt(option.value) == response["essayTopic"]);
+                })
+            }
 
 
             essayWritingBody.addEventListener("input",function(){
@@ -274,7 +284,6 @@ function countWords() {
     
     let count=0;
     for(let paragraph of paragraphs){
-        console.log(paragraph);
         let text=paragraph.innerText;
         let words = text.trim().split(" ");
         let nonEmptyWords = words.filter(function(str) { return str != "" });

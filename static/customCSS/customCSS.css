@@ -11,6 +11,45 @@ a:hover, a:visited{
 }
 
 
+/* This applies to the whole window */
+::-webkit-scrollbar {
+    width: 10px; /* width of the entire scrollbar */
+}
+
+::-webkit-scrollbar-track {
+    background: transparent; /* color of the tracking area */
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: darkgrey; /* color of the scroll thumb */
+    border-radius: 20px; /* roundness of the scroll thumb */
+    border: 3px solid transparent; /* creates padding around scroll thumb */
+}
+
+/* For Chrome and Safari */
+::-webkit-scrollbar-button {
+    display: none;
+}
+
+/* For Firefox */
+scrollbar-up-button, scrollbar-down-button {
+    display: none;
+}
+
+
+/* This applies to a specific div */
+div {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent; /* this will make the scrollbar invisible */
+}
+
+/* change the color when hovering over the div */
+div:hover {
+    scrollbar-color: darkgrey transparent;
+    transition:all 0.12s ease-in
+}
+
+
 
 
 .navbar.navbar-custom{
@@ -106,11 +145,11 @@ input:-webkit-autofill:hover
 }
 
 
-/* .btn{
+.btn{
     border-radius:500px;
-    padding-left:23px;
-    padding-right:23px;
-} */
+    padding-left:1.5rem;
+    padding-right:1.5rem;
+}
 
 .btn-primary{
     background-color: #8BC6EC;

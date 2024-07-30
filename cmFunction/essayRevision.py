@@ -106,10 +106,6 @@ class cmEssayRevisionClass:
             return str(e),500
 
     def _load(self,allowWrite=True):
-        # sampleDraftEssayID=6
-        # sampleEssayRevisionContent=[{'sectionID': '1', 'subtitle': 'sample scaffolding header 1', 'paragraph': 'sample paragraph 1 test'}, {'sectionID': '2', 'subtitle': 'sample scaffolding header 2', 'paragraph': 'sample paragraph 2'}, {'sectionID': '3', 'subtitle': 'sample scaffolding header 3', 'paragraph': 'sample paragraph 3'}, {'sectionID': '4', 'subtitle': 'sample scaffolding header 4', 'paragraph':None}, {'sectionID': '5', 'subtitle': 'sample scaffolding header 5', 'paragraph': 'sample paragraph 5'}]
-
-        # sampleNoteContent=[{'sectionID': '1', 'subtitle': 'header sample 1', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'sample question is this a question?', 'answer': 'yessss it is!', 'response': 'obviously!'}, 'checked': True}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': True}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '2', 'subtitle': 'header sample 2', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '3', 'subtitle': 'header sample 3', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '4', 'subtitle': 'header sample 4', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}, {'sectionID': '5', 'subtitle': 'header sample 5', 'noteSectionContent': {'AINotes': [{'id': '0', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '1', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}, {'id': '2', 'content': {'question': 'content', 'answer': 'content', 'response': 'content'}, 'checked': False}], 'freeNotes': [{'id': '0', 'content': 'content', 'checked': False}, {'id': '1', 'content': 'content', 'checked': False}, {'id': '2', 'content': 'content', 'checked': False}, {'id': '3', 'content': 'content', 'checked': False}, {'id': '4', 'content': 'content', 'checked': False}, {'id': '5', 'content': 'content', 'checked': False}]}}]
 
         try:
             cur=current_app.config["database"].connection.cursor()
@@ -121,8 +117,9 @@ class cmEssayRevisionClass:
             if essayRevision["essayRevisionContent"] is not None:
                 essayRevision["essayRevisionContent"]=json.loads(essayRevision["essayRevisionContent"])
 
-            if essayRevision['smartNote'] is not None:
+            if "smartNote" in essayRevision and essayRevision['smartNote'] is not None:
                 essayRevision["smartNote"]=json.loads(essayRevision["smartNote"])
+                self.smartNotes=essayRevision["smartNote"]
 
             draftEssayID=essayRevision["draftEssayID"]
 
@@ -135,7 +132,7 @@ class cmEssayRevisionClass:
             
             
             self.essayRevisionContent=essayRevision["essayRevisionContent"]
-            self.smartNotes=essayRevision["smartNote"]
+            
             self.viewCount=int(essayRevision["viewCount"])
             self.username=essayRevision["username"]
 
@@ -151,32 +148,35 @@ class cmEssayRevisionClass:
             return str(e),500
     
     def _selectDraft(self,draftEssayID):
-        # try:
-        #     self.draftEssay=cmEssayClass(essayID=draftEssayID)
-        #     self.draftEssay._load()
-        #     self.essayRevisionContent=self.constructEssayScaffodling()
-        #     self.smartNotes=self.constructSmartNotes()
-        #     return jsonify(jsons.dump(self))
-        # except Exception as e:
-        #     return str(e),500
-        
-        self.draftEssay=cmEssayClass(essayID=draftEssayID)
-        self.draftEssay._load()
-        self.essayRevisionContent=self.constructEssayScaffodling()
-        self.smartNotes=self.constructSmartNotes()
-        return jsonify(jsons.dump(self))
+        try: 
+            self.draftEssay=cmEssayClass(essayID=draftEssayID)
+            self.draftEssay._load()
+            self.essayRevisionContent=self.constructEssayScaffodling()
+
+            if hasattr(self,"constructSmartNotes"):
+                self.smartNotes=self.constructSmartNotes()
+
+            return jsonify(jsons.dump(self))
+        except Exception as e:
+            traceback.print_exc()
+            return str(e),500
 
 
-    def _save(self,draftEssayID,currentEssayRevisionContent,currentNoteContent):
+    def _save(self,draftEssayID,currentEssayRevisionContent=None,currentNoteContent=None):
         try:
             # currentEssayRevisionContent=json.loads(currentEssayRevisionContent)
             # currentNoteContent=json.loads(currentNoteContent)
 
             draftEssayID=int(draftEssayID)
-
             cur=current_app.config["database"].connection.cursor()
-            cur.execute(f"insert into cmessayrevision_version (essayRevisionID,draftEssayID,essayRevisionContent,smartNote) values (%s,%s,%s,%s)",(self.essayRevisionID,draftEssayID,currentEssayRevisionContent,currentNoteContent))
-            cur.execute(f"update cmessayrevision set draftEssayID=%s,essayRevisionContent=%s,smartNote=%s where essayRevisionID=%s",(draftEssayID,currentEssayRevisionContent,currentNoteContent,self.essayRevisionID,))
+
+            if currentNoteContent is not None:
+                cur.execute(f"insert into cmessayrevision_version (essayRevisionID,draftEssayID,essayRevisionContent,smartNote) values (%s,%s,%s,%s)",(self.essayRevisionID,draftEssayID,currentEssayRevisionContent,currentNoteContent))
+                cur.execute(f"update cmessayrevision set draftEssayID=%s,essayRevisionContent=%s,smartNote=%s,lastModified=CURRENT_TIMESTAMP() where essayRevisionID=%s",(draftEssayID,currentEssayRevisionContent,currentNoteContent,self.essayRevisionID,))
+            else:
+                cur.execute(f"insert into cmessayrevision_version (essayRevisionID,draftEssayID,essayRevisionContent,smartNote) values (%s,%s,%s,%s)",(self.essayRevisionID,draftEssayID,currentEssayRevisionContent,currentNoteContent))
+                cur.execute(f"update cmessayrevision set draftEssayID=%s,essayRevisionContent=%s,smartNote=%s,lastModified=CURRENT_TIMESTAMP() where essayRevisionID=%s",(draftEssayID,currentEssayRevisionContent,currentNoteContent,self.essayRevisionID,))
+
             current_app.config["database"].connection.commit()
 
 
@@ -265,8 +265,6 @@ class cmEssayRevisionClass:
     def constructEssayScaffodling(self):
         draftEssayID=self.draftEssay.essayID
 
-        sampleEssayRevisionContent=[{'sectionID': '6', 'subtitle': 'sample scaffolding header 6', 'paragraph': None}, {'sectionID': '7', 'subtitle': 'sample scaffolding header 7', 'paragraph': None}, {'sectionID': '8', 'subtitle': 'sample scaffolding header 8', 'paragraph': None}, {'sectionID': '9', 'subtitle': 'sample scaffolding header 9', 'paragraph':None}, {'sectionID': '10', 'subtitle': 'sample scaffolding header 10', 'paragraph': None}]
-
         #query the database
 
         cur=current_app.config["database"].connection.cursor()
@@ -300,3 +298,103 @@ class cmEssayRevisionClass:
                 return str(e),500
         else:
             return jsonify({"viewCountCode":0})
+        
+class cmEssayRevisionClass_EG(cmEssayRevisionClass):
+    def __init___(self):
+        super().__init__()
+        self.tableName="cmessayrevision"
+
+    def constructSmartNotes(self):
+        draftEssayID=self.draftEssay.essayID
+
+        cur=current_app.config["database"].connection.cursor()
+        # cur.execute(f"SELECT noteSectionID,noteSectionName FROM `smartnotesection` WHERE noteID=(SELECT noteID from smartnote where essayID=%s)",(draftEssayID,))
+        # # self.mysql.connection.commit()
+        # noteSections=cur.fetchall()
+        # noteSections=fetchToDict(cur,noteSections,outputMany=True)
+
+        cur.execute(f"SELECT smartnotesection.noteSectionID,smartnotesection.noteSectionName,ainote.questionID,ainote.question,ainote.answer,ainote.response FROM ainote INNER JOIN smartnotesection ON ainote.noteSectionID = smartnotesection.noteSectionID where smartnotesection.noteID=(SELECT noteID from smartnote where essayID=%s)",(draftEssayID,))
+        AINotes=cur.fetchall()
+        AINotes=fetchToDict(cur,AINotes,outputMany=True)
+
+        cur.execute(f"SELECT freenote.noteSectionID,freenote.freeNoteContent from freenote where noteSectionID in (select noteSectionID from smartnotesection where noteID=(select noteID from smartnote where essayID=%s))",(draftEssayID,))
+
+        freeNotes=cur.fetchall()
+        freeNotes=fetchToDict(cur,freeNotes,outputMany=True)
+
+        cur.close()
+
+        smartNotes={}
+        for rawAINote in AINotes:
+            if rawAINote["noteSectionID"] not in smartNotes:
+                smartNotes[rawAINote["noteSectionID"]]={}
+                smartNotes[rawAINote["noteSectionID"]]["subtitle"]=rawAINote["noteSectionName"]
+                smartNotes[rawAINote["noteSectionID"]]["noteSectionContent"]={"AINotes":[],"freeNotes":[]}
+                # smartNotes[rawAINote["noteSectionID"]]["AINotes"]=[]
+                # smartNotes[rawAINote["noteSectionID"]]["freeNotes"]=[]
+            AINote={"id":rawAINote["questionID"],"content":{"question":rawAINote["question"],"answer":rawAINote["answer"],"response":rawAINote["response"]},"checked":False}
+            smartNotes[rawAINote["noteSectionID"]]["noteSectionContent"]["AINotes"].append(AINote)
+            # smartNotes[rawAINote["noteSectionID"]]["noteSectionContent"]["freeNotes"].append(testFreeNotes)
+
+        for rawFreeNote in freeNotes:
+            if rawFreeNote["freeNoteContent"] is not None:
+                rawFreeNote["freeNoteContent"]=json.loads(rawFreeNote["freeNoteContent"])
+                for idx,itemText in enumerate(rawFreeNote["freeNoteContent"]):
+                    item={"id":idx,"content":itemText,"checked":False}
+                    smartNotes[rawFreeNote["noteSectionID"]]["noteSectionContent"]["freeNotes"].append(item)
+
+        smartNotes_correctedFormat=[]
+        for id in smartNotes:
+            smartNotes[id]["sectionID"]=id
+            smartNotes_correctedFormat.append(smartNotes[id])
+
+        
+        # for noteSection in noteSections:
+        #     noteSectionDict={}
+        #     noteSectionDict["sectionID"]=noteSections["noteSectionID"]
+        #     noteSectionDict["subtitle"]=noteSections["noteSectionName"]
+        #     noteSectionDict["noteSectionContent"]={}
+        #     noteSectionDict["noteSectionContent"]["AINotes"]=[]
+        #     noteSectionDict["noteSectionContent"]["freeNotes"]=[]
+
+            
+        #     smartNotes.append(noteSectionDict)
+
+        smartNotes=smartNotes_correctedFormat
+
+        return smartNotes
+    
+    def constructEssayScaffodling(self):
+        draftEssayID=self.draftEssay.essayID
+
+        #query the database
+
+        cur=current_app.config["database"].connection.cursor()
+        cur.execute(f"SELECT noteSectionID,noteSectionName FROM `smartnotesection` WHERE noteID=(SELECT noteID from smartnote where essayID=%s)",(draftEssayID,))
+        scaffoldings=cur.fetchall()
+        scaffoldings=fetchToDict(cur,scaffoldings,outputMany=True)
+        cur.close()
+
+        essayRevisionContent=[]
+        for scaffolding in scaffoldings:
+            scaffoldingContent={}
+            scaffoldingContent["sectionID"]=scaffolding["noteSectionID"]
+            scaffoldingContent["subtitle"]=scaffolding["noteSectionName"]
+            scaffoldingContent["paragraph"]=None
+            essayRevisionContent.append(scaffoldingContent)
+
+        # essayRevisionContent=sampleEssayRevisionContent
+        return essayRevisionContent
+    
+class cmEssayRevisionClass_CG(cmEssayRevisionClass):
+    def __init___(self):
+        super().__init__()
+        self.tableName="cmessayrevision_cg1"
+    
+    def constructEssayScaffolding(self):
+        essayTopic=self.draftEssay.essayTopic
+        scaffoldingForCG=configFile.experimentalConfig["topics"][essayTopic]["scaffoldingForCG"]
+
+        essayRevisionContent=[{"sectionID":idx,"subtitle":subtitle.title(),"paragraph":None} for idx,subtitle in enumerate(scaffoldingForCG)]
+
+        return essayRevisionContent

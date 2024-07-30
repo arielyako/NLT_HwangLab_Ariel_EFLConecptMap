@@ -303,7 +303,11 @@ svg.attr("transform", d3.event.transform)
         //     update(d);
         // }
         function click(d) {
-            let nodeID = d.data['id'];
+
+            let nodeInfo={
+                "nodeID":d.data['id'],
+                "nodeName":d.data["name"]
+            };
             if (d.children) { // if the node has children
                 d._children = d.children; // move children to _children
                 d.children = null; // remove reference to children
@@ -319,45 +323,61 @@ svg.attr("transform", d3.event.transform)
                         }
                     });
                 }
-                if(expert){clickListener(nodeID);} //replace with function later
+                clickListener(nodeInfo,expert); //replace with function later
             }
             else {
-                if(expert){clickListener(nodeID);}
+                clickListener(nodeInfo,expert);
             }
         
             update(d);
         }
         
 
-        function clickListener(nodeID){
+        function clickListener(nodeInfo,expert){
+            let nodeID=nodeInfo["nodeID"];
+            let nodeName=nodeInfo["nodeName"];
+
             console.log(nodeID);
             let loadingPlaceholder=`
                 <p class="placeholder-glow"><span class="placeholder col-6 placeholder-lg"></span></p>
                 <p class="placeholder-glow"><span class="placeholder col-5"></span> <span class="placeholder col-5"></span> <span class="placeholder col-6"></span> <span class="placeholder col-3"></span></p>
             `;
-            document.getElementById("nodeInfoContainer").innerHTML=loadingPlaceholder;
 
-            $.ajax({
-                url:"/ConceptMapInteractionAI/getMapInfo",
-                type:"POST",
-                data:{"nodeID":nodeID},
-                success: function(response){
-                    var nodeName=response["nodeName"];
-                    var nodeInfo=response["nodeInfo"];
-                    let appendedElement= `
-                        <h5 class="mb-3 mt-3">${nodeName}</h2>
-                        <p class="fs-6 text-justify">${nodeInfo}</p>
-                    `;
-                    document.getElementById("nodeInfoContainer").innerHTML=appendedElement;
-                },
-                error: function(){
-                    document.getElementById("nodeInfoContainer").innerHTML=`
-                        <div class="d-flex h-100 justify-content-center align-items-center">
-                            <p class="text-center fs-4">Error happened. Please <kbd>Click</kbd> or <kbd>tap</kbd> on the <b>node</b> in expert map again to get GPT's suggestions to write your essay better</p>
-                        </div>
-                    `
-                }
-            })
+            var nodeInfoContainer=document.getElementById("nodeInfoContainer")
+            nodeInfoContainer.innerHTML=loadingPlaceholder;
+
+
+            if(expert){
+                $.ajax({
+                    url:"/ConceptMapInteractionAI/getMapInfo",
+                    type:"POST",
+                    data:{"nodeID":nodeID},
+                    success: function(response){
+                        // var nodeName=response["nodeName"];
+                        var nodeInfo=response["nodeInfo"];
+                        let appendedElement= `
+                            <h5 class="mb-3 mt-3">${nodeName}</h5>
+                            <p class="fs-6 text-justify">${nodeInfo}</p>
+                        `;
+                        nodeInfoContainer.innerHTML=appendedElement;
+                    },
+                    error: function(){
+                        nodeInfoContainer.innerHTML=`
+                            <div class="d-flex h-100 justify-content-center align-items-center">
+                                <p class="text-center fs-4">Error happened. Please <kbd>Click</kbd> or <kbd>tap</kbd> on the <b>node</b> in expert map again to get GPT's suggestions to write your essay better</p>
+                            </div>
+                        `
+                    }
+                });
+            }
+            else{
+                let appendedElement= `
+                            <h5 class="mb-3 mt-3">${nodeName}</h5>
+                            <p class="fs-6 text-justify text-secondary">this is concept from your essay. Suggestion is only available in the expert concept map</p>
+                        `;
+                nodeInfoContainer.innerHTML=appendedElement;
+            }
+            
         }
         // function click(d) {
         //     if (d.parent) {

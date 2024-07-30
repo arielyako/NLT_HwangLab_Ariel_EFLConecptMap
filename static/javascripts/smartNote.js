@@ -70,9 +70,9 @@ function createAINote(question){
     textButtonContainer.appendChild(sendButton);
     interactionContainer.appendChild(textButtonContainer);
     // interactionContainer.appendChild(response);
-    if(question["resonse"]!==null&&question["response"].trim()!==""){
+    if(question["response"]!==null&&question["response"].trim()!==""){
         interactionContainer.appendChild(responseSpan);
-        responseP.innerText=question["resonse"];
+        responseP.innerText=question["response"];
         interactionContainer.appendChild(responseP)
     }
     return interactionContainer
