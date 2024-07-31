@@ -16,7 +16,7 @@ from cmFunction.album_photo import cmAlbumClass,cmPhotoClass
 from cmFunction.expertEssay import cmExpertEssayClass
 from cmFunction.conceptMap import nodeClass, expertConceptMapClass, conceptMapClass
 from cmFunction.note import noteClass
-from cmFunction.essayRevision import cmEssayRevisionClass
+from cmFunction.essayRevision import cmEssayRevisionClass_EG,cmEssayRevisionClass_CG1
 
 from cmFunction.guidedInteraction import cmGuidedInteractionHandlerClass,cmGuidedInteractionClass
 import concurrent.futures
@@ -44,10 +44,13 @@ app.config['UPLOAD_FOLDER'] = configFile.fileStorageConfig["rootFolder"]
 mysql=MySQL(app)
 app.config["database"]=mysql
 
+cmEssayRevisionClass={"EG":cmEssayRevisionClass_EG,'CG1':cmEssayRevisionClass_CG1}
 print("app has been started")
 
 
-app.config["appName"]="ligmap"
+app.config["appName"]=configFile.appInfo["appName"]
+app.config["appVersion"]=configFile.appInfo["appVersion"]
+app.config["learningActivities"]=configFile.experimentalConfig["learningActivities"]
 
 #utilities
 
@@ -61,6 +64,11 @@ def checkLogin():
         if not request.path.startswith('/static') and request.endpoint != 'login' and request.endpoint != 'loginSubmit':
             return redirect(url_for('login'))
 
+@app.before_request
+def checkUserTypePermission():
+    if "userType" in session and session["userType"]=="CG1":
+        if request.path.startswith("/conceptMapInteractionAI"):
+            return redirect("/")
 
 
 @app.route('/cmphotos/<filename>')
@@ -510,7 +518,7 @@ def renderEssayRevisionBrowser():
 
 @app.route("/essayRevision/browse/getData",methods=["GET"])
 def essayRevisionBrowser():
-    cmEssayRevision=cmEssayRevisionClass()
+    cmEssayRevision=cmEssayRevisionClass[session["userType"]]()
     return cmEssayRevision._browse()
 
 @app.route("/essayRevision/browse/draft",methods=["GET"])
@@ -524,11 +532,14 @@ def essayRevisionBrowseDraft():
 
 @app.route("/essayRevision",methods=["POST","GET"])
 def essayRevision():
-    return render_template("essayRevision.html")
+    if "activeEssayRevision" in session and session["activeEssayRevision"] is not None:
+        return render_template("essayRevision.html")
+    else:
+        return redirect("/essayRevision/browse")
 
 @app.route("/essayRevision/load/getData",methods=["GET"])
 def essayRevisionLoad():
-    cmEssayRevision=cmEssayRevisionClass()
+    cmEssayRevision=cmEssayRevisionClass[session["userType"]]()
     return cmEssayRevision._load()
 
 @app.route("/essayRevision/load",methods=["POST"])
@@ -538,7 +549,7 @@ def essayRevisionLoadToSession():
 
 @app.route("/essayRevision/new",methods=["GET"])
 def essayRevisionNew():
-    cmEssayRevision=cmEssayRevisionClass()
+    cmEssayRevision=cmEssayRevision=cmEssayRevisionClass[session["userType"]]()
     cmEssayRevision._new()
     session["activeEssayRevision"]=cmEssayRevision.essayRevisionID
     return "/essayRevision"
@@ -546,12 +557,12 @@ def essayRevisionNew():
 @app.route("/essayRevision/selectDraft",methods=["POST"])
 def essayRevisionSelectDraft():
     draftEssayID=request.form.get("draftEssayID")
-    cmEssayRevision=cmEssayRevisionClass()
+    cmEssayRevision=cmEssayRevisionClass[session["userType"]]()
     return cmEssayRevision._selectDraft(draftEssayID)
 
 @app.route("/essayRevision/save",methods=["POST"])
 def essayRevisionSave():
-    cmEssayRevision=cmEssayRevisionClass()
+    cmEssayRevision=cmEssayRevisionClass[session["userType"]]()
     draftEssayID=request.form.get("draftEssayID")
     currentEssayRevisionContent=request.form.get("currentEssayRevisionContent")
     currentNoteContent=request.form.get("currentNoteContent")
@@ -560,7 +571,7 @@ def essayRevisionSave():
 
 @app.route("/essayRevision/finalize",methods=["GET"])
 def essayRevisionFinalize():
-    cmEssayRevision=cmEssayRevisionClass()
+    cmEssayRevision=cmEssayRevisionClass[session["userType"]]()
     response=cmEssayRevision._finalize()
     return response
 
@@ -576,7 +587,7 @@ def essayPeerRevisionBrowser():
         topRecommendation=request.form.get("topRecommendation")
     else:
         topRecommendation=False
-    cmEssayRevision=cmEssayRevisionClass()
+    cmEssayRevision=cmEssayRevisionClass[session["userType"]]()
     return cmEssayRevision._peerBrowse(topRecommendation)
 
 @app.route("/friendEssay/<essayRevisionID>",methods=["POST","GET"])
@@ -585,15 +596,19 @@ def essaypeerRevision(essayRevisionID):
 
 @app.route("/friendEssay/<essayRevisionID>/load/getData",methods=["GET"])
 def essayPeerRevisionLoad(essayRevisionID):
-    cmEssayRevision=cmEssayRevisionClass(essayRevisionID=essayRevisionID)
+    cmEssayRevision=cmEssayRevisionClass[session["userType"]](essayRevisionID=essayRevisionID)
     return cmEssayRevision._load(allowWrite=False)
 
 @app.route("/friendEssay/<essayRevisionID>/increaseViewCount",methods=["GET"])
 def essayPeerRevisionViewCounter(essayRevisionID):
-    cmEssayRevision=cmEssayRevisionClass(essayRevisionID=essayRevisionID)
+    cmEssayRevision=cmEssayRevisionClass[session["userType"]](essayRevisionID=essayRevisionID)
     return cmEssayRevision._increaseViewCount()
 
 #tools
 @app.route("/help",methods=["GET"])
 def help():
     return render_template("help.html")
+
+@app.route("/about",methods=["GET"])
+def about():
+    return render_template("about.html")

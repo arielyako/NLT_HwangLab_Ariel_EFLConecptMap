@@ -38,12 +38,15 @@ class cmEssayRevisionClass:
         self.viewCount=0
         self.username=None
 
+        self.tableName=None
+
     def _browse(self):
         try:
+            table=self.tableName
             cur=current_app.config["database"].connection.cursor()
             # cur.execute(f"select * from cmessay_version where essayID IN (select essayID from cmessay where username=%s)  order by lastModified desc",(session["username"],))
             #cur.execute(f"select * from cmessay a join ( select *, row_number() over (partition by essayID order by lastModified desc) as rn from cmessay_version) b on a.essayID=b.essayID where b.rn=1 and a.username=%s and a.essayStatus in %s order by b.lastModified desc",(session["username"],essayStatus,))
-            cur.execute(f"""SELECT cmessayrevision.essayRevisionID as essayID, cmessay_version.essayTitle, cmessay.albumID, cmphoto.photoDirectory, cmessayrevision.essayRevisionContent as essayContent,cmessayrevision.essayStatus, cmessayrevision.lastModified FROM (select * from cmessayrevision where username=%s) as cmessayrevision LEFT JOIN cmessay ON cmessay.essayID = cmessayrevision.draftEssayID LEFT JOIN ( SELECT essayID, essayTitle FROM ( SELECT essayID, essayTitle, lastModified, ROW_NUMBER() OVER(PARTITION BY essayID ORDER BY lastModified DESC) as rn FROM cmessay_version ) tmp WHERE rn = 1 ) cmessay_version ON cmessay.essayID = cmessay_version.essayID LEFT JOIN cmphoto ON cmessay.albumID = cmphoto.albumID AND cmphoto.cover = 'True'""",(session["username"],))
+            cur.execute(f"""SELECT cmessayrevision.essayRevisionID as essayID, cmessay_version.essayTitle, cmessay.albumID, cmphoto.photoDirectory, cmessayrevision.essayRevisionContent as essayContent,cmessayrevision.essayStatus, cmessayrevision.lastModified FROM (select * from {table} where username=%s) as cmessayrevision LEFT JOIN cmessay ON cmessay.essayID = cmessayrevision.draftEssayID LEFT JOIN ( SELECT essayID, essayTitle FROM ( SELECT essayID, essayTitle, lastModified, ROW_NUMBER() OVER(PARTITION BY essayID ORDER BY lastModified DESC) as rn FROM cmessay_version ) tmp WHERE rn = 1 ) cmessay_version ON cmessay.essayID = cmessay_version.essayID LEFT JOIN cmphoto ON cmessay.albumID = cmphoto.albumID AND cmphoto.cover = 'True'""",(session["username"],))
             essayList=cur.fetchall()
             essayListContainer=fetchToDict(cur,essayList,outputMany=True)
             cur.close()
@@ -64,10 +67,11 @@ class cmEssayRevisionClass:
     
     def _peerBrowse(self,topRecommendation=False):
         try:
+            table=self.tableName
             cur=current_app.config["database"].connection.cursor()
             # cur.execute(f"select * from cmessay_version where essayID IN (select essayID from cmessay where username=%s)  order by lastModified desc",(session["username"],))
             #cur.execute(f"select * from cmessay a join ( select *, row_number() over (partition by essayID order by lastModified desc) as rn from cmessay_version) b on a.essayID=b.essayID where b.rn=1 and a.username=%s and a.essayStatus in %s order by b.lastModified desc",(session["username"],essayStatus,))
-            query=f"""SELECT cmessayrevision.essayRevisionID as essayID, cmessay_version.essayTitle, cmessay.albumID, cmphoto.photoDirectory, cmessayrevision.essayRevisionContent as essayContent,cmessayrevision.essayStatus, cmessayrevision.lastModified, cmuser.realName as author, cmessayrevision.viewCount FROM (select * from cmessayrevision) as cmessayrevision LEFT JOIN cmessay ON cmessay.essayID = cmessayrevision.draftEssayID LEFT JOIN ( SELECT essayID, essayTitle FROM ( SELECT essayID, essayTitle, lastModified, ROW_NUMBER() OVER(PARTITION BY essayID ORDER BY lastModified DESC) as rn FROM cmessay_version ) tmp WHERE rn = 1 ) cmessay_version ON cmessay.essayID = cmessay_version.essayID LEFT JOIN cmphoto ON cmessay.albumID = cmphoto.albumID AND cmphoto.cover = 'True' LEFT JOIN cmuser ON cmessayrevision.username=cmuser.username order by cmessayrevision.viewCount DESC"""
+            query=f"""SELECT cmessayrevision.essayRevisionID as essayID, cmessay_version.essayTitle, cmessay.albumID, cmphoto.photoDirectory, cmessayrevision.essayRevisionContent as essayContent,cmessayrevision.essayStatus, cmessayrevision.lastModified, cmuser.realName as author, cmessayrevision.viewCount FROM (select * from {table}) as cmessayrevision LEFT JOIN cmessay ON cmessay.essayID = cmessayrevision.draftEssayID LEFT JOIN ( SELECT essayID, essayTitle FROM ( SELECT essayID, essayTitle, lastModified, ROW_NUMBER() OVER(PARTITION BY essayID ORDER BY lastModified DESC) as rn FROM cmessay_version ) tmp WHERE rn = 1 ) cmessay_version ON cmessay.essayID = cmessay_version.essayID LEFT JOIN cmphoto ON cmessay.albumID = cmphoto.albumID AND cmphoto.cover = 'True' LEFT JOIN cmuser ON cmessayrevision.username=cmuser.username order by cmessayrevision.viewCount DESC"""
             if topRecommendation:
                 limit=configFile.experimentalConfig["topRecommendationLimit"]+1
                 query=query+" limit %s"
@@ -95,8 +99,9 @@ class cmEssayRevisionClass:
 
     def _new(self):
         try:
+            table=self.tableName
             cur=current_app.config["database"].connection.cursor()
-            cur.execute(f"insert into cmessayrevision (username) values (%s)",(session["username"],))
+            cur.execute(f"insert into {table} (username) values (%s)",(session["username"],))
             cur.execute("SELECT LAST_INSERT_ID()")
             self.essayRevisionID = cur.fetchone()[0]
             current_app.config["database"].connection.commit()
@@ -108,8 +113,9 @@ class cmEssayRevisionClass:
     def _load(self,allowWrite=True):
 
         try:
+            table=self.tableName
             cur=current_app.config["database"].connection.cursor()
-            cur.execute(f"select * from cmessayrevision where essayRevisionID=%s",(self.essayRevisionID,))
+            cur.execute(f"select * from {table} where essayRevisionID=%s",(self.essayRevisionID,))
             essayRevision=cur.fetchall()
             essayRevision=fetchToDict(cur,essayRevision,outputMany=False)
             cur.close()
@@ -137,7 +143,8 @@ class cmEssayRevisionClass:
             self.username=essayRevision["username"]
 
             if essayRevision["essayStatus"]=="revision_finalized":
-                self._unfinalize()
+                if allowWrite:
+                    self._unfinalize()
 
             response=jsons.dump(self)
             response["allowWrite"]=allowWrite
@@ -163,6 +170,7 @@ class cmEssayRevisionClass:
 
 
     def _save(self,draftEssayID,currentEssayRevisionContent=None,currentNoteContent=None):
+        table=self.tableName
         try:
             # currentEssayRevisionContent=json.loads(currentEssayRevisionContent)
             # currentNoteContent=json.loads(currentNoteContent)
@@ -171,11 +179,11 @@ class cmEssayRevisionClass:
             cur=current_app.config["database"].connection.cursor()
 
             if currentNoteContent is not None:
-                cur.execute(f"insert into cmessayrevision_version (essayRevisionID,draftEssayID,essayRevisionContent,smartNote) values (%s,%s,%s,%s)",(self.essayRevisionID,draftEssayID,currentEssayRevisionContent,currentNoteContent))
-                cur.execute(f"update cmessayrevision set draftEssayID=%s,essayRevisionContent=%s,smartNote=%s,lastModified=CURRENT_TIMESTAMP() where essayRevisionID=%s",(draftEssayID,currentEssayRevisionContent,currentNoteContent,self.essayRevisionID,))
+                cur.execute(f"insert into {table}_version (essayRevisionID,draftEssayID,essayRevisionContent,smartNote) values (%s,%s,%s,%s)",(self.essayRevisionID,draftEssayID,currentEssayRevisionContent,currentNoteContent))
+                cur.execute(f"update {table} set draftEssayID=%s,essayRevisionContent=%s,smartNote=%s,lastModified=CURRENT_TIMESTAMP() where essayRevisionID=%s",(draftEssayID,currentEssayRevisionContent,currentNoteContent,self.essayRevisionID,))
             else:
-                cur.execute(f"insert into cmessayrevision_version (essayRevisionID,draftEssayID,essayRevisionContent,smartNote) values (%s,%s,%s,%s)",(self.essayRevisionID,draftEssayID,currentEssayRevisionContent,currentNoteContent))
-                cur.execute(f"update cmessayrevision set draftEssayID=%s,essayRevisionContent=%s,smartNote=%s,lastModified=CURRENT_TIMESTAMP() where essayRevisionID=%s",(draftEssayID,currentEssayRevisionContent,currentNoteContent,self.essayRevisionID,))
+                cur.execute(f"insert into {table}_version (essayRevisionID,draftEssayID,essayRevisionContent) values (%s,%s,%s)",(self.essayRevisionID,draftEssayID,currentEssayRevisionContent))
+                cur.execute(f"update {table} set draftEssayID=%s,essayRevisionContent=%s,lastModified=CURRENT_TIMESTAMP() where essayRevisionID=%s",(draftEssayID,currentEssayRevisionContent,self.essayRevisionID,))
 
             current_app.config["database"].connection.commit()
 
@@ -189,7 +197,7 @@ class cmEssayRevisionClass:
     def _finalize(self):
         try:
             cur=current_app.config["database"].connection.cursor()
-            cur.execute(f"update cmessayrevision set essayStatus=%s where essayRevisionID=%s",("revision_finalized",self.essayRevisionID,))
+            cur.execute(f"update {self.tableName} set essayStatus=%s where essayRevisionID=%s",("revision_finalized",self.essayRevisionID,))
             current_app.config["database"].connection.commit()
             cur.close()
             return Response(status=204)
@@ -198,99 +206,17 @@ class cmEssayRevisionClass:
         
     def _unfinalize(self):
         cur=current_app.config["database"].connection.cursor()
-        cur.execute(f"update cmessayrevision set essayStatus=%s where essayRevisionID=%s",("revision_working",self.essayRevisionID,))
+        cur.execute(f"update {self.tableName} set essayStatus=%s where essayRevisionID=%s",("revision_working",self.essayRevisionID,))
         current_app.config["database"].connection.commit()
         cur.close()
-    
-    def constructSmartNotes(self):
-        draftEssayID=self.draftEssay.essayID
-
-        cur=current_app.config["database"].connection.cursor()
-        # cur.execute(f"SELECT noteSectionID,noteSectionName FROM `smartnotesection` WHERE noteID=(SELECT noteID from smartnote where essayID=%s)",(draftEssayID,))
-        # # self.mysql.connection.commit()
-        # noteSections=cur.fetchall()
-        # noteSections=fetchToDict(cur,noteSections,outputMany=True)
-
-        cur.execute(f"SELECT smartnotesection.noteSectionID,smartnotesection.noteSectionName,ainote.questionID,ainote.question,ainote.answer,ainote.response FROM ainote INNER JOIN smartnotesection ON ainote.noteSectionID = smartnotesection.noteSectionID where smartnotesection.noteID=(SELECT noteID from smartnote where essayID=%s)",(draftEssayID,))
-        AINotes=cur.fetchall()
-        AINotes=fetchToDict(cur,AINotes,outputMany=True)
-
-        cur.execute(f"SELECT freenote.noteSectionID,freenote.freeNoteContent from freenote where noteSectionID in (select noteSectionID from smartnotesection where noteID=(select noteID from smartnote where essayID=%s))",(draftEssayID,))
-
-        freeNotes=cur.fetchall()
-        freeNotes=fetchToDict(cur,freeNotes,outputMany=True)
-
-        cur.close()
-
-        smartNotes={}
-        for rawAINote in AINotes:
-            if rawAINote["noteSectionID"] not in smartNotes:
-                smartNotes[rawAINote["noteSectionID"]]={}
-                smartNotes[rawAINote["noteSectionID"]]["subtitle"]=rawAINote["noteSectionName"]
-                smartNotes[rawAINote["noteSectionID"]]["noteSectionContent"]={"AINotes":[],"freeNotes":[]}
-                # smartNotes[rawAINote["noteSectionID"]]["AINotes"]=[]
-                # smartNotes[rawAINote["noteSectionID"]]["freeNotes"]=[]
-            AINote={"id":rawAINote["questionID"],"content":{"question":rawAINote["question"],"answer":rawAINote["answer"],"response":rawAINote["response"]},"checked":False}
-            smartNotes[rawAINote["noteSectionID"]]["noteSectionContent"]["AINotes"].append(AINote)
-            # smartNotes[rawAINote["noteSectionID"]]["noteSectionContent"]["freeNotes"].append(testFreeNotes)
-
-        for rawFreeNote in freeNotes:
-            if rawFreeNote["freeNoteContent"] is not None:
-                rawFreeNote["freeNoteContent"]=json.loads(rawFreeNote["freeNoteContent"])
-                for idx,itemText in enumerate(rawFreeNote["freeNoteContent"]):
-                    item={"id":idx,"content":itemText,"checked":False}
-                    smartNotes[rawFreeNote["noteSectionID"]]["noteSectionContent"]["freeNotes"].append(item)
-
-        smartNotes_correctedFormat=[]
-        for id in smartNotes:
-            smartNotes[id]["sectionID"]=id
-            smartNotes_correctedFormat.append(smartNotes[id])
-
-        
-        # for noteSection in noteSections:
-        #     noteSectionDict={}
-        #     noteSectionDict["sectionID"]=noteSections["noteSectionID"]
-        #     noteSectionDict["subtitle"]=noteSections["noteSectionName"]
-        #     noteSectionDict["noteSectionContent"]={}
-        #     noteSectionDict["noteSectionContent"]["AINotes"]=[]
-        #     noteSectionDict["noteSectionContent"]["freeNotes"]=[]
-
-            
-        #     smartNotes.append(noteSectionDict)
-
-        smartNotes=smartNotes_correctedFormat
-
-        return smartNotes
-    
-    def constructEssayScaffodling(self):
-        draftEssayID=self.draftEssay.essayID
-
-        #query the database
-
-        cur=current_app.config["database"].connection.cursor()
-        cur.execute(f"SELECT noteSectionID,noteSectionName FROM `smartnotesection` WHERE noteID=(SELECT noteID from smartnote where essayID=%s)",(draftEssayID,))
-        scaffoldings=cur.fetchall()
-        scaffoldings=fetchToDict(cur,scaffoldings,outputMany=True)
-        cur.close()
-
-        essayRevisionContent=[]
-        for scaffolding in scaffoldings:
-            scaffoldingContent={}
-            scaffoldingContent["sectionID"]=scaffolding["noteSectionID"]
-            scaffoldingContent["subtitle"]=scaffolding["noteSectionName"]
-            scaffoldingContent["paragraph"]=None
-            essayRevisionContent.append(scaffoldingContent)
-
-        # essayRevisionContent=sampleEssayRevisionContent
-        return essayRevisionContent
     
     def _increaseViewCount(self):
         self._load()
         if session["username"]!=self.username:
             try:
                 cur=current_app.config["database"].connection.cursor()
-                cur.execute(f"insert into cmessayrevision_view (username,essayRevisionID) values (%s,%s)",(session["username"],self.essayRevisionID,))
-                cur.execute(f"update cmessayrevision set viewCount=viewCount+1 where essayRevisionID=%s",{self.essayRevisionID})
+                cur.execute(f"insert into {self.tableName}_view (username,essayRevisionID) values (%s,%s)",(session["username"],self.essayRevisionID,))
+                cur.execute(f"update {self.tableName} set viewCount=viewCount+1 where essayRevisionID=%s",{self.essayRevisionID})
                 current_app.config["database"].connection.commit()
                 cur.close()
                 return jsonify({"viewCountCode":1})
@@ -300,8 +226,8 @@ class cmEssayRevisionClass:
             return jsonify({"viewCountCode":0})
         
 class cmEssayRevisionClass_EG(cmEssayRevisionClass):
-    def __init___(self):
-        super().__init__()
+    def __init__(self,**kwargs):
+        super().__init__(**kwargs)
         self.tableName="cmessayrevision"
 
     def constructSmartNotes(self):
@@ -386,9 +312,9 @@ class cmEssayRevisionClass_EG(cmEssayRevisionClass):
         # essayRevisionContent=sampleEssayRevisionContent
         return essayRevisionContent
     
-class cmEssayRevisionClass_CG(cmEssayRevisionClass):
-    def __init___(self):
-        super().__init__()
+class cmEssayRevisionClass_CG1(cmEssayRevisionClass):
+    def __init__(self,**kwargs):
+        super().__init__(**kwargs)
         self.tableName="cmessayrevision_cg1"
     
     def constructEssayScaffolding(self):

@@ -1,3 +1,8 @@
+appInfo={
+    "appName":"Ligmap",
+    "appVersion":"alpha.1.0"
+}
+
 flaskAppConfig={"secretKey":""}
 
 #database configurations
@@ -42,20 +47,42 @@ experimentalConfig={
     "topics":{
         1:{
             "topicName":"favorite restaurant around school",
-            "scaffoldingForCG":["introduction","","","","conclusion"]
+            "scaffoldingForCG":["introduction","content_1","content_2","content_3","conclusion"]
         },
         2:{
             "topicName":"Indonesia Independence Day Celebration",
-            "scaffoldingForCG":["introduction","","","","conclusion"]
+            "scaffoldingForCG":["introduction","content_1","content_2","content_3","conclusion"]
         },
         3:{
             "topicName":"free topic",
-            "scaffoldingForCG":["introduction","","","","conclusion"]
+            "scaffoldingForCG":["introduction","content_1","content_2","content_3","conclusion"]
         }
     
     },
     "currentTopic":2,
-    "topRecommendationLimit":7
+    "topRecommendationLimit":7,
+    "learningActivities":[
+        {"title":"My Album",
+         "url":"/albumCompose/browse",
+         "icon":"bi-journal-album",
+         "explanation":"In this activity, students will capture and compile photos from their environment, creating a visual album that reflects their unique perspective.",
+         "participants":["EG","CG1"]},
+        {"title":"Write Draft",
+         "url":"/writingActivity1/browse",
+         "icon":"bi-journal-richtext",
+         "explanation":"Using the photo album as inspiration, students will draft an essay. This exercise encourages them to translate visual experiences into written narratives.",
+         "participants":["EG","CG1"]},
+        {"title":"Concept Map",
+         "url":"/conceptMapInteractionAI/browse",
+         "icon":"bi-diagram-3",
+         "explanation":"Students will then engage with AI-powered concept mapping tools. This interaction will help them understand complex ideas and incorporate them into their essays.",
+         "participants":["EG"]},
+        {"title":"Essay Writing",
+         "url":"/essayRevision/browse",
+         "icon":"bi-layout-text-window-reverse",
+         "explanation":"Finally, students will revise their initial drafts based on insights gained from the AI interaction. This step ensures their essays are not only creative but also intellectually robust.",
+         "participants":["EG","CG1"]}
+    ]
 }
 
 visualConfig={

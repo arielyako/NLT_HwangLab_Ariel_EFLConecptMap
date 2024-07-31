@@ -10,18 +10,17 @@ a:hover, a:visited{
     mask-image: linear-gradient(to bottom, black calc(100% - 1lh), transparent 100%);
 }
 
-
 /* This applies to the whole window */
 ::-webkit-scrollbar {
     width: 10px; /* width of the entire scrollbar */
 }
 
 ::-webkit-scrollbar-track {
-    background: transparent; /* color of the tracking area */
+    background: var(--bs-body-bg); /* color of the tracking area */
 }
 
 ::-webkit-scrollbar-thumb {
-    background-color: darkgrey; /* color of the scroll thumb */
+    background-color: rgba(var(--bs-body-color-rgb), 0.3); /* color of the scroll thumb */
     border-radius: 20px; /* roundness of the scroll thumb */
     border: 3px solid transparent; /* creates padding around scroll thumb */
 }
@@ -45,7 +44,7 @@ div {
 
 /* change the color when hovering over the div */
 div:hover {
-    scrollbar-color: darkgrey transparent;
+    scrollbar-color: rgba(var(--bs-body-color-rgb), 0.3) transparent;
     transition:all 0.12s ease-in
 }
 
@@ -235,6 +234,12 @@ input:-webkit-autofill:hover
     0%{background-position:50% 0%}
     50%{background-position:51% 100%}
     100%{background-position:50% 0%}
+}
+
+#darkModeSwitch:checked{
+    /* background-image:linear-gradient(90deg, rgb(149, 204, 255) 20%, rgb(223, 117, 255) 70%); */
+    background-color:#6468af;
+    border-color:#6468af;
 }
 
 

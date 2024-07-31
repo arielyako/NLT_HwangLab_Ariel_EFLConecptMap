@@ -24,16 +24,10 @@
             <div class="row">
                 <h2>Learning activities</h2>
             </div>
-
-
-            {%- set learningActivities=[
-                {"title":"My Album","url":"albumCompose/browse","icon":"bi-journal-album","explanation":"In this activity, students will capture and compile photos from their environment, creating a visual album that reflects their unique perspective."},
-                {"title":"Write Draft","url":"writingActivity1/browse","icon":"bi-journal-richtext","explanation":"Using the photo album as inspiration, students will draft an essay. This exercise encourages them to translate visual experiences into written narratives."},
-                {"title":"Concept Map","url":"conceptMapInteractionAI/browse","icon":"bi-diagram-3","explanation":"Students will then engage with AI-powered concept mapping tools. This interaction will help them understand complex ideas and incorporate them into their essays."},
-                {"title":"Essay Writing","url":"essayRevision/browse","icon":"bi-layout-text-window-reverse","explanation":"Finally, students will revise their initial drafts based on insights gained from the AI interaction. This step ensures their essays are not only creative but also intellectually robust."}
-            ] -%}
+            
             <div class="row px-0 card-group">
-                {%- for activity in learningActivities -%}
+                {%- for activity in config.learningActivities -%}
+                {%- if session.userType in activity['participants'] -%}
                     <div class="col-lg-3 col-sm-6 p-2 ">
                         <a href="{{activity['url']}}"><div class="card h-100 clickable-card rounded-4" style="border-color:transparent;">
                         <div class="card-body py-4 px-3">
@@ -42,6 +36,7 @@
                             <p class="mt-3 text-body-secondary">{{activity['explanation']}}</p>
                         </div> 
                     </div></a></div>
+                {%-endif-%}
                 {%-endfor-%}
             </div>
         </div>
@@ -50,7 +45,7 @@
     <div class="container-lg mt-5 bg-body-tertiary rounded-md-4 p-4 py-5 px-0 px-md-4">
         <h2>See what your friends are doing</h2>
         <div id="recommendedPeerEssayContainer" class="row g-md-3 mt-3 mt-5">
-            {%for i in range(4)%}
+            {%for i in range(8)%}
                     <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12" style="transition: all 0.2s ease-out 0s;">
                         <div class="card p-0 rounded-md-4">
                             <div class="rounded-md-4 essay-cover rounded-bottom-0 placeholder-glow">
