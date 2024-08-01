@@ -3,6 +3,7 @@ import time
 from flask import Flask,jsonify, Response, render_template, request, session, redirect, url_for, current_app
 import cmFunction.essay as essay
 from MySQLdb._exceptions import OperationalError
+from cmFunction.commonFunction import errorHandler
 
 class cmUserClass():
     def __init__(self):
@@ -32,8 +33,7 @@ class cmUserClass():
             else:
                 return jsonify({"loggedIn":False})
         except Exception as e:
-            print(e)
-            return str(e),500
+            return errorHandler(e)
 
     def _getUserRealName(self):
         cur=current_app.config['database'].cursor()

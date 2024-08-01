@@ -1,5 +1,8 @@
 import datetime
 from cmFunction import configFile
+import traceback
+import logging
+import os
 
 def fetchToDict(cur,fetch,outputMany=False):
     container=[]
@@ -37,3 +40,11 @@ def imageDataHandling(photoList):
                 ele["photoDirectory"]=configFile.visualConfig['imagePlaceholder']
     else:
         photoList["photoDirectory"]=f"/cmphotos/{photoList['photoDirectory']}"
+
+
+def errorHandler(error):
+    directory=os.path.join(configFile.fileStorageConfig["rootFolder"], configFile.fileStorageConfig["logFiles"], "error.log")
+    logging.basicConfig(filename=directory, level=logging.ERROR, format='%(asctime)s %(levelname)s %(message)s')
+    logging.error("Exception occurred", exc_info=True)
+    traceback.print_exc()
+    return str(error),500

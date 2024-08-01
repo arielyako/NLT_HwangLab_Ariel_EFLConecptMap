@@ -536,13 +536,13 @@ function itemClickAction(actionType,dataToFlask,loadingMessage){
                     loadingModal.remove();
                     notify("loading successful, redirecting now...");
                     setTimeout(function() {
-                        
                         window.location.assign(response);
                     }, 10);
                 });
             },
-            error: function() {
-                // handle error
+            error: function(jqXHR) {
+                bsLoadingModal.hide();
+                notify("can't load. Please contact the teacher: "+jqXHR.responseText)
             }
         });
     });

@@ -75,9 +75,12 @@ function createParagraphScaffolding(sectionID,subtitle,paragraphContent){
             paragraph.classList.add("text-secondary");
         }
         mainDiv.style.cursor="pointer";
-        mainDiv.addEventListener("click",function(){
-            renderNotes(sectionID);
-        })
+
+        if(workedNoteContent!==null&&Object.keys(workedNoteContent).length>0){
+            mainDiv.addEventListener("click",function(){
+                renderNotes(sectionID);
+            });
+        }
     }
 
     if(paragraphContent!==""&&paragraphContent!==null){
@@ -302,6 +305,9 @@ function changeEssayTitle(essayTitle){
 }
 
 function loadDraftEssay(draftEssayContent){
+
+    document.getElementById("essay-tab").disabled=false;
+
     var draftEssayContainer=document.getElementById("essay-pane");
     var draftEssayContainerMobile=document.getElementById("essay-pane-mob");
 
@@ -309,7 +315,7 @@ function loadDraftEssay(draftEssayContent){
     draftEssayContainerMobile.innerHTML="";
 
     draftEssayContent=draftEssayContent.split("\n");
-    console.log(draftEssayContent);
+
     draftEssayContent.forEach(function(paragraph){
         if(paragraph!==null&&paragraph.trim()!==""){
             let p=document.createElement("p");
@@ -329,6 +335,9 @@ function loadNotes(
     //empty the note contents
     workedNoteContent={};
     workedNoteContentClones={};
+
+    //enable the button
+    document.getElementById("note-tab").disabled=false;
 
     //prepare for clone container
     containers.forEach(function(container){
@@ -442,7 +451,7 @@ function loadHandler(response){
         changeEssayTitle(essayTitle);
         changeCoverPhoto(photoDirectory);
         loadDraftEssay(draftEssayContent);
-        document.getElementById("essay-tab").disabled=false;
+        
 
         selectedDraftID=draftEssayID;
     }

@@ -39,7 +39,8 @@ LLMConfig=LLMConfig_depo["openAI"]
 
 fileStorageConfig={
     "rootFolder":"",
-    "photoStorage":""
+    "photoStorage":"",
+    "logFiles":""
 }
 
 experimentalConfig={

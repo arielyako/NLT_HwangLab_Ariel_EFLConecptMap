@@ -3,7 +3,7 @@ from flask_mysqldb import MySQL
 from MySQLdb._exceptions import OperationalError
 import time
 from flask import g
-from cmFunction.commonFunction import showDIV
+from cmFunction.commonFunction import showDIV,errorHandler
 import os
 import json
 import jsons
@@ -135,33 +135,39 @@ def logout():
 #album activity
 
 
-@app.route('/myalbums',methods=["GET","POST"])
-def browseAlbum():
-    cmAlbum=cmAlbumClass()
-    albumList=cmAlbum._browse(("working","good"))
-    return render_template('albumBrowser.html',albumList=albumList)
+# @app.route('/myalbums',methods=["GET","POST"])
+# def browseAlbum():
+#     cmAlbum=cmAlbumClass()
+#     albumList=cmAlbum._browse(("working","good"))
+#     return render_template('albumBrowser.html',albumList=albumList)
 
-@app.route('/myalbums/browseGood',methods=["GET","POST"])
-def browseAlbum2():
-    cmAlbum=cmAlbumClass()
-    albumList=cmAlbum._browse(("good",))
-    return jsonify(albumList)
+# @app.route('/myalbums/browseGood',methods=["GET","POST"])
+# def browseAlbum2():
+#     cmAlbum=cmAlbumClass()
+#     albumList=cmAlbum._browse(("good",))
+#     return jsonify(albumList)
 
-@app.route("/newAlbum",methods=["GET","POST"])
+# @app.route("/newAlbum",methods=["GET","POST"])
+# def newAlbum():
+#     cmAlbum=cmAlbumClass()
+#     cmAlbum._initializeModel()
+#     cmAlbum._browse(("working","good"))
+#     cmAlbum._new()
+#     return redirect(url_for("albumCompose"))
+
+# @app.route('/loadAlbum',methods=["POST","GET"])
+# def loadAlbum():
+#     cmAlbum=cmAlbumClass()
+#     cmAlbum._initializeModel()
+#     time.sleep(0.75)
+#     session["activeAlbumID"]=request.args['albumID']
+#     return redirect(url_for("albumCompose"))
+
+@app.route("/albumCompose/new",methods=["GET"])
 def newAlbum():
     cmAlbum=cmAlbumClass()
     cmAlbum._initializeModel()
-    cmAlbum._browse(("working","good"))
-    cmAlbum._new()
-    return redirect(url_for("albumCompose"))
-
-@app.route('/loadAlbum',methods=["POST","GET"])
-def loadAlbum():
-    cmAlbum=cmAlbumClass()
-    cmAlbum._initializeModel()
-    time.sleep(0.75)
-    session["activeAlbumID"]=request.args['albumID']
-    return redirect(url_for("albumCompose"))
+    return cmAlbum._new()
 
 @app.route("/myalbum/loadRawAlbum",methods=["GET","POST"])
 def loadRawAlbum():
@@ -171,16 +177,18 @@ def loadRawAlbum():
             cmAlbum=cmAlbumClass(albumID=albumID)
     else:
         cmAlbum=cmAlbumClass()
-    cmAlbum._load()
-    return jsonify(jsons.dump(cmAlbum))
+    return cmAlbum._load()
 
 @app.route('/albumCompose/load',methods=["POST","GET"])
 def albumComposeLoad2():
-    cmAlbum=cmAlbumClass()
-    cmAlbum._initializeModel()
-    time.sleep(0.75)
-    session["activeAlbumID"]=request.form.get("albumID")
-    return "/albumCompose"
+    try:
+        cmAlbum=cmAlbumClass()
+        cmAlbum._initializeModel()
+        time.sleep(0.75)
+        session["activeAlbumID"]=request.form.get("albumID")
+        return "/albumCompose"
+    except Exception as e:
+        return errorHandler(e)
 
 @app.route('/albumCompose/browse',methods=["GET","POST"])
 def albumComposeBrowse2():
@@ -194,14 +202,10 @@ def albumComposeBrowse2GetData():
 
 @app.route('/albumCompose',methods=["GET","POST"])
 def albumCompose():
-    cmAlbum=cmAlbumClass()
     if "activeAlbumID" in session:
-        cmAlbum._load()
         return render_template('albumCompose.html')
     else:
         return redirect(url_for("browseAlbum"))
-
-#add random line to test git push after transfer
 
 @app.route('/albumCompose/uploadPhoto',methods=["GET","POST"])
 def uploadPhoto():
@@ -244,17 +248,6 @@ def deletePhoto():
 
 
 
-
-
-
-
-
-
-
-
-
-
-
 #writing activity 1
 
 @app.route('/writingActivity1')
@@ -291,17 +284,18 @@ def loadToWrite2():
     session["activeEssayID_writingActivity1"]=request.form.get("essayID")
     return "/writingActivity1"
 
-@app.route('/writingActivity1/load/getData',methods=["GET"])
+@app.route('/writingActivity1/load/getData',methods=["POST","GET"])
 def loadEssayData():
-    cmEssay=cmEssayClass()
+    if request.method=="GET":
+        cmEssay=cmEssayClass()
+    elif request.method=="POST":
+        cmEssay=cmEssayClass(essayID=request.form.get("essayID"))
     return cmEssay._load()
 
 @app.route('/writingActivity1/new',methods=["GET","POST"])
 def createNewEssay():
     cmEssay=cmEssayClass()
-    cmEssay._new()
-    session["activeEssayID_writingActivity1"]=cmEssay.essayID
-    return "/writingActivity1"
+    return cmEssay._new()
 
 @app.route('/writingActivity1/finalize',methods=["GET","POST"])
 def finalizeEssay():
@@ -387,6 +381,7 @@ def loadConceptMapActivity():
 def conceptMapInteractionAI():
     return render_template('map.html')
 
+#need to fix this function
 @app.route("/conceptMapInteractionAI/loadEssay")
 def loadEssay_conceptMapInteractionAI():
     cmEssay=cmEssayClass(essayID=session["activeEssay_AIInteraction"])
@@ -395,87 +390,23 @@ def loadEssay_conceptMapInteractionAI():
 
 @app.route('/ConceptMapInteractionAI/loadConceptMap',methods=["GET","POST"])
 def loadConceptMap():
-    # testVar={
-    #         "name": "my favorite food in kura sushi","color":"#3cb55c","id":"e0",
-    #         "children": [
-    #             {
-    #                 "name": "introduction",
-    #                 "color":"#3c91b5","id":"e1",
-    #                 "children": [
-    #                     { "name": "concept 1", "id":"e1-1","children":[{ "name": "concept 3","id":"e-1-1-1" }] },
-    #                     { "name": "concept 2","id":"e1-2" }
-    #                 ]
-    #             },
-    #             { "name": "the noodle bowl","color":"#712f80","id":"e2" },
-    #             { "name": "the green tea","color":"#61a4ad","id":"e3" },
-    #             { "name": "the red soup","color":"#61a4ad","id":"e4" },
-    #             { "name": "conclusion","color":"#d99055", "id":"e5","children": [
-    #                     { "name": "concept 1","id":"e5-1" },
-    #                     { "name": "concept 2","id":"e5-2" }
-    #                 ] }
-    #         ]
-    #     }
-    # time.sleep(3)
-    # session["mapID"]=1
     conceptMap=conceptMapClass()
-    # conceptMap._new_load()
-    conceptMap._new_load()
-    return jsonify({'conceptMap':json.dumps(conceptMap.mapData)})
+    return conceptMap._new_load()
 
 @app.route('/ConceptMapInteractionAI/loadExpertConceptMap',methods=["GET","POST"])
 def loadExpertConceptMap():
     expertConceptMap=expertConceptMapClass()
-    expertConceptMap._new_load()
-    # session["expertMapID"]=expertConceptMap.mapID
-    return jsonify({'expertConceptMap':json.dumps(expertConceptMap.mapData)})
+    return expertConceptMap._new_load()
 
-@app.route('/ConceptMapInteractionAI/loadExpertEssay')
+@app.route('/ConceptMapInteractionAI/loadExpertEssay',methods=["GET"])
 def loadExpertEssay():
     expertEssay=cmExpertEssayClass()
-    expertEssay._new_load()
-    return Response(status=204)
-
-# @app.route('/ConceptMapInteractionAI/loadGuidedInteraction',methods=["POST","GET"])
-# def loadGuidedInteraction():
-#     if request.method=="GET":
-#         cmGuidedInteractionHandler=cmGuidedInteractionHandlerClass(mysql)
-#         guidedInteractionList=cmGuidedInteractionHandler._new_load(session["activeEssay_AIInteraction"]) #instead of passing from js, use session variable instead
-#         return jsonify({"guidedInteractions":guidedInteractionList})
-
-# @app.route('/ConceptMapInteractionAI/saveGuidedInteractionAnswer',methods=["POST"])
-# def saveGuidedInteractionAnswer():
-#     if request.method=="POST":
-#         targetedGuidedInteractionId=int(request.form.get('guidedInteractionID'))
-#         answer=request.form.get('guidedInteractionAnswer')
-
-#         cmGuidedInteraction=cmGuidedInteractionClass(targetedGuidedInteractionId,None,answer,mysql)
-        
-#         return cmGuidedInteraction._saveAnswer()
-
-@app.route('/ConceptMapInteractionAI/newGuidedInteraction',methods=["GET"])
-def newGuidedInteraction():
-    if request.method=="GET":
-        cmGuidedInteractionHandler=cmGuidedInteractionHandlerClass(mysql)
-        newID,newGuidedInteractionQuestion=cmGuidedInteractionHandler._new(session["activeEssay_AIInteraction"])
-        return jsonify({'newID': newID, 'newGuidedInteractionQuestion':newGuidedInteractionQuestion})
-
-@app.route("/testRoute3",methods=["POST","GET"])
-def testroute3():
-    selectedID=request.args['id']
-    expertEssay=cmExpertEssayClass()
-    expertEssay._loadReferenceEssay(selectedID)
-    return expertEssay._generateExpertEssay()
-    
-@app.route("/testRoute4",methods=["POST","GET"])
-def testroute4():
-    expertEssay=cmExpertEssayClass()
-    expertEssay._new_load()
-    return expertEssay.expertEssayContent
+    return expertEssay._new_load()
 
 @app.route("/ConceptMapInteractionAI/getMapInfo",methods=["POST"])
 def getMapInfo():
     selectedID=request.form.get('nodeID')
-    node=nodeClass(selectedID,mysql)
+    node=nodeClass(selectedID)
     nodeName,nodeInfo=node._loadInfo()
     return jsonify({"nodeName":nodeName,"nodeInfo":nodeInfo})
 
@@ -500,9 +431,6 @@ def submitFreeNote():
     
     return smartNote._saveFreeNote(sectionID=sectionID,freeNoteContent=freeNoteContent)
 
-@app.route("/test10",methods=["GET"])
-def testtest():
-    return jsonify(session)
 
 
 

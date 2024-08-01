@@ -1,6 +1,6 @@
 from cmFunction import configFile
 
-from flask import session, current_app
+from flask import session, current_app, Response
 import warnings
 warnings.filterwarnings('ignore')
 from langchain.prompts import ChatPromptTemplate,PromptTemplate
@@ -27,17 +27,17 @@ class cmExpertEssayClass:
         if "essayID" in kwargs:
             # self.referenceEssayID=kwargs["essayID"]
             self.referenceEssay=cmEssayClass(essayID=kwargs["essayID"])
-            self.referenceEssay._load()
         elif "activeEssay_AIInteraction" in session:
             # self.referenceEssayID=session["activeEssay_AIInteraction"]
             self.referenceEssay=cmEssayClass(essayID=session["activeEssay_AIInteraction"])
-            self.referenceEssay._load()
         else:
             self.referenceEssay=None
 
         self.mysql=current_app.config['database']
 
     def _generateExpertEssay_llama3(self):
+        self.referenceEssay._load()
+
         essayTopic=self.referenceEssay.essayTitle
         pictureContext=[]
         for photo in self.referenceEssay.album.photos.values():
@@ -189,19 +189,17 @@ note that the essay should consist at least 5 paragraphs. You need to think the 
             expertEssayContainer=fetchToDict(cur,expertEssay,outputMany=False)
             cur.close()
             expertEssay=expertEssayContainer
-        except OperationalError as e:
-            print("error: "+str(e))
+        
 
-        #if there is no, do generation function
-        if expertEssay is None:
-            #specify which function to be used to generate the expert essay
-            expertEssayGenerator=self._generateExpertEssay_llama3
-            #assigning variables
-            subtitles,info,expertEssayContent=expertEssayGenerator()
-            print(subtitles,info,expertEssayContent)
+            #if there is no, do generation function
+            if expertEssay is None:
+                #specify which function to be used to generate the expert essay
+                expertEssayGenerator=self._generateExpertEssay_llama3
 
-            # save to database
-            try:
+                #assigning variables
+                subtitles,info,expertEssayContent=expertEssayGenerator()
+                print(subtitles,info,expertEssayContent)
+
                 cur=self.mysql.connection.cursor()
                 cur.execute(f"insert into cmexpertessay (essayID,subtitles,info,expertEssayContent) values(%s,%s,%s,%s);",(self.referenceEssay.essayID,json.dumps(subtitles),json.dumps(info),json.dumps(expertEssayContent),))
                 cur.execute("SELECT LAST_INSERT_ID()") #use SELECT_LAST_ID() to get the new ID
@@ -209,22 +207,26 @@ note that the essay should consist at least 5 paragraphs. You need to think the 
                 #TODO: save info to nodeInfo
                 self.mysql.connection.commit()
                 cur.close()
-            # return parsedStructure
-            except OperationalError as e:
-                print("error: "+str(e))
+                # return parsedStructure
 
-            # return expertEssay["expertEssayContent"].replace("\\n","<br><br>")
-        else:
-            expertEssayContent=json.loads(expertEssay["expertEssayContent"])
-            expertEssayID=expertEssay["expertEssayID"]
-            subtitles=json.loads(expertEssay["subtitles"])
-            info=json.loads(expertEssay["info"]) if expertEssay["info"] else None
-        
-        #register the value
-        self.expertEssayContent=expertEssayContent
-        self.expertEssayID=expertEssayID
-        self.subtitles=subtitles
-        self.info=info
+                # return expertEssay["expertEssayContent"].replace("\\n","<br><br>")
+            else:
+                expertEssayContent=json.loads(expertEssay["expertEssayContent"])
+                expertEssayID=expertEssay["expertEssayID"]
+                subtitles=json.loads(expertEssay["subtitles"])
+                info=json.loads(expertEssay["info"]) if expertEssay["info"] else None
+            
+            #register the value
+            self.expertEssayContent=expertEssayContent
+            self.expertEssayID=expertEssayID
+            self.subtitles=subtitles
+            self.info=info
+
+            return Response(status=204)
+
+        except Exception as e:
+            print("error: "+str(e))
+            return 500
         # print(self.expertEssayID)
 
         

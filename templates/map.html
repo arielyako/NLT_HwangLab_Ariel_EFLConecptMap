@@ -6,7 +6,8 @@
     <title>Concept Map - {{config.appName}}</title>
     <script src="https://d3js.org/d3.v5.min.js"></script>
     <script src="{{ url_for('static', filename='javascripts/d3CTreemapper.js') }}"></script>
-    <script src="{{ url_for('static', filename='javascripts/guidedInteraction.js') }}"></script>
+    <script src="{{ url_for('static', filename='javascripts/expertEssay.js') }}"></script>
+    <script src="{{ url_for('static', filename='javascripts/conceptMap.js') }}"></script>
     <script src="{{ url_for('static', filename='javascripts/smartNote.js') }}"></script>
     <style>
         #essayPane > * {
@@ -152,88 +153,10 @@
         // treeGraphing("#mapContainer", testData)
         // treeGraphing("#mapContainer2", testData)
 
-        function loadConceptMap(){
-            $.ajax({
-                url:"/ConceptMapInteractionAI/loadConceptMap",
-                method:"GET",
-                success:function(response){
-                    document.getElementById("mapPlaceholder1").remove();
-                    conceptMap=JSON.parse(response["conceptMap"]);
-                    console.log(conceptMap);
-                    treeGraphing("#mapContainer", conceptMap,expert=false)
-                    notify("concept map loaded");
-                },
-                error:function(){
-                    document.getElementById("mapPlaceholder1").innerHTML="failed to load map, please contact the teacher"
-                }
-            });
-        }
+       
 
-        function loadExpertConceptMap(){
-            return new Promise((resolve, reject) => {
-                $.ajax({
-                    url:"/ConceptMapInteractionAI/loadExpertConceptMap",
-                    method:"GET",
-                    success:function(response){
-                        document.getElementById("mapPlaceholder2").remove();
-                        expertConceptMap=JSON.parse(response["expertConceptMap"]);
-                        console.log(expertConceptMap)
-                        treeGraphing("#mapContainer2", expertConceptMap)
-                        notify("expert concept map loaded");
-                        resolve();
-                    },
-                    error:function(){
-                        document.getElementById("mapPlaceholder2").innerHTML="failed to load map, please contact the teacher"
-                        reject();
-                    }
-                });
-            })
-        }
+        
 
-        function loadEssay(){
-            $.ajax({
-                url:"/conceptMapInteractionAI/loadEssay",
-                method:"GET",
-                success:function(response){
-                    let essayPane=document.getElementById("essayPane");
-                    essayTitle=response["essayTitle"];
-                    essayContent=response["essayContent"];
-                    essayCover=response["essayCover"];
-                    console.log(essayContent)
-                    essayPane.innerHTML=essayContent
-                    
-                }
-            });
-        }
-
-        function loadExpertEssay(){
-            $.ajax({
-                url:"/ConceptMapInteractionAI/loadExpertEssay",
-                method:"GET",
-                success:function(){
-
-                },
-                error:function(){
-
-                }
-            })
-        }
-
-
-
-        // async function sequentialRun() {
-        // try {
-        //     const response1 = await loadExpertEssay();
-        //     console.log('Function 1 success:', response1);
-
-        //     // Run Function 2 and Function 3 simultaneously
-        //     const [response2, response3] = await Promise.all([loadExpertConceptMap(), loadNote()]);
-        //     console.log('Function 2 success:', response2);
-        //     console.log('Function 3 success:', response3);
-        // } catch (error) {
-        //     console.error('An operation failed:', error);
-        // }
-        // }
         
         async function sequentialRun() {
     try {
@@ -261,14 +184,17 @@
             // loadGuidedInteraction();
             // newGuidedInteraction();
             loadEssay();
-            
             loadConceptMap();
 
             // loadExpertConceptMap();
             // loadNote(); //this has a problem
 
-            sequentialRun();
+            // sequentialRun();
             
+            loadExpertEssay().done(function(){
+                loadExpertConceptMap();
+                loadNote();
+            })
             
             
 

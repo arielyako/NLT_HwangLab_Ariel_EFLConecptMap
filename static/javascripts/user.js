@@ -1,6 +1,8 @@
 function login(){
     var loginForm=document.getElementById("username");
-    console.log(loginForm);
+    var mainContainer=document.getElementById("mainContainer");
+    var loginContainer=document.getElementById("loginContainer");
+
     loginForm.addEventListener("keyup", function(event) {
         // Number 13 is the "Enter" key on the keyboard
         if (event.key === "Enter") {
@@ -8,7 +10,17 @@ function login(){
             event.preventDefault();
             // Trigger the button element with a click
             var username = loginForm.value;
-            console.log(username);
+
+            loginContainer.classList.add("d-none");
+
+            var loadingDiv=document.createElement("div");
+            loadingDiv.className="d-flex justify-content-center text-white";
+            loadingDiv.innerHTML=`
+            <div class="spinner-border" role="status">
+            </div><span>Logging in</span>`;
+
+            mainContainer.appendChild(loadingDiv);
+
             $.ajax({
                 url:"/login/submit",
                 type:"POST",
@@ -29,6 +41,10 @@ function login(){
                 error:function(jqXHR){
                     message=["There is some problem with the login system","let the teacher see this message: "+jqXHR.responseText];
                     renderErrorMessage(message);
+                },
+                complete:function(){
+                    loginContainer.classList.remove("d-none");
+                    loadingDiv.remove();
                 }
             });
         }

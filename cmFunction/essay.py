@@ -3,7 +3,7 @@ from MySQLdb._exceptions import OperationalError
 import time
 import json, jsons
 import datetime
-from cmFunction.commonFunction import fetchToDict, imageDataHandling
+from cmFunction.commonFunction import fetchToDict, imageDataHandling, errorHandler
 from cmFunction.album_photo import cmAlbumClass
 import re
 from cmFunction import configFile
@@ -45,19 +45,16 @@ class cmEssayClass:
         return title,content
 
     def _save(self,essayTitle,essayContent):
-        essayTitle=self._cleanText(essayTitle)
-        essayContent=self._cleanText(essayContent)
         try:
+            essayTitle=self._cleanText(essayTitle)
+            essayContent=self._cleanText(essayContent)
             cur=current_app.config["database"].connection.cursor()
             cur.execute(f"insert into cmessay_version (essayID,essayTitle,essayContent) values (%s, %s, %s)",(self.essayID,essayTitle,essayContent))
             current_app.config["database"].connection.commit()
             cur.close()
-            time.sleep(1)
             return Response(status=204)
-        except OperationalError as e:
-            print("error: "+str(e))
-            time.sleep(1)
-            return e,500
+        except Exception as e:
+            return errorHandler(e)
         
 
     def _browse(self,essayStatus):
@@ -71,12 +68,15 @@ class cmEssayClass:
             essayListContainer=fetchToDict(cur,essayList,outputMany=True)
             cur.close()
             essayList=essayListContainer
-            print(essayList)
+            for essay in essayList:
+                if essay["essayContent"] is not None:
+                    essay["essayContent"]=essay["essayContent"][:250]
             imageDataHandling(essayList)
+            return essayList
         except OperationalError as e:
-            print("error: "+str(e))
+            return errorHandler(e)
             
-        return essayList
+        
 
     def _load(self): #progress
         try:
@@ -101,9 +101,8 @@ class cmEssayClass:
 
             return jsonify(jsons.dump(self))
             
-        except OperationalError as e:
-            print("error: "+str(e))
-            return str(e),500
+        except Exception as e:
+            return errorHandler(e)
         
         
         # print("essay loaded: ",self.essayID)
@@ -117,67 +116,57 @@ class cmEssayClass:
             cur.execute("SELECT LAST_INSERT_ID()")
             self.essayID = cur.fetchone()[0]
             current_app.config["database"].connection.commit()
-            cur.close()
-        except OperationalError as e:
-            print("error: "+str(e))
-            return str(e),500
 
-        #select the latest instance
-        try:
-            cur=current_app.config["database"].connection.cursor()
+
             cur.execute(f"select essayID from cmessay where username=%s order by essayID desc limit 1",(session["username"],))
             current_app.config["database"].connection.commit()
             newID=cur.fetchall()
             newID=fetchToDict(cur,newID,outputMany=False)
-            cur.close()
+
             newID=newID['essayID']
-        except OperationalError as e:
-            print("error: "+str(e))
+
             
-        #insert the first blank version of essay version
-        try:
-            cur=current_app.config["database"].connection.cursor()
+            #insert the first blank version of essay version
+
             cur.execute(f"insert into cmessay_version (essayID) values (%s)",(newID,))
             current_app.config["database"].connection.commit()
             cur.close()
-        except OperationalError as e:
-            print("error: "+str(e))
+
+            
         
-        #load the essay object
-        self.essayID=newID
-        session["activeEssayID_writingActivity1"]=newID
-        self.essayContent=None
-        self.essayTitle=None
-        self.album=None
+            #load the essay object
+            self.essayID=newID
+            session["activeEssayID_writingActivity1"]=newID
+            self.essayContent=None
+            self.essayTitle=None
+            self.album=None
+
+            return "/writingActivity1"
+        except Exception as e:
+            return errorHandler(e)
     
     def _finalize(self,essayTitle,essayContent):
-        self._save(essayTitle,essayContent)
-        self._changeStatus("finalized")
-    
-    def _changeStatus(self,status):
         try:
-            cur=current_app.config["database"].connection.cursor()
-            cur.execute(f"update cmessay set essayStatus=%s where essayID=%s",(status,self.essayID))
-            current_app.config["database"].connection.commit()
-            cur.close()
-        except OperationalError as e:
-            print("error: "+str(e))
-            return e
+            self._save(essayTitle,essayContent)
+            self._changeStatus("finalized")
+        except Exception as e:
+            return errorHandler(e)
+        
+    def _changeStatus(self,status):
+
+        cur=current_app.config["database"].connection.cursor()
+        cur.execute(f"update cmessay set essayStatus=%s where essayID=%s",(status,self.essayID))
+        current_app.config["database"].connection.commit()
+        cur.close()
+
     
     def _unfinalize(self):
-        try:
-            cur=current_app.config["database"].connection.cursor()
-            cur.execute(f"update cmessay set essayStatus=%s where essayID=%s",("working",self.essayID))
-            current_app.config["database"].connection.commit()
-            cur.close()
-        except OperationalError as e:
-            print("error: "+str(e))
-    
-    def _unload(self):
-        self.essayID=None
-        self.essayTitle=None
-        self.essayContent=None
-        self.essayStatus=None
+
+        cur=current_app.config["database"].connection.cursor()
+        cur.execute(f"update cmessay set essayStatus=%s where essayID=%s",("working",self.essayID))
+        current_app.config["database"].connection.commit()
+        cur.close()
+
     
     def _cleanText(self,text):
         htmlTags=re.compile("<.*?>|&[a-z]+;")
@@ -201,9 +190,8 @@ class cmEssayClass:
 
             #return new cover photo from album if success
             return jsonify({'newCoverPhoto':coverPhotoDirectory})
-        except OperationalError as e:
-            print("error: "+str(e))
-            return str(e),500
+        except Exception as e:
+            return errorHandler(e)
     
     def _getTopic(self):
         try:
@@ -211,7 +199,7 @@ class cmEssayClass:
             currentTopic=configFile.experimentalConfig["currentTopic"]
             return jsonify({"topics":{topicID:{"topicName":topic["topicName"]} for topicID, topic in topics.items()},"currentTopic":currentTopic})
         except Exception as e:
-            return str(e),500
+            return errorHandler(e)
     
     def _selectTopic(self,selectedTopic):
         try:
@@ -223,7 +211,6 @@ class cmEssayClass:
 
             return Response(status=204)
         except Exception as e:
-            print("error: "+str(e))
-            return str(e),500
+            return errorHandler(e)
 
 

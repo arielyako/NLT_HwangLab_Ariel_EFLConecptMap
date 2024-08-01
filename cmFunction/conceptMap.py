@@ -1,9 +1,9 @@
 from cmFunction import configFile
-from flask import Response,current_app,session
+from flask import Response,current_app,session,jsonify
 import warnings
 warnings.filterwarnings('ignore')
 import json
-from cmFunction.commonFunction import fetchToDict 
+from cmFunction.commonFunction import fetchToDict, errorHandler
 from MySQLdb._exceptions import OperationalError
 from cmFunction.expertEssay import cmExpertEssayClass
 from cmFunction.essay import cmEssayClass
@@ -32,13 +32,11 @@ def giveColors(json):
 
 class conceptMapClass:
     def __init__(self):
-        self.mysql=current_app.config["database"]
         self.mapID=None
         self.essay=cmEssayClass(essayID=session["activeEssay_AIInteraction"])
-        self.essay._load()
-    
+        
     def generateMap(self):
-
+        self.essay._load()
         # prompt=f"""based on this essay:
         # {self.essay.essayContent}
         # make a json for d3js colapsible tree layout.
@@ -59,8 +57,6 @@ class conceptMapClass:
         this is the essay:
         {self.essay.essayContent}
         """
-
-        # print(prompt)
 
         client = OpenAI(
         base_url = configFile.LLMConfig["baseURL"],
@@ -101,92 +97,51 @@ class conceptMapClass:
     def _new_load(self):
         #query the database
         try:
-            cur=self.mysql.connection.cursor()
+            cur=current_app.config["database"].connection.cursor()
             cur.execute(f"select mapID,mapData from cmmain where essayID=%s",(self.essay.essayID,))
-            self.mysql.connection.commit()
+            current_app.config["database"].connection.commit()
             conceptMap=cur.fetchall()
             conceptMapContainer=fetchToDict(cur,conceptMap,outputMany=False)
             cur.close()
             conceptMap=conceptMapContainer
-        except OperationalError as e:
-            print("error: "+str(e))
-            print(e)
         
-        #generate if not found in database
-        if conceptMap is None:
-            self.mapData=self.generateMap()
-             # save to database
-            try:
-                cur=self.mysql.connection.cursor()
+            #generate if not found in database
+            if conceptMap is None:
+                self.mapData=self.generateMap()
+                # save to database
+
+                cur=current_app.config["database"].connection.cursor()
                 cur.execute(f"insert into cmmain (essayID,mapData) values(%s,%s);",(self.essay.essayID,json.dumps(self.mapData),))
                 cur.execute("SELECT LAST_INSERT_ID()") #use SELECT_LAST_ID() to get the new ID
                 self.mapID = cur.fetchone()[0]
                 #TODO: save info to nodeInfo
-                self.mysql.connection.commit()
+                current_app.config["database"].connection.commit()
                 cur.close()
-            # return parsedStructure
-            except OperationalError as e:
-                print("error: "+str(e))
 
-        else:
-            self.mapID=conceptMap["mapID"]
-            try:
+            else:
+                self.mapID=conceptMap["mapID"]
                 self.mapData=json.loads(conceptMap["mapData"])
-            except json.JSONDecodeError:
-                print("Invalid JSON string")
+
+            
+            self.essay._changeStatus("mapped")
+            return jsonify({'conceptMap':json.dumps(self.mapData)})
+        except Exception as e:
+            return errorHandler(e)
         
-        self.essay._changeStatus("mapped")
     
 
 class expertConceptMapClass:
     def __init__(self,node=None):
         self.mapID=None
-        self.mysql=current_app.config["database"]
         self.node=None
         
-        # try:
-        #     cur=self.mysql.connection.cursor()
-        #     cur.execute(f"select expertEssayID from cmexpertessay where essayID=%s",(self.essayID,))
-        #     self.mysql.connection.commit()
-        #     expertEssayID=cur.fetchall()
-        #     expertEssayIDContainer=fetchToDict(cur,expertEssayID,outputMany=False)
-        #     cur.close()
-        #     expertEssayID=expertEssayIDContainer["expertEssayID"]
-        # except OperationalError as e:
-        #     print("error: "+str(e))
-        #     print(e)
-        
-        # self.expertEssayID=1
-        #TODO:
-        #query the database to get the expertEssayID from essayID
-        self.expertEssay=cmExpertEssayClass(referenceEssayID=session["activeEssay_AIInteraction"])
-        self.expertEssay._new_load()
-        #after fixing the essay object, call essay object here instead
-        self.essay=cmEssayClass(essayID=session["activeEssay_AIInteraction"])
-        self.essay._load()
+        self.expertEssay=cmExpertEssayClass(essayID=session["activeEssay_AIInteraction"])
     
     def generateMap(self):
         #generate the first node
-        topLevelConceptMap={ "name": self.essay.essayTitle, "children": [ {"name": subtitle} for subtitle in self.expertEssay.subtitles] }
+
+        topLevelConceptMap={ "name": self.expertEssay.referenceEssay.essayTitle, "children": [ {"name": subtitle} for subtitle in self.expertEssay.subtitles] }
         joinedEssay="\n\n".join(self.expertEssay.expertEssayContent)
-
-        # prompt = f"""
-        # based on this essay:{joinedEssay}
-        # make a json for d3js colapsible tree layout. Each nodes should represent the concept in the essay. 
-        # Continue this json by filling the children but you can't modify the existing json. The children should also have more children and nest it as deep as possible depend on the essay's content.
-        # The children in the current json are the paragraph in the essay.
-        # This is the current state: {json.dumps(topLevelConceptMap)}
-        # output JSON only.
-        # """
-
-        # prompt=f"""based on this essay:
-        # {joinedEssay}
-
-        # make a json for d3js colapsible tree layout. Each nodes should represent the concept in the essay. The concept should be a noun, adjective, subject, or compound.
-        # Continue this json by filling the children. the children you fill should have more children, grandchildren, great grandchildren or even deeper depend on the content structure.
-        # Each child represent the paragraph in the essay.
-        # This is the current state: {json.dumps(topLevelConceptMap)}
-        # output JSON only."""
 
         prompt=f"""based on this essay:
 {joinedEssay}
@@ -234,77 +189,52 @@ make sure the JSON properties is enclosed in double quotes"""
         mapData=giveColors(mapData)
         return mapData
 
-    
-    # def addIDs(self,json):
-    #     currentID="e"
-    #     def addIDs_handler(json,currentID):
-    #         json["id"]=currentID
-    #         if "children" in json:
-    #             curID=1
-    #             for child in json["children"]:
-    #                 currentID=json["id"]+"-"+str(curID)
-    #                 addIDs_handler(child,currentID)
-    #                 curID=curID+1
-    #         return json
-    #     return addIDs_handler(json,currentID)
-    
-    # def giveColors(self,json):
-    #     colors = ["#3c91b5", "#712f80", "#61a4ad", "#d99055", "#e6194b", "#f58231", "#ffe119", "#bfef45", "#3cb44b", "#42d4f4", "#4363d8", "#911eb4", "#f032e6", "#a9a9a9"]
-    #     json["color"]="#3cb55c"
-    #     for idx,child in enumerate(json["children"]):
-    #         child["color"]=colors[idx]
-    #     return json
-
-
     def _new_load(self):
         #query the database
         try:
-            cur=self.mysql.connection.cursor()
+            self.expertEssay._new_load()
+
+            cur=current_app.config["database"].connection.cursor()
             cur.execute(f"select mapID,mapData from cmexpert where expertEssayID=%s",(self.expertEssay.expertEssayID,))
-            self.mysql.connection.commit()
+            current_app.config["database"].connection.commit()
             expertConceptMap=cur.fetchall()
             expertConceptMapContainer=fetchToDict(cur,expertConceptMap,outputMany=False)
             cur.close()
             expertConceptMap=expertConceptMapContainer
-        except OperationalError as e:
-            print("error: "+str(e))
-            print(e)
-        
-        #generate if not found in database
-        if expertConceptMap is None:
-            self.mapData=self.generateMap()
-             # save to database
-            try:
-                cur=self.mysql.connection.cursor()
+
+            #generate if not found in database
+            if expertConceptMap is None:
+                self.mapData=self.generateMap()
+                # save to database
+
+                cur=current_app.config["database"].connection.cursor()
                 cur.execute(f"insert into cmexpert (expertEssayID,mapData) values(%s,%s);",(self.expertEssay.expertEssayID,json.dumps(self.mapData),))
                 cur.execute("SELECT LAST_INSERT_ID()") #use SELECT_LAST_ID() to get the new ID
                 self.mapID = cur.fetchone()[0]
                 #TODO: save info to nodeInfo
-                self.mysql.connection.commit()
+                current_app.config["database"].connection.commit()
                 cur.close()
-            # return parsedStructure
-            except OperationalError as e:
-                print("error: "+str(e))
-
-        else:
-            self.mapID=expertConceptMap["mapID"]
-            try:
+                # return parsedStructure
+            else:
+                self.mapID=expertConceptMap["mapID"]
                 self.mapData=json.loads(expertConceptMap["mapData"])
-            except json.JSONDecodeError:
-                print("Invalid JSON string")
+            
+            return jsonify({'expertConceptMap':json.dumps(self.mapData)})
+        except Exception as e:
+            return errorHandler(e)
 
         
 class nodeClass:
     def __init__(self,nodeID,mysql=None):
-        self.mysql=mysql
+        current_app.config["database"]=mysql
         self.nodeID=nodeID
 
     def _loadInfo(self):
         #query the database
         try:
-            cur=self.mysql.connection.cursor()
+            cur=current_app.config["database"].connection.cursor()
             cur.execute(f"select nodeName,nodeInfo from cmexpertinfo where mapID=(select mapID from cmexpert where expertEssayID=(select expertEssayID from cmexpertessay where essayID=%s)) and nodeID=%s",(session["activeEssay_AIInteraction"],self.nodeID,))
-            self.mysql.connection.commit()
+            current_app.config["database"].connection.commit()
             nodeInfo=cur.fetchall()
             nodeInfoContainer=fetchToDict(cur,nodeInfo,outputMany=False)
             cur.close()
