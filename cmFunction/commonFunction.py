@@ -44,7 +44,38 @@ def imageDataHandling(photoList):
 
 def errorHandler(error):
     directory=os.path.join(configFile.fileStorageConfig["rootFolder"], configFile.fileStorageConfig["logFiles"], "error.log")
-    logging.basicConfig(filename=directory, level=logging.ERROR, format='%(asctime)s %(levelname)s %(message)s')
-    logging.error("Exception occurred", exc_info=True)
+    # logging.basicConfig(filename=directory, level=logging.ERROR, format='%(asctime)s %(levelname)s %(message)s')
+    # logging.error("Exception occurred", exc_info=True)
+
+    # Create a specific logger for your activity logs
+    errorLogger = logging.getLogger('error')
+    errorLogger.setLevel(logging.ERROR)
+
+    # Check if the logger already has handlers to avoid duplicate logs
+    if not errorLogger.handlers:
+        fileHandler = logging.FileHandler(directory)
+        formatter = logging.Formatter('%(asctime)s %(levelname)s %(message)s')
+        fileHandler.setFormatter(formatter)
+        errorLogger.addHandler(fileHandler)
+    
+    errorLogger.error("exception: ",exc_info=True)
     traceback.print_exc()
     return str(error),500
+
+def activityLogging(logDetail):
+    ip, username, formData, requestPath, requestMethod = logDetail["ip"],logDetail["username"],logDetail["formData"],logDetail["requestPath"],logDetail["requestMethod"]
+
+    directory=os.path.join(configFile.fileStorageConfig["rootFolder"], configFile.fileStorageConfig["logFiles"], "userActivity.log")
+
+    # Create a specific logger for your activity logs
+    activityLogger = logging.getLogger('activity')
+    activityLogger.setLevel(logging.INFO)
+
+    # Check if the logger already has handlers to avoid duplicate logs
+    if not activityLogger.handlers:
+        fileHandler = logging.FileHandler(directory)
+        formatter = logging.Formatter('%(asctime)s %(levelname)s %(message)s')
+        fileHandler.setFormatter(formatter)
+        activityLogger.addHandler(fileHandler)
+
+    activityLogger.info('IP: %s, requestPath: %s, Username: %s, requestMethod: %s, FormData: %s', ip, requestPath, username, requestMethod, formData)

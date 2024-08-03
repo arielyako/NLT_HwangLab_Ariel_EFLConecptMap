@@ -291,6 +291,6 @@ class noteClass:
 
             cur.close()
 
-            return response
+            return jsonify({"response":response})
         except Exception as e:
             return errorHandler(e)

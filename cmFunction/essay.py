@@ -57,7 +57,7 @@ class cmEssayClass:
             return errorHandler(e)
         
 
-    def _browse(self,essayStatus):
+    def _browse(self,essayStatus,itemOnly=False,allowAddNew=True,restrictions=["mapped"]):
         try:
             cur=current_app.config["database"].connection.cursor()
             # cur.execute(f"select * from cmessay_version where essayID IN (select essayID from cmessay where username=%s)  order by lastModified desc",(session["username"],))
@@ -72,8 +72,12 @@ class cmEssayClass:
                 if essay["essayContent"] is not None:
                     essay["essayContent"]=essay["essayContent"][:250]
             imageDataHandling(essayList)
-            return essayList
-        except OperationalError as e:
+            # return essayList
+            if itemOnly:
+                return jsonify(essayList)
+            else:
+                return jsonify({"items":essayList,"allowAddNew":allowAddNew,"restrictions":restrictions})
+        except Exception as e:
             return errorHandler(e)
             
         
@@ -148,7 +152,16 @@ class cmEssayClass:
     def _finalize(self,essayTitle,essayContent):
         try:
             self._save(essayTitle,essayContent)
-            self._changeStatus("finalized")
+            #check the album status first
+            self._load()
+            if self.essayTitle:
+                cleanedTitle=self.essayTitle.strip()
+            numWords=len(self.essayContent.strip())
+            if self.album is not None and self.album.status=="good" and cleanedTitle is not None and cleanedTitle!="" and numWords is not None and numWords>=90:
+                self._changeStatus("finalized")
+                return Response(status=204)
+            else:
+                return "there are some bad changes to this essay. This could be you removed some photos before or you did illegal stuff by modifying html elements. You can use other album or upload at least 3 photos in this album.",500
         except Exception as e:
             return errorHandler(e)
         
@@ -189,7 +202,7 @@ class cmEssayClass:
             coverPhotoDirectory=self.album.coverPhoto
 
             #return new cover photo from album if success
-            return jsonify({'newCoverPhoto':coverPhotoDirectory})
+            return jsonify({'newCoverPhoto':coverPhotoDirectory,"allPhotos":jsons.dump(self.album)})
         except Exception as e:
             return errorHandler(e)
     

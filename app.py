@@ -1,9 +1,8 @@
 from flask import Flask, render_template as render_template, request, session, redirect, url_for,jsonify, send_from_directory, Response
 from flask_mysqldb import MySQL
-from MySQLdb._exceptions import OperationalError
 import time
 from flask import g
-from cmFunction.commonFunction import showDIV,errorHandler
+from cmFunction.commonFunction import showDIV,errorHandler,activityLogging
 import os
 import json
 import jsons
@@ -18,8 +17,6 @@ from cmFunction.conceptMap import nodeClass, expertConceptMapClass, conceptMapCl
 from cmFunction.note import noteClass
 from cmFunction.essayRevision import cmEssayRevisionClass_EG,cmEssayRevisionClass_CG1
 
-from cmFunction.guidedInteraction import cmGuidedInteractionHandlerClass,cmGuidedInteractionClass
-import concurrent.futures
 
 app = Flask(__name__)
 app.config['SECRET_KEY']=configFile.flaskAppConfig["secretKey"]
@@ -70,16 +67,20 @@ def checkUserTypePermission():
         if request.path.startswith("/conceptMapInteractionAI"):
             return redirect("/")
 
+@app.before_request
+def activityLogging_():
+    if not request.path.startswith('/static') and not request.path.startswith('/cmphotos') and not app.debug:
+        ip = request.remote_addr
+        username = session.get("username", "Not logged in")
+        formData = request.form.to_dict() if request.form else "No form data"
+
+        logDetail={"ip":ip,"username":username,"requestPath":request.path,"requestMethod":request.method,"formData":formData}
+        activityLogging(logDetail)
+
 
 @app.route('/cmphotos/<filename>')
 def retreiveImage(filename):
     return send_from_directory(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig["photoStorage"]), filename)
-
-
-
-
-
-
 
 
 
@@ -141,11 +142,7 @@ def logout():
 #     albumList=cmAlbum._browse(("working","good"))
 #     return render_template('albumBrowser.html',albumList=albumList)
 
-# @app.route('/myalbums/browseGood',methods=["GET","POST"])
-# def browseAlbum2():
-#     cmAlbum=cmAlbumClass()
-#     albumList=cmAlbum._browse(("good",))
-#     return jsonify(albumList)
+
 
 # @app.route("/newAlbum",methods=["GET","POST"])
 # def newAlbum():
@@ -197,8 +194,9 @@ def albumComposeBrowse2():
 @app.route('/albumCompose/browse/getData',methods=["GET"])
 def albumComposeBrowse2GetData():
     cmAlbum=cmAlbumClass()
-    albumList=cmAlbum._browse(("working","good"))
-    return jsonify({"items":albumList,"allowAddNew":True,"restrictions":None,"cardType":"album","filters":["albumName"]})
+    #albumList=cmAlbum._browse(("working","good"))
+    #return jsonify({"items":albumList,"allowAddNew":True,"restrictions":None,"cardType":"album","filters":["albumName"]})
+    return cmAlbum._browse(("working","good"))
 
 @app.route('/albumCompose',methods=["GET","POST"])
 def albumCompose():
@@ -239,13 +237,17 @@ def updateAlbumName():
     if request.method=="POST":
         return cmAlbum._updateAlbumName(request.form.get('albumName'))
 
-@app.route('/albumCompose/deletePhoto',methods=["GET","POST"])
+@app.route('/albumCompose/deletePhoto',methods=["DELETE"])
 def deletePhoto():
-    if request.method=="POST":
+    if request.method=="DELETE":
         targetedPhotoID=int(request.form.get('targetedPhotoID'))
         cmphoto=cmPhotoClass(photoID=targetedPhotoID)
         return cmphoto._deletePhoto()
 
+@app.route('/myalbums/browseGood',methods=["GET","POST"])
+def browseAlbum2():
+    cmAlbum=cmAlbumClass()
+    return cmAlbum._browse(("good",),itemOnly=True)
 
 
 #writing activity 1
@@ -267,8 +269,9 @@ def essaySave():
 @app.route('/writingActivity1/browse/getData',methods=["GET"])
 def EssayDraftBrowser():
     cmEssay=cmEssayClass()
-    essayList=cmEssay._browse(("working","finalized","mapped"))
-    return jsonify({"items":essayList,"allowAddNew":True,"restrictions":["mapped"]})
+    # essayList=cmEssay._browse(("working","finalized","mapped"))
+    # return jsonify({"items":essayList,"allowAddNew":True,"restrictions":["mapped"]})
+    return cmEssay._browse(("working","finalized","mapped"))
 
 @app.route('/writingActivity1/browse',methods=["GET"])
 def renderEssayDraftBrowser():
@@ -281,8 +284,11 @@ def loadToWrite():
 
 @app.route('/writingActivity1/load',methods=["POST"])
 def loadToWrite2():
-    session["activeEssayID_writingActivity1"]=request.form.get("essayID")
-    return "/writingActivity1"
+    try:
+        session["activeEssayID_writingActivity1"]=request.form.get("essayID")
+        return "/writingActivity1"
+    except Exception as e:
+        return errorHandler(e)
 
 @app.route('/writingActivity1/load/getData',methods=["POST","GET"])
 def loadEssayData():
@@ -301,8 +307,8 @@ def createNewEssay():
 def finalizeEssay():
     if request.method=="POST":
         cmEssay=cmEssayClass()
-        cmEssay._finalize(request.form.get('essayTitle'),request.form.get('essayContent'))
-        return Response(status=204)
+        return cmEssay._finalize(request.form.get('essayTitle'),request.form.get('essayContent'))
+        
     
 @app.route('/writingActivity1/selectAlbum',methods=["GET","POST"])
 def selectAlbum():
@@ -363,13 +369,25 @@ def essayBrowserMap2():
 @app.route('/conceptMapInteractionAI/browse/getData',methods=["GET"])
 def getDataForEssayBrowserMap():
     cmEssay=cmEssayClass()
-    essayList=cmEssay._browse(("finalized","mapped",))
-    return jsonify({"items":essayList,"allowAddNew":False,"restrictions":None})
+    # try:
+    #     essayList=cmEssay._browse(("finalized","mapped",),itemOnly=True)
+    #     return jsonify({"items":essayList,"allowAddNew":False,"restrictions":None})
+    # except Exception as e:
+    #     return errorHandler(e)
+    # response=cmEssay._browse(("finalized","mapped",))
+    # if isinstance(response,dict):
+    #     response["allowAddNew"]=False
+    #     response["restricions"]=None
+    # return response
+    return cmEssay._browse(("finalized","mapped",),allowAddNew=False,restrictions=None)
 
 @app.route('/conceptMapInteractionAI/load',methods=["POST"])
 def loadConceptMapActivity():
-    session["activeEssay_AIInteraction"]=request.form.get("essayID")
-    return "/conceptMapInteractionAI"
+    try:
+        session["activeEssay_AIInteraction"]=request.form.get("essayID")
+        return "/conceptMapInteractionAI"
+    except Exception as e:
+        return errorHandler(e)
 
 # @app.route('/loadToAIInteraction',methods=["GET"])
 # def getActiveEssayForAIInteraction():
@@ -420,8 +438,9 @@ def submitAIAnswer():
     answer=request.form.get('answer')
     questionID=request.form.get('questionID')
     smartNote=noteClass()
-    response=smartNote._giveResponse(questionID,answer)
-    return jsonify({"response":response})
+    # response=smartNote._giveResponse(questionID,answer)
+    # return jsonify({"response":response})
+    return smartNote._giveResponse(questionID,answer)
 
 @app.route("/smartNote/saveFreenote",methods=["POST"])
 def submitFreeNote():
@@ -453,10 +472,9 @@ def essayRevisionBrowser():
 def essayRevisionBrowseDraft():
     cmEssay=cmEssayClass()
     if session["userType"]=="EG":
-        essayList=cmEssay._browse(("mapped",))
+        return cmEssay._browse(("mapped",),itemOnly=True)
     elif session["userType"]=="CG1":
-        essayList=cmEssay._browse(("finalized",))
-    return jsonify(essayList)
+        return cmEssay._browse(("finalized",),itemOnly=True)
 
 @app.route("/essayRevision",methods=["POST","GET"])
 def essayRevision():
@@ -472,15 +490,19 @@ def essayRevisionLoad():
 
 @app.route("/essayRevision/load",methods=["POST"])
 def essayRevisionLoadToSession():
-    session["activeEssayRevision"]=request.form.get("essayID")
-    return "/essayRevision"
+    try:
+        session["activeEssayRevision"]=request.form.get("essayID")
+        return "/essayRevision"
+    except Exception as e:
+        return errorHandler(e)
 
 @app.route("/essayRevision/new",methods=["GET"])
 def essayRevisionNew():
     cmEssayRevision=cmEssayRevision=cmEssayRevisionClass[session["userType"]]()
-    cmEssayRevision._new()
-    session["activeEssayRevision"]=cmEssayRevision.essayRevisionID
-    return "/essayRevision"
+    # cmEssayRevision._new()
+    # session["activeEssayRevision"]=cmEssayRevision.essayRevisionID
+    # return "/essayRevision"
+    return cmEssayRevision._new()
 
 @app.route("/essayRevision/selectDraft",methods=["POST"])
 def essayRevisionSelectDraft():

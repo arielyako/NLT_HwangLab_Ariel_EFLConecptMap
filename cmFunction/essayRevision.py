@@ -3,7 +3,7 @@ from MySQLdb._exceptions import OperationalError
 import time
 import json, jsons
 import datetime
-from cmFunction.commonFunction import fetchToDict, imageDataHandling
+from cmFunction.commonFunction import fetchToDict, imageDataHandling, errorHandler
 from cmFunction.essay import cmEssayClass
 from cmFunction import configFile
 import re
@@ -61,9 +61,8 @@ class cmEssayRevisionClass:
             imageDataHandling(essayList)
 
             return jsonify({"items":essayList,"allowAddNew":True,"restrictions":None})
-        except OperationalError as e:
-            print("error: "+str(e))
-            return str(e),500
+        except Exception as e:
+            return errorHandler(e)
     
     def _peerBrowse(self,topRecommendation=False):
         try:
@@ -93,9 +92,8 @@ class cmEssayRevisionClass:
             imageDataHandling(essayList)
 
             return jsonify({"items":essayList,"allowAddNew":False,"restrictions":None,"cardType":"link","filters":["essayTitle","author"],"limit":limit})
-        except OperationalError as e:
-            print("error: "+str(e))
-            return str(e),500
+        except Exception as e:
+            return errorHandler(e)
 
     def _new(self):
         try:
@@ -106,9 +104,12 @@ class cmEssayRevisionClass:
             self.essayRevisionID = cur.fetchone()[0]
             current_app.config["database"].connection.commit()
             cur.close()
-            return self.essayRevisionID
+
+            session["activeEssayRevision"]=self.essayRevisionID
+            # return self.essayRevisionID
+            return "/essayRevision"
         except Exception as e:
-            return str(e),500
+            return errorHandler(e)
 
     def _load(self,allowWrite=True):
 
@@ -151,8 +152,7 @@ class cmEssayRevisionClass:
 
             return jsonify(response)
         except Exception as e:
-            traceback.print_exc()
-            return str(e),500
+            return errorHandler(e)
     
     def _selectDraft(self,draftEssayID):
         try: 
@@ -165,8 +165,7 @@ class cmEssayRevisionClass:
 
             return jsonify(jsons.dump(self))
         except Exception as e:
-            traceback.print_exc()
-            return str(e),500
+            return errorHandler(e)
 
 
     def _save(self,draftEssayID,currentEssayRevisionContent=None,currentNoteContent=None):
@@ -192,7 +191,7 @@ class cmEssayRevisionClass:
 
             return Response(status=204)
         except Exception as e:
-            return str(e),500
+            return errorHandler(e)
     
     def _finalize(self):
         try:
@@ -202,7 +201,7 @@ class cmEssayRevisionClass:
             cur.close()
             return Response(status=204)
         except Exception as e:
-            return str(e),500
+            return errorHandler(e)
         
     def _unfinalize(self):
         cur=current_app.config["database"].connection.cursor()
@@ -221,7 +220,7 @@ class cmEssayRevisionClass:
                 cur.close()
                 return jsonify({"viewCountCode":1})
             except Exception as e:
-                return str(e),500
+                return errorHandler(e)
         else:
             return jsonify({"viewCountCode":0})
         

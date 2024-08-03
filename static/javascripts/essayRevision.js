@@ -44,7 +44,9 @@ function createParagraphScaffolding(sectionID,subtitle,paragraphContent){
             //     this.style.removeProperty("color"); // Reset the color
             // }
             headerDiv.style.backgroundImage="linear-gradient(140deg, rgba(144, 243, 254, 0.432) 0%, rgba(154, 115, 181, 0.205) 44%, rgba(0,0,0,0) 100%)";
-            renderNotes(sectionID);
+            if(workedNoteContent!==null&&Object.keys(workedNoteContent).length>0){
+                renderNotes(sectionID);
+            }
         });
 
         paragraph.addEventListener("blur",function(){
@@ -76,11 +78,16 @@ function createParagraphScaffolding(sectionID,subtitle,paragraphContent){
         }
         mainDiv.style.cursor="pointer";
 
-        if(workedNoteContent!==null&&Object.keys(workedNoteContent).length>0){
-            mainDiv.addEventListener("click",function(){
+        // mainDiv.addEventListener("click",function(){
+        //     renderNotes(sectionID);
+        // });
+        
+        mainDiv.addEventListener("click",function(){
+            if(workedNoteContent!==null&&Object.keys(workedNoteContent).length>0){
                 renderNotes(sectionID);
-            });
-        }
+            }
+        });
+        
     }
 
     if(paragraphContent!==""&&paragraphContent!==null){
@@ -495,6 +502,7 @@ function loadRevisedEssay(){
             url:window.location.pathname+"/load/getData",
             type:"GET",
             success:function(response){
+                console.log(response);
                 allowWrite=response["allowWrite"];
                 loadHandler(response);
                 loadEssayLinkForPeer(response["essayRevisionID"]);

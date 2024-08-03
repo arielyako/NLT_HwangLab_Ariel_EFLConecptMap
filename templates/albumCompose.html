@@ -75,7 +75,13 @@
                     <img class="img-fluid mt-2" id="imagePreview">
                     <script>
                         var loadFile = function(event) {
+                            var photoFile=event.target.files[0];
+                            if (!photoFile.type.startsWith('image/')) {
+                                notify("File is not an image","bg-danger");
+                                return;
+                            }
                             var output = document.getElementById('imagePreview');
+                            document.getElementById("photoUploadButton").disabled=false;
                             output.src = URL.createObjectURL(event.target.files[0]);
                             output.onload = function() {
                             URL.revokeObjectURL(output.src) // free memory
@@ -86,7 +92,7 @@
                 
                 <div class="modal-footer">
                     <button type="button" id="cancelUploadButton" class="btn btn-secondary" data-bs-dismiss="modal" >cancel</button>
-                    <button type="button" id="photoUploadButton" class="btn btn-primary">upload</button>
+                    <button type="button" id="photoUploadButton" class="btn btn-primary" disabled>upload</button>
                 </div>
             </div>
     </div>

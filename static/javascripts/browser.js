@@ -98,6 +98,7 @@ function baseAlbum(album){
     let image=document.createElement("img");
     image.className="card-img cover-img";
     image.src=photoDirectory;
+    image.loading="lazy";
     let imageOverlay=document.createElement("div");
     imageOverlay.className="card-img-overlay overlay-selected d-flex align-items-end ";
     let albumTextContainer=document.createElement("div");
@@ -139,7 +140,9 @@ function baseEssayCard(essay){
     var img = document.createElement("img");
     img.className = "card-img-top essay-cover rounded-md-4 rounded-bottom-0";
     img.src = photoDirectory;
-    img.alt = "Card image cap";
+    img.alt = "essay cover";
+    img.loading="lazy";
+
 
     // Create overlay div
     var overlayDiv = document.createElement("div");
@@ -223,7 +226,8 @@ function basePeerEssayCard(essay){
     var img = document.createElement("img");
     img.className = "card-img-top essay-cover rounded-md-4 rounded-bottom-0";
     img.src = photoDirectory;
-    img.alt = "Card image cap";
+    img.alt = "Essay Cover";
+    img.loading="lazy";
 
     // Create overlay div
     var overlayDiv = document.createElement("div");
@@ -613,11 +617,12 @@ function renderPeerEssayList(browserContainer,items){
 
 function browse(){
     var browserContainer=document.getElementById("browserContainer");
-    browserContainer.innerHTML="";
+    
     $.ajax({
         url:window.location.pathname+"/getData",
         type:"GET",
         success:function(response){
+            browserContainer.innerHTML="";
             globalResponse=response;
             if(response["items"].length>0 && response["items"]!==null){
                 if("filters" in response){
@@ -659,8 +664,10 @@ function browse(){
                 renderEmptyBrowser(browserContainer,response["allowAddNew"]);
             }
         },
-        error:function(){
-            
+        error:function(jqXHR){
+            browserContainer.innerHTML="";
+            notify("failed to retreive data: "+jqXHR.responseText,"bg-danger text-white");
+            renderEmptyBrowser(browserContainer,false);
         }
     });
 }
@@ -686,6 +693,7 @@ function browseEssayOption(container,inputName,selectedEssayDraftID,routeSourceD
             url:routeSourceData,
             type:"GET",
             success:function(response){
+                console.log(response)
                 for(let essay of response){
                     let checkedStat=false;
                     if(essay["essayID"]===selectedEssayDraftID){

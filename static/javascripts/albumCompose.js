@@ -1,3 +1,7 @@
+var workedPhotos={};
+var additionalUploaders=[];
+var workedPhotosCoverRadio={};
+
 function smoothSwap(toBeShown,toBeHidden,duration="200"){
     toBeShown.style.display="flex";
     setTimeout(() => {
@@ -103,29 +107,31 @@ function deletePhoto(photoID,buttons,input,thisDiv){
 
     $.ajax({
         url:'/albumCompose/deletePhoto',
-        type:'POST',
+        type:'DELETE',
         data:{'targetedPhotoID':photoID},
         success: function(){
-            //do it after success
-            if(currentChild-1<3){
-                additionalUploader=createUploader("additionalUploader-"+(currentChild-2));
-                additionalUploader.style.opacity=0;
-                additionalUploader.style.transition="all 0.2s ease-in-out";
+
+
+            var currentPhotosCount=Object.keys(workedPhotos).length;
+            console.log(currentPhotosCount);
+            if(currentPhotosCount<3){
+                var additionalUploader=createUploader();
+                additionalUploaders.push(additionalUploader);
                 thisDiv.parentElement.appendChild(additionalUploader);
-                additionalUploader.style.opacity=1;
+
             }
-            //if cover is deleted, assign other cover
+
+
             if(input.checked){
-                otherCover=document.getElementsByName("cover");
-                let notFoundNewCover=true;
-                let i=0;
-                while(notFoundNewCover){
-                    if(otherCover[i].value!==photoID){
-                        otherCover[i].click();
-                        notFoundNewCover=false;
+                //TODO: use workedPhoto object to scan which one is good for the next 
+                for(pID in workedPhotos){
+                    if(pID!==photoID){
+                        workedPhotosCoverRadio[pID].checked=true;
+                        setCover(pID,workedPhotosCoverRadio[pID]);
+                        break;
                     }
                     else{
-                        i++;
+                        continue;
                     }
                 }
             }
@@ -141,16 +147,19 @@ function deletePhoto(photoID,buttons,input,thisDiv){
             thisDiv.style.opacity=0;
             thisDiv.style.position="relative";
             thisDiv.style.top="50px";
+            delete(workedPhotos[[photoID]]);
             setTimeout(() => {
                 thisDiv.remove();
             },"300");
         },
-        error: function(){
+        error: function(jqXHR){
             saveButton.disabled=false;
             cancelButton.disabled=false;
             deleteButton.disabled=false;
             editDescriptionButton.disabled=false;
             deleteButton.innerHTML=`<i class="bi bi-trash-fill icon-name-swap-ic"></i> <span class="icon-name-swap-nm d-md-none">delete</span>`;
+
+            notify("something happened :"+jqXHR.responseText);
         }
     });
 
@@ -158,10 +167,14 @@ function deletePhoto(photoID,buttons,input,thisDiv){
 }
 
 function setCover(photoID,coverToggle){
-    var radios = document.getElementsByName("cover");
+    // var radios = document.getElementsByName("cover");
 
-    for (let i=0, iLen=radios.length; i<iLen; i++) {
-        radios[i].disabled = true;
+    // for (let i=0, iLen=radios.length; i<iLen; i++) {
+    //     radios[i].disabled = true;
+    // }
+
+    for(let pID in workedPhotosCoverRadio){
+        workedPhotosCoverRadio[pID].disabled=true;
     }
     coverToggle.innerHTML=`<div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Loading...</span></div>`;
 
@@ -170,13 +183,16 @@ function setCover(photoID,coverToggle){
         type:'POST',
         data:{'targetedPhotoID':photoID},
         success: function(){
-            for (let i=0, iLen=radios.length; i<iLen; i++) {
-                radios[i].disabled = false;
+            // for (let i=0, iLen=radios.length; i<iLen; i++) {
+            //     radios[i].disabled = false;
+            // }
+            for(let pID in workedPhotosCoverRadio){
+                workedPhotosCoverRadio[pID].disabled=false;
             }
             coverToggle.innerHTML=`<i class="bi bi-check check-icon"></i> cover`
         },
-        error: function(error) { 
-            console.log(error['errorMessage']);
+        error: function(jqXHR) { 
+            notify("something happened :"+jqXHR.responseText);
         } 
     });
 }
@@ -296,6 +312,8 @@ function createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byM
     cardDiv.appendChild(cardBodyDiv);
     newDiv.appendChild(cardDiv);
 
+    workedPhotosCoverRadio[photoID]=input;
+
     var buttons={
         editDescriptionButton:editDescriptionButton,
         saveButton: saveButton,
@@ -391,26 +409,113 @@ function createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byM
     return newDiv;
 }
 
-function createUploader(divID){
-    newDiv=document.createElement("div");
-    card=document.createElement("div");
-    cardBody=document.createElement("div");
+function createUploader(divID=null){
+    let newDiv=document.createElement("div");
+    let card=document.createElement("div");
+    let cardBody=document.createElement("div");
     newDiv.className="col-xl-3 col-lg-4 col-md-6 col-12 p-2 d-none d-md-block";
     card.className="card add-essay clickable-card h-100 rounded-4";
-    cardBody.className="card-body add-essay";
+    cardBody.className="card-body add-essay d-flex flex-column align-items-center justify-content-center";
 
-    cardBody.innerHTML=`<span class="highlight-content"><i class="bi bi-image-fill"></i>+</span>`;
+    let p1=document.createElement("p");
+    p1.className="highlight-content";
+    p1.innerHTML=`<i class="bi bi-image-fill"></i>+`;
+
+    let p2=document.createElement("p");
+    p2.className="highlight-content fs-6 text-center";
+    p2.innerText=`drag photo here to upload or click to browse`;
+
+    cardBody.appendChild(p1);
+    cardBody.appendChild(p2);
+    // cardBody.innerHTML=`<span class="highlight-content"><i class="bi bi-image-fill"></i>+</span>`;
 
     card.setAttribute("data-bs-toggle","modal");
     card.setAttribute("data-bs-target","#photoUploadWindow");
-    newDiv.id=divID;
+
+    if(divID!==null){
+        newDiv.id=divID;
+    }
+
     newDiv.style.minHeight="580px";
 
     card.appendChild(cardBody);
     newDiv.appendChild(card);
 
-    return newDiv;
+    var isUploading=false;
+    
+    // when file is inside drag area
+    cardBody.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        if(!isUploading){
+            p2.innerText=`release to upload`;
+        }
+    });
+    // when file leave the drag area
+    cardBody.addEventListener("dragleave", () => {
+        // console.log('File left the drag area');
+        if(!isUploading){p2.innerText=`drag photo here to upload or click to browse`;}
+        
+    });
+    // when file is dropped
+    cardBody.addEventListener("drop", (event) => {
+        event.preventDefault();
+        // console.log('File is dropped in drag area');
+        if(!isUploading){
+            isUploading=true;
+            let photoFile = event.dataTransfer.files[0]; // grab single file even of user selects multiple files
+            
+            if (!photoFile.type.startsWith('image/')) {
+                notify("File is not an image","bg-danger");
+                p2.innerText=`drag photo here to upload or click to browse`;
+                isUploading=false;
+                return;
+            }
 
+            p2.innerText=`waiting for upload`;
+            let uploadingNotification=notify(message=`uploading...`,background="bg-body-tertiary",autoHide=false);
+
+            // var formData = new FormData();
+            // formData.append('photoFile',photoFile);
+
+            // $.ajax({
+            //     url:'/albumCompose/uploadPhoto',
+            //     type:'POST',
+            //     data:formData,
+            //     processData: false,
+            //     contentType: false, 
+            //     success:function(){
+            //         notify("upload success","bg-success");
+            //     },
+            //     error:function(jqXHR){
+            //         notify("upload failed "+jqXHR.responseText,"bg-danger");
+            //     },
+            //     complete:function(){
+            //         uploadingNotification.hide();
+            //         isUploading=false;
+            //         p2.innerText=`drag photo here to upload or click to browse`;
+            //     }
+            // });
+
+            uploadPhotoHandler("photoListContainer",photoFile).done(function(){
+                notify("upload success","bg-success");
+            }).always(function(){
+                uploadingNotification.hide();
+                isUploading=false;
+                p2.innerText=`drag photo here to upload or click to browse`;
+            });
+        }
+    });
+
+    return newDiv;
+}
+
+function createMobileUploader(){
+    var mobileUploadButton=document.createElement("button");
+    mobileUploadButton.classList="position-fixed bottom-0 start-50 btn btn-primary d-md-none shadow";
+    mobileUploadButton.innerHTML=`upload`
+    mobileUploadButton.setAttribute("data-bs-toggle","modal");
+    mobileUploadButton.setAttribute("data-bs-target","#photoUploadWindow");
+    document.body.appendChild(mobileUploadButton);
 }
 
 function displayPhoto(container,albumNameContainer){
@@ -430,14 +535,20 @@ function displayPhoto(container,albumNameContainer){
                     photoViewingWindowBody.innerHTML="";
                     
                     for(var photoID in response.photos){
+                        //attributes
                         var photoDirectory = response.photos[photoID]["photoDirectory"];
                         var photoDescription_byStudent = response.photos[photoID]["photoDescription_byStudent"];
                         var photoDescription_byModel = response.photos[photoID]["photoDescription_byModel"];
                         var cover=response.photos[photoID]["cover"];
+                        //create the photo card
                         let photoCard=createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byModel,photoDescription_byStudent,cover);
+
+                        workedPhotos[photoID]=photoCard;
                         photoViewingWindowBody.appendChild(photoCard);
                     }
+
                     var mandatoryUploader=createUploader("mandatoryUploader");
+                    createMobileUploader();
                     photoViewingWindowBody.appendChild(mandatoryUploader);
     
                     photoViewingWindowBody.style.opacity=1;
@@ -449,20 +560,23 @@ function displayPhoto(container,albumNameContainer){
     
                         let photoLeft=response.minPhotos-numberOfCurrentPhotos;
                         for(let i=0;i<=photoLeft-2;i++){
-                            let uploaderID="additionalUploader"+i;
-                            let additionalUploader=createUploader(uploaderID);
+                            let additionalUploader=createUploader();
+
+                            additionalUploaders.push(additionalUploader);
                             photoViewingWindowBody.appendChild(additionalUploader);
                             
                         }
                     }
+
+                    console.log(workedPhotos);
 
                     resolve();
                 },200);
                 
                 
             },
-            error:function(){
-                notify("fail to load album. Please contact the teacher");
+            error:function(jqXHR){
+                notify("fail to load album. Please contact the teacher and show this message: "+jqXHR.responseText);
                 reject();
             }
         })
@@ -470,120 +584,122 @@ function displayPhoto(container,albumNameContainer){
 }
 
 function uploadPhoto(container){
-    var photoListContainer=document.getElementById(container);
-    var mandatoryUploader=document.getElementById("mandatoryUploader");
-    console.log(mandatoryUploader);
-    var photoUploadButton = document.getElementById("photoUploadButton");
-    var photoUploadWindow=$("#photoUploadWindow");
-    var fileInput = document.getElementById('photoFileUpload');
-    // var photoUploadWindow = bootstrap.Modal.getInstance(document.getElementById('photoUploadWindow'));
-    console.log(photoUploadWindow);
-    // var photoUploadWindow=new bootstrap.Modal('#photoUploadWindow', options);
-    var cancelUploadButton=document.getElementById("cancelUploadButton")
-    var closeButtonUploadWindow=document.getElementById("closeButtonUploadWindow");
-
     photoUploadButton.addEventListener("click", function() {
         //some function
-        var photoFile = document.getElementById('photoFileUpload').files[0];
-        var formData = new FormData();
-        formData.append('photoFile',photoFile);
+        var photoUploadButton = document.getElementById("photoUploadButton");
+        var photoUploadWindow=$("#photoUploadWindow");
+        var fileInput = document.getElementById('photoFileUpload');
+        var cancelUploadButton=document.getElementById("cancelUploadButton")
+        var closeButtonUploadWindow=document.getElementById("closeButtonUploadWindow");
 
-        //disable when uploading
         photoUploadButton.disabled=true;
         cancelUploadButton.disabled=true;
         closeButtonUploadWindow.disabled=true;
         fileInput.disabled=true;
         photoUploadButton.innerHTML='<div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Loading...</span></div>'
         
-        // photoUploadWindow._config.backdrop = 'static';
-        // photoUploadWindow._config.keyboard = false;
+        var photoFile = fileInput.files[0];
 
-        $.ajax({
-            url:'/albumCompose/uploadPhoto',
-            type:'POST',
-            data:formData,
-            processData: false,
-            contentType: false,
-            success:function(response){
-                console.log(response);
-                photoUploadWindow.modal('hide');
-                let photoID=response["photoID"];
-                let photoDirectory = response["photoDirectory"];
-                let photoDescription_byStudent = response["photoDescription_byStudent"];
-                let photoDescription_byModel = response["photoDescription_byModel"];
-                let cover=response["cover"];
+        // var formData = new FormData();
+        // formData.append('photoFile',photoFile);
 
-                let photoCard=createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byStudent,photoDescription_byModel,cover);
-                photoListContainer.insertBefore(photoCard,mandatoryUploader);
+        // var mandatoryUploader=document.getElementById("mandatoryUploader");
+        // var photoListContainer=document.getElementById(container);
 
-                var additionalUploader = document.querySelectorAll('[id*="test"]');
+        // $.ajax({
+        //     url:'/albumCompose/uploadPhoto',
+        //     type:'POST',
+        //     data:formData,
+        //     processData: false,
+        //     contentType: false,
+        //     success:function(response){
+        //         if (photoUploadWindow){
+        //             photoUploadWindow.modal('hide');
+        //         }
 
-                // If there are any "test" elements, remove a random one
-                if (additionalUploader.length > 0) {
-                    var lastElement = additionalUploader[additionalUploader.length - 1];
-                    lastElement.parentNode.removeChild(lastElement);
-                }
+        //         fileInput.value=null;
+        //         document.getElementById("imagePreview").removeAttribute("src");
 
-                photoUploadButton.disabled=false;
-                cancelUploadButton.disabled=false;
-                closeButtonUploadWindow.disabled=false;
-                fileInput.disabled=false;
-                photoUploadButton.innerHTML='upload';
-                // photoUploadWindow._config.backdrop = true;
-                // photoUploadWindow._config.keyboard = true;
-            },
-            error: function(error) { 
-                alert("failed to upload, please contact the teacher. ", error)
+        //         let photoID=response["photoID"];
+        //         let photoDirectory = response["photoDirectory"];
+        //         let photoDescription_byStudent = response["photoDescription_byStudent"];
+        //         let photoDescription_byModel = response["photoDescription_byModel"];
+        //         let cover=response["cover"];
+
+        //         let photoCard=createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byStudent,photoDescription_byModel,cover);
+        //         workedPhotos[photoID]=photoCard;
+        //         photoListContainer.insertBefore(photoCard,mandatoryUploader);
+
+        //         if(additionalUploaders.length>0){
+        //             let removedAdditionalUploader=additionalUploaders.pop();
+        //             removedAdditionalUploader.remove();
+        //         }
+
+        //         // photoUploadButton.disabled=false;
                 
-                photoUploadButton.disabled=false;
-                cancelUploadButton.disabled=false;
-                closeButtonUploadWindow.disabled=false;
-                fileInput.disabled=false;
-                photoUploadButton.innerHTML='upload';
-            } 
+        //     },
+        //     error: function(jqXHR) { 
+        //         notify("upload failed "+jqXHR.responseText,"bg-danger");
+        //         photoUploadButton.disabled=false;
+        //     },
+        //     complete:function(){
+        //         cancelUploadButton.disabled=false;
+        //         closeButtonUploadWindow.disabled=false;
+        //         fileInput.disabled=false;
+        //         photoUploadButton.innerHTML='upload';
+        //     }
 
+        // });
+
+        uploadPhotoHandler(container,photoFile).done(function(){
+            fileInput.value=null;
+            document.getElementById("imagePreview").removeAttribute("src");
+            photoUploadWindow.modal('hide');
+        }).fail(function(){
+            photoUploadButton.disabled=false;
+        }).always(function(){
+            cancelUploadButton.disabled=false;
+            closeButtonUploadWindow.disabled=false;
+            fileInput.disabled=false;
+            photoUploadButton.innerHTML='upload';
         });
     });
 }
 
-function updateAlbumName1(){
-    //setup before functions
-    var typingTimer;                //timer identifier
-    var doneTypingInterval = 2000;  //time in ms, 5 seconds for example
-    var $albumName = $('#albumName');
+function uploadPhotoHandler(container,photoFile){
+    var formData = new FormData();
+    formData.append('photoFile',photoFile);
 
-    //on keyup, start the countdown
-    $albumName.on('keyup', function (e) {
-        clearTimeout(typingTimer);
-        if (e.keyCode != 13) {  // If the key pressed was not the Enter key
-            typingTimer = setTimeout(doneTyping, doneTypingInterval);
+    var mandatoryUploader=document.getElementById("mandatoryUploader");
+    var photoListContainer=document.getElementById(container);
+
+    return $.ajax({
+        url:'/albumCompose/uploadPhoto',
+        type:'POST',
+        data:formData,
+        processData: false,
+        contentType: false,
+        success:function(response){
+
+            let photoID=response["photoID"];
+            let photoDirectory = response["photoDirectory"];
+            let photoDescription_byStudent = response["photoDescription_byStudent"];
+            let photoDescription_byModel = response["photoDescription_byModel"];
+            let cover=response["cover"];
+
+            let photoCard=createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byStudent,photoDescription_byModel,cover);
+            workedPhotos[photoID]=photoCard;
+            photoListContainer.insertBefore(photoCard,mandatoryUploader);
+
+            if(additionalUploaders.length>0){
+                let removedAdditionalUploader=additionalUploaders.pop();
+                removedAdditionalUploader.remove();
+            }      
+        },
+        error: function(error) { 
+            alert("failed to upload, please contact the teacher. ", error)
         }
     });
-
-    //on keydown, clear the countdown and prevent default if Enter key
-    $albumName.on('keydown', function (e) {
-        clearTimeout(typingTimer);
-        if (e.keyCode == 13) {  // If the key pressed was the Enter key
-            e.preventDefault();  // Prevent the default action
-            doneTyping();
-        }
-    });
-
-    //user is "finished typing," do something
-    function doneTyping () {
-        var albumName=document.getElementById("albumName").innerHTML;
-        $.ajax({
-            url:'/albumCompose/updateAlbumName',
-            type:'POST',
-            data:{'albumName':albumName},
-            succcess:function(){
-                notify("album name changed","bg-success")
-            },
-            error: function(error) { 
-                console.log(error['errorMessage']); 
-            }
-        });
-    }
 }
 
 function updateAlbumName(){

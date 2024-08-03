@@ -16,11 +16,12 @@
                     }).catch(function(){
                         alert(error);
                     });
+                    
                     setTopic();
-
+                    countWords();
                     saveEssay();
                     finalizeEssay();
-                    countWords()
+                    
                 });
             });
             
@@ -118,7 +119,7 @@
 
                 <!-- <button class="btn btn-outline-danger px-4 w-md-auto m-1" type="button" data-bs-toggle="modal" data-bs-target="#clearConfirmation"><i class="bi bi-trash3-fill"></i> Clear Essay</button> -->
                 <button class="btn btn-outline-primary w-md-auto m-1 rounded-pill" id="saveButton" type="button"><i class="bi bi-floppy-fill"></i> Save</button>
-                <button class="btn btn-primary bigger-button w-md-auto m-1 rounded-pill" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#finalizeConfirmation" {{haveAlbumButtonStat}}><i class="bi bi-check-circle-fill"></i> Finalize</button>
+                <button class="btn btn-primary bigger-button w-md-auto m-1 rounded-pill" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#finalizeConfirmation" disabled><i class="bi bi-check-circle-fill"></i> Finalize</button>
         </div>
     </div>
                             

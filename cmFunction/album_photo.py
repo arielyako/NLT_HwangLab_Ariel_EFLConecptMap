@@ -54,7 +54,7 @@ class cmAlbumClass:
                 current_app.config["imageCaptionModel"]=self.model
                 pbar.update(1)
     
-    def _browse(self,albumStatus):
+    def _browse(self,albumStatus,itemOnly=False):
         try:
             cur=current_app.config['database'].connection.cursor()
             cur.execute(f"SELECT cmalbum.*, IFNULL(cmphoto.photoDirectory, '') AS photoDirectory FROM `cmalbum` LEFT JOIN `cmphoto` ON cmalbum.albumID = cmphoto.albumID AND cmphoto.cover = 'True' WHERE cmalbum.username = %s AND cmalbum.status IN %s ORDER BY cmalbum.dateCreated DESC;",(session["username"],albumStatus,))
@@ -66,7 +66,12 @@ class cmAlbumClass:
             imageDataHandling(albumList)
 
             self.userAlbumCount=len(albumListContainer)
-            return albumList
+            
+            # return albumList
+            if(itemOnly):
+                return jsonify(albumList)
+            else:
+                return jsonify({"items":albumList,"allowAddNew":True,"restrictions":None,"cardType":"album","filters":["albumName"]})
         
         except Exception as e:
             return errorHandler(e)
@@ -114,7 +119,7 @@ class cmAlbumClass:
         self.status="working"
         #insert new album instance
         try:
-            albumName=f"my album {self.userAlbumCount+1}"
+            albumName=f"my album"
             cur=current_app.config['database'].connection.cursor()
             cur.execute(f"insert into cmalbum (username,albumName,status) values (%s,%s,%s)",(session["username"],albumName,self.status,))
             current_app.config['database'].connection.commit()
