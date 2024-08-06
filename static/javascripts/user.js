@@ -12,12 +12,13 @@ function login(){
             var username = loginForm.value;
 
             loginContainer.classList.add("d-none");
+            document.getElementById("errorMessage").classList.add("d-none");
 
             var loadingDiv=document.createElement("div");
             loadingDiv.className="d-flex justify-content-center text-white";
             loadingDiv.innerHTML=`
             <div class="spinner-border" role="status">
-            </div><span>Logging in</span>`;
+            </div><span> Logging in</span>`;
 
             mainContainer.appendChild(loadingDiv);
 
@@ -76,7 +77,7 @@ function renderErrorMessage(message){
 
     var errorMessage=document.getElementById("errorMessage");
     var message1=document.getElementById("message1");
-    var message1=document.getElementById("message1");
+    var message2=document.getElementById("message2");
 
     errorMessage.classList.remove("d-none");
     message1.innerText=message[0];

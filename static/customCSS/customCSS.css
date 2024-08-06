@@ -1,3 +1,9 @@
+:root{
+    --modal-big-height:85vh;
+    --modal-big-main-ele:calc(var(--modal-big-height)*0.8);
+}
+
+
 a{
     text-decoration: none;
     color: inherit;
@@ -8,6 +14,14 @@ a:hover, a:visited{
 }
 .fade-overflow{
     mask-image: linear-gradient(to bottom, black calc(100% - 1lh), transparent 100%);
+}
+
+.carousel-control-prev-icon {
+    filter:none !important;
+}
+
+.carousel-control-next-icon {
+    filter:none !important;
 }
 
 /* This applies to the whole window */
@@ -289,13 +303,13 @@ div[contenteditable]:empty:before {
     cursor:text;
 }
 
-.essay-paragraph[contenteditable]:empty:before {
+.essay-paragraph:empty:before {
     content: attr(placeholder);
     color: #888;
     cursor:text;
 }
 
-.essay-paragraph[contenteditable]:empty {
+.essay-paragraph:empty {
     content: attr(placeholder);
     color: #888;
     cursor:text;
@@ -588,9 +602,6 @@ div[contenteditable]:empty:before {
     border-radius:0;
 }
 
-.bento-md-60{
-    height:auto;
-}
 
 .freeNoteItem[contenteditable]:empty:before {
     content: attr(placeholder);
@@ -607,13 +618,15 @@ div[contenteditable]:empty:before {
     margin-right: 0px;
 }
 
+@media(max-width:767px){
+    .bento-md{
+        height:auto !important;
+    }
+}
+
 @media(min-width:768px){
     .w-md-auto{
         width:auto;
-    }
-
-    .bento-md-60{
-        height:60vh;
     }
 
     .rounded-md-pill{
@@ -640,5 +653,9 @@ div[contenteditable]:empty:before {
     .mapContainer{
         height:38vh;
         min-height:300px;
+    }
+
+    #captionPane { 
+        height:var(--modal-big-main-ele); 
     }
 }

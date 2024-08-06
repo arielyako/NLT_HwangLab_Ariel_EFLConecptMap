@@ -18,9 +18,9 @@
 
     <div class="container-lg px-0 mb-5">
         <div class="row">
-            <div class="col-12 col-md-6 col-lg-5 px-md-2 d-none d-md-block">
+            <div class="col-12 col-md-6 col-lg-5 px-md-2 d-none d-md-block" style="height:80vh">
 
-                <ul class="nav nav-tabs border-bottom-0 bg-body-secondary rounded-top-4"  id="myTab" role="tablist" style="height:4vh;">
+                <ul class="nav nav-tabs border-bottom-0 bg-body-secondary rounded-top-4"  id="myTab" role="tablist">
                     <li class="nav-item h-100" role="presentation">
                         <button class="nav-link active rounded-top-4 rounded-end-0 border-start-0 border-top-0 border-end-0 px-4 text-body h-100" id="note-tab" data-bs-toggle="tab" data-bs-target="#note-pane" type="button" role="tab" aria-controls="note-tab-pane" aria-selected="true" disabled>Note</button>
                     </li>
@@ -29,7 +29,7 @@
                     </li>
                 </ul>
 
-                <div class="bg-body rounded-4 p-4 rounded-top-0 tab-content overflow-auto" style="height:76vh" id="myTabContent">
+                <div class="bg-body rounded-4 p-4 rounded-top-0 tab-content overflow-auto" style="height:calc(80vh - 39.8px)" id="myTabContent">
                     <div class="tab-pane fade show active h-100 w-100" id="note-pane">
                         <div class="align-items-center justify-content-center h-100 w-50 m-auto d-flex flex-column">
                             {%-if session.userType in config.learningActivities[3]['participants']-%}
@@ -49,8 +49,8 @@
             </div>
 
 
-            <div class="col-12 col-md-6 col-lg-7 px-md-2">
-                <div class="bg-body-secondary rounded-md-4 rounded-bottom-0 p-0 position-relative" style="height:20vh">
+            <div class="col-12 col-md-6 col-lg-7 px-md-2 bento-md" style="height:80vh">
+                <div class="bg-body-secondary rounded-md-4 rounded-bottom-0 p-0 position-relative" style="height:200px;">
                     <img id="essayPhotoContainer" src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?fm=jpg&w=3000&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxleHBsb3JlLWZlZWR8N3x8fGVufDB8fHx8fA%3D%3D" class="object-fit-cover w-100 h-100 rounded-md-4 rounded-bottom-0">
                     <div class="position-absolute w-100 h-100 top-0 rounded-md-4 rounded-bottom-0" style="background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.479) 30%, rgba(0, 0, 0, 0.192) 100%);">
                         <div class="p-3 h-100 d-flex flex-column justify-content-between">
@@ -71,7 +71,7 @@
                     </div>
                 </div>
 
-                <div class="bg-body rounded-md-4 rounded-top-0 p-2 p-lg-4 overflow-auto bento-md-60" id="essayContentContainer">
+                <div class="bg-body rounded-md-4 rounded-top-0 p-2 p-lg-4 overflow-auto bento-md" style="height:calc(80vh - 200px);" id="essayContentContainer">
                     <div class="align-items-center justify-content-center h-100 w-50 m-auto d-flex flex-column">
                         <h1><i class="bi bi-journal-text"></i></h1>
                         <p class="text-center">Start by linking one essay draft</p>

@@ -83,7 +83,11 @@ experimentalConfig={
          "icon":"bi-layout-text-window-reverse",
          "explanation":"Finally, students will revise their initial drafts based on insights gained from the AI interaction. This step ensures their essays are not only creative but also intellectually robust.",
          "participants":["EG","CG1"]}
-    ]
+    ],
+    "preTestTimeLimit":20*60,
+    "postTestTimeLimit":20*60,
+    "preTestOpen":True,
+    "postTestOpen":False
 }
 
 visualConfig={

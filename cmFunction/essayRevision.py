@@ -215,7 +215,7 @@ class cmEssayRevisionClass:
             try:
                 cur=current_app.config["database"].connection.cursor()
                 cur.execute(f"insert into {self.tableName}_view (username,essayRevisionID) values (%s,%s)",(session["username"],self.essayRevisionID,))
-                cur.execute(f"update {self.tableName} set viewCount=viewCount+1 where essayRevisionID=%s",{self.essayRevisionID})
+                cur.execute(f"update {self.tableName} set viewCount=viewCount+1 where essayRevisionID=%s",(self.essayRevisionID,))
                 current_app.config["database"].connection.commit()
                 cur.close()
                 return jsonify({"viewCountCode":1})

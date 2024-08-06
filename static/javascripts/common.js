@@ -72,3 +72,29 @@ function getRealName(container){
     var realName=localStorage.getItem("realName");
     realNameContainer.innerText=realName;
 }
+
+function buttonLoadingState(button){
+    button.disabled=true;
+    let buttonContent=button.innerHTML;
+    button.innerHTML=`<div class="spinner-border spinner-border-sm" role="status"> <span class="visually-hidden">Loading...</span> </div>`;
+
+    return {"button":button,"buttonContent":buttonContent}
+}
+
+function buttonFinishLoadingState(buttonLoading,buttonStateAfterLoading){
+    let button=buttonLoading["button"];
+    let buttonContent=buttonLoading["buttonContent"];
+
+    button.disabled=buttonStateAfterLoading;
+    button.innerHTML=buttonContent;
+}
+
+function getCleanEssayContent(essayContent){
+    var essayContentCleaned=[];
+    essayContent.childNodes.forEach(function(p){
+        essayContentCleaned.push(p.textContent.trim());
+    });
+    essayContentCleaned=essayContentCleaned.join("\n");
+
+    return essayContentCleaned;
+}

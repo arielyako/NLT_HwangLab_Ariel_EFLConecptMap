@@ -16,6 +16,7 @@ from cmFunction.expertEssay import cmExpertEssayClass
 from cmFunction.conceptMap import nodeClass, expertConceptMapClass, conceptMapClass
 from cmFunction.note import noteClass
 from cmFunction.essayRevision import cmEssayRevisionClass_EG,cmEssayRevisionClass_CG1
+from cmFunction.abilityTest import postTestClass, preTestClass
 
 
 app = Flask(__name__)
@@ -47,8 +48,11 @@ print("app has been started")
 
 app.config["appName"]=configFile.appInfo["appName"]
 app.config["appVersion"]=configFile.appInfo["appVersion"]
+
 app.config["learningActivities"]=configFile.experimentalConfig["learningActivities"]
 
+app.config["preTestOpen"]=configFile.experimentalConfig["preTestOpen"]
+app.config["postTestOpen"]=configFile.experimentalConfig["postTestOpen"]
 #utilities
 
 # @app.before_request
@@ -66,6 +70,14 @@ def checkUserTypePermission():
     if "userType" in session and session["userType"]=="CG1":
         if request.path.startswith("/conceptMapInteractionAI"):
             return redirect("/")
+
+@app.before_request
+def checkPreTestStat():
+    if "preTestDone" in session and session["preTestDone"]==False and request.path not in ["/","/logout"] and not request.path.startswith('/static') and not request.path.startswith("/pre-test") and not request.path.startswith("/cmphotos"):
+        if request.path.startswith("/friendEssay"):
+            return 403
+        return redirect("/pre-test")
+
 
 @app.before_request
 def activityLogging_():
@@ -554,7 +566,56 @@ def essayPeerRevisionViewCounter(essayRevisionID):
     cmEssayRevision=cmEssayRevisionClass[session["userType"]](essayRevisionID=essayRevisionID)
     return cmEssayRevision._increaseViewCount()
 
+
+
+
 #tools
+@app.route("/pre-test",methods=["GET"])
+def preTestRender():
+    if app.config["preTestOpen"] and session["preTestDone"]==False:
+        return render_template("abilityTest.html",testType="pre-test")
+    else:
+        return redirect("/")
+    
+@app.route("/pre-test/getWritingPrompt",methods=["GET"])
+def preTestWritingPrompt():
+    if app.config["preTestOpen"] and session["preTestDone"]==False:
+        preTest=preTestClass()
+        return preTest._getWritingPrompt()
+    else:
+        return redirect("/")
+
+@app.route("/pre-test/submit",methods=["POST"])
+def preTestSubmit():
+    if app.config["preTestOpen"] and session["preTestDone"]==False:
+        essayContent=request.form.get("essayContent")
+        preTest=preTestClass()
+        return preTest._submitEssay(essayContent)
+    else:
+        return redirect("/")
+
+@app.route("/post-test",methods=["GET"])
+def postTestRender():
+    if app.config["postTestOpen"] and session["postTestDone"]==False:
+        return render_template("abilityTest.html",testType="post-test")
+
+@app.route("/post-test/getWritingPrompt",methods=["GET"])
+def postTestWritingPrompt():
+    if app.config["postTestOpen"] and session["postTestDone"]==False:
+        postTest=postTestClass()
+        return postTest._getWritingPrompt()
+    else:
+        return redirect("/")
+
+@app.route("/post-test/submit",methods=["POST"])
+def postTestSubmit():
+    if app.config["postTestOpen"] and session["postTestDone"]==False:
+        essayContent=request.form.get("essayContent")
+        preTest=preTestClass()
+        return preTest._submitEssay(essayContent)
+    else:
+        return redirect("/")
+
 @app.route("/help",methods=["GET"])
 def help():
     return render_template("help.html")

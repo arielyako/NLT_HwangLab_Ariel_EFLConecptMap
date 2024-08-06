@@ -767,7 +767,8 @@ function browseRecommendedPeerEssay(container){
             
         },
         error:function(){
-
+            browserContainer.innerHTML="";
+            renderEmptyBrowser(browserContainer,false);
         }
     })
 }

@@ -6,6 +6,7 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script src="{{ url_for('static', filename='javascripts/essay.js') }}"></script>
     <script src="{{url_for('static',filename='javascripts/browser.js')}}"></script>
+    <script src="{{url_for('static',filename='javascripts/photoViewingWindow.js')}}"></script>
     <script>
         window.onload = function() {
             // Get the button element
@@ -118,6 +119,7 @@
                 </div>
 
                 <!-- <button class="btn btn-outline-danger px-4 w-md-auto m-1" type="button" data-bs-toggle="modal" data-bs-target="#clearConfirmation"><i class="bi bi-trash3-fill"></i> Clear Essay</button> -->
+                <button class="btn btn-outline-primary w-md-auto m-1 rounded-pill" id="showPhotoViewingWindowButton" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#photoViewingWindow" disabled><i class="bi bi-floppy-fill"></i> Album</button>
                 <button class="btn btn-outline-primary w-md-auto m-1 rounded-pill" id="saveButton" type="button"><i class="bi bi-floppy-fill"></i> Save</button>
                 <button class="btn btn-primary bigger-button w-md-auto m-1 rounded-pill" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#finalizeConfirmation" disabled><i class="bi bi-check-circle-fill"></i> Finalize</button>
         </div>
@@ -188,7 +190,7 @@
                             </div>
 
                             <!--off canvas viewing photo-->
-                            <div class="offcanvas offcanvas-start" data-bs-scroll="true" data-bs-backdrop="false" tabindex="-1" id="photoViewingWindow" aria-labelledby="photoViewingWindowLabel">
+                            <!-- <div class="offcanvas offcanvas-start" data-bs-scroll="true" data-bs-backdrop="false" tabindex="-1" id="photoViewingWindow" aria-labelledby="photoViewingWindowLabel">
                             <div class="offcanvas-header">
                                 <h5 class="offcanvas-title" id="photoViewingWindowLabel"></h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
@@ -196,7 +198,9 @@
                             <div class="offcanvas-body" id="photoViewingWindowBody">
 
                             </div>
-                            </div>
+                            </div> -->
+
+                            {% include "photoViewingWindow.html"%}
                             {% include "footer.html" %}
 </body>
 </html>

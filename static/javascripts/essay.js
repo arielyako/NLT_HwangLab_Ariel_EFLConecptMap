@@ -99,6 +99,8 @@ function saveEssay() {
 // }
 var saveCooldownState=false;
 
+
+
 function saveEssayHandler(){
     if(saveCooldownState==false){
         saveCooldownState=true;
@@ -110,17 +112,14 @@ function saveEssayHandler(){
         var essayContent = document.getElementById("essayContent");
         var essayTitle = document.getElementById("essayTitle");
 
-        essayContentCleaned=[];
-        essayContent.childNodes.forEach(function(p){
-            essayContentCleaned.push(p.textContent.trim());
-        });
+        var essayContentCleaned=getCleanEssayContent(essayContent);
 
         var essayTitle = essayTitle.textContent;
 
         $.ajax({ 
             url: '/writingActivity1/save', 
             type: 'POST', 
-            data: { 'essayContent': essayContentCleaned.join("\n"), 'essayTitle':essayTitle}, 
+            data: { 'essayContent': essayContentCleaned, 'essayTitle':essayTitle}, 
             success: function() { 
                 saveLoadingNotification.hide();
                 notify("saved",background="bg-success");
@@ -151,15 +150,13 @@ function finalizeEssay(){
         var essayContent = document.getElementById("essayContent");
         var essayTitle = document.getElementById("essayTitle");
 
-        var essayContent = essayContent.innerHTML;
-        essayContent=essayContent.replace(/<div>/g, "\n")
-        essayContent=essayContent.replace(/<\/div>/g, "")
+        var essayContentCleaned=getCleanEssayContent(essayContent);
         var essayTitle = essayTitle.textContent || essayTitle.innerText;
 
         $.ajax({ 
             url: '/writingActivity1/finalize', 
             type: 'POST', 
-            data: { 'essayContent': essayContent, 'essayTitle':essayTitle }, 
+            data: { 'essayContent': essayContentCleaned, 'essayTitle':essayTitle }, 
             success: function() {
                 document.getElementById('toastContainer').innerHTML="";
                 notify("success, redirecting... ",background="bg-success");
@@ -192,7 +189,6 @@ function addParagraph(placeholderP=false,paragraphContent=null){
 
     p.addEventListener("input",function(){
         countWords();
-        console.log("in");
         checkFinalizeAvailability();
     });
 
@@ -212,6 +208,7 @@ function loadEssay(){
     var essayWritingBody=document.getElementById("essayContent");
     var essayCover = document.getElementById('essayCover');
     var essayTitle=document.getElementById("essayTitle");
+    var showPhotoViewingWindowButton=document.getElementById("showPhotoViewingWindowButton");
 
     workedEssayTitle=essayTitle;
 
@@ -254,8 +251,10 @@ function loadEssay(){
             
             if(response["album"]!==null){
             //render photos in the window
-                renderPhotos("photoViewingWindowBody",'photoViewingWindowLabel',response["album"]);
+                // renderPhotos("photoViewingWindowBody",'photoViewingWindowLabel',response["album"]);
+                createCarousel(response["album"]["photos"]);
                 selectedAlbumID=response["album"]["albumID"];
+                showPhotoViewingWindowButton.disabled=false;
             }
             
             //change option based on the actual essay topic
@@ -277,6 +276,14 @@ function loadEssay(){
             essayWritingBody.innerHTML="";
         }
     })
+}
+function appendParagraphWhenNull(container){
+    var essayWritingBody=document.getElementById(container);
+    essayWritingBody.addEventListener("input",function(){
+        if(essayWritingBody.innerHTML==null || essayWritingBody.innerHTML==""){
+            essayWritingBody.appendChild(addParagraph(placeholderP=true));
+        }
+    });
 }
 
 function clearEssay(){
@@ -349,8 +356,12 @@ function selectAlbum(){
                 // .then(html=>{photoViewingWindowBody.innerHTML=html;});
                 // displayPhoto(albumID);
                 let photoViewingWindowBody=document.getElementById("photoViewingWindowBody");
-                photoViewingWindowBody.innerHTML="";
-                renderPhotos("photoViewingWindowBody",'photoViewingWindowLabel',FlaskResponse["allPhotos"]);
+                // photoViewingWindowBody.innerHTML="";
+                document.getElementById("carouselInner").innerHTML="";
+                document.getElementById("imageListContainer").innerHTML="";
+                // renderPhotos("photoViewingWindowBody",'photoViewingWindowLabel',FlaskResponse["allPhotos"]);
+                createCarousel(FlaskResponse["allPhotos"]["photos"]);
+                showPhotoViewingWindowButton.disabled=false;
 
                 selectedAlbumID=albumID;
                 
@@ -425,7 +436,7 @@ function loadOptions(){
                     checkedStat=true;
                 }
 
-                thumbnail=createThumbnail(album,checkedStat);
+                thumbnail=createAlbumSelectThumbnail(album,checkedStat);
 
                 thumbnail.addEventListener("change",function(){
                     if(albumID){
@@ -460,7 +471,7 @@ function loadOptions(){
     });
 }
 
-function createThumbnail(album,checkedStat=false){
+function createAlbumSelectThumbnail(album,checkedStat=false){
     let label=document.createElement("label");
     label.className="col-12 col-xl-3 col-lg-4 col-md-6 p-2";
     label.style="height:300px;";
