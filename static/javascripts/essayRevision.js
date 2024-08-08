@@ -489,7 +489,7 @@ function loadHandler(response){
     else{
         showMessageToLink();
     }
-    
+    console.log(smartNotes);
     if(smartNotes!==null){
         loadNotes(smartNotes);
     }
@@ -817,12 +817,22 @@ function throttle(func, delay, message) {
 
 function showMessageToLink(){
     var essayContentContainer=document.getElementById("essayContentContainer");
+    if(allowWrite){
     essayContentContainer.innerHTML=`
         <div class="align-items-center justify-content-center h-100 w-50 m-auto d-flex flex-column">
             <h1><i class="bi bi-journal-text"></i></h1>
             <p class="text-center">Start by linking one essay draft</p>
         </div>
     `;
+    }
+    else{
+        essayContentContainer.innerHTML=`
+        <div class="align-items-center justify-content-center h-100 w-50 m-auto d-flex flex-column">
+            <h1><i class="bi bi-journal-text"></i></h1>
+            <p class="text-center">Nothing to see here</p>
+        </div>
+    `;
+    }
 }
 
 function finishCoverLoadingState(){

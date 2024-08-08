@@ -129,8 +129,9 @@ class cmEssayRevisionClass:
             if essayRevision["essayRevisionContent"] is not None:
                 essayRevision["essayRevisionContent"]=json.loads(essayRevision["essayRevisionContent"])
 
-            if "smartNote" in essayRevision and essayRevision['smartNote'] is not None:
-                essayRevision["smartNote"]=json.loads(essayRevision["smartNote"])
+            if "smartNote" in essayRevision:
+                if essayRevision['smartNote'] is not None:
+                    essayRevision["smartNote"]=json.loads(essayRevision["smartNote"])
                 self.smartNotes=essayRevision["smartNote"]
 
             draftEssayID=essayRevision["draftEssayID"]

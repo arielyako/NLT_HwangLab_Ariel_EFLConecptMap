@@ -749,7 +749,7 @@ function browseRecommendedPeerEssay(container){
                     if(index==limit-1){
                         let essayCard = createEssayLink(essay,url=null,specialURL="/friendEssay/browse");
                         let blurOverlayer=document.createElement("div");
-                        blurOverlayer.className="blur-overlay rounded-4 d-flex align-items-center justify-content-center primary-gradient-bg";
+                        blurOverlayer.className="blur-overlay rounded-md-4 d-flex align-items-center justify-content-center primary-gradient-bg";
                         blurOverlayer.innerHTML=`<span class="text-white fs-5">see more...</span>`;
                         essayCard.childNodes[0].appendChild(blurOverlayer);
                         essayCard.childNodes[0].title="see more...";
