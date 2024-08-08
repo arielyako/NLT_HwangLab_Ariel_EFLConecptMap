@@ -8,6 +8,15 @@ a{
     text-decoration: none;
     color: inherit;
 }
+
+a.disabled{
+    pointer-events: none;
+}
+
+a.disabled .highlight-content{
+    color:var(--bs-secondary-color);
+}
+
 a:hover, a:visited{
     text-decoration:none;
     color:inherit;

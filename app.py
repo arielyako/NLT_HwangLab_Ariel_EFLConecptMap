@@ -16,7 +16,7 @@ from cmFunction.expertEssay import cmExpertEssayClass
 from cmFunction.conceptMap import nodeClass, expertConceptMapClass, conceptMapClass
 from cmFunction.note import noteClass
 from cmFunction.essayRevision import cmEssayRevisionClass_EG,cmEssayRevisionClass_CG1
-from cmFunction.abilityTest import postTestClass, preTestClass
+from cmFunction.abilityTest import abilityTestClass,postTestClass, preTestClass
 
 
 app = Flask(__name__)
@@ -54,6 +54,7 @@ app.config["learningActivities"]=configFile.experimentalConfig["learningActiviti
 app.config["preTestOpen"]=configFile.experimentalConfig["preTestOpen"]
 app.config["postTestOpen"]=configFile.experimentalConfig["postTestOpen"]
 #utilities
+
 
 # @app.before_request
 # def make_session_permanent():
@@ -95,15 +96,22 @@ def retreiveImage(filename):
     return send_from_directory(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig["photoStorage"]), filename)
 
 
+@app.errorhandler(Exception)
+def globalErrorHandling(e):
+    return errorHandler(e)
+
+@app.errorhandler(404)
+def pageNotFound(e):
+    return render_template("404NotFound.html")
 
 
 #user and home
 @app.route('/')
 def home():
-    if session.get('logged_in')==None:
-        return redirect(url_for("login"))
-    else:
-        return render_template("dashboard.html")
+    abilityTest=abilityTestClass()
+    abilityTestStatus=abilityTest.getAbilityTestStatus()
+
+    return render_template("dashboard.html",abilityTestStatus=abilityTestStatus)
 
 # @app.route('/toggleTheme',methods=['GET','POST'])
 # def toggleTheme():
@@ -491,7 +499,7 @@ def essayRevisionBrowseDraft():
 @app.route("/essayRevision",methods=["POST","GET"])
 def essayRevision():
     if "activeEssayRevision" in session and session["activeEssayRevision"] is not None:
-        return render_template("essayRevision.html")
+        return render_template("essayRevision.html",allowWrite=True)
     else:
         return redirect("/essayRevision/browse")
 
@@ -554,7 +562,13 @@ def essayPeerRevisionBrowser():
 
 @app.route("/friendEssay/<essayRevisionID>",methods=["POST","GET"])
 def essaypeerRevision(essayRevisionID):
-    return render_template("peerEssay.html")
+    cmEssayRevision=cmEssayRevisionClass[session["userType"]](essayRevisionID=essayRevisionID)
+    try:
+        if cmEssayRevision._checkAvailability():
+            return render_template("essayRevision.html",allowWrite=False)
+    except Exception as e:
+        print(e)
+    return render_template("404NotFound.html")
 
 @app.route("/friendEssay/<essayRevisionID>/load/getData",methods=["GET"])
 def essayPeerRevisionLoad(essayRevisionID):
@@ -598,6 +612,8 @@ def preTestSubmit():
 def postTestRender():
     if app.config["postTestOpen"] and session["postTestDone"]==False:
         return render_template("abilityTest.html",testType="post-test")
+    else:
+        return redirect("/")
 
 @app.route("/post-test/getWritingPrompt",methods=["GET"])
 def postTestWritingPrompt():

@@ -252,7 +252,7 @@ function loadEssay(){
             if(response["album"]!==null){
             //render photos in the window
                 // renderPhotos("photoViewingWindowBody",'photoViewingWindowLabel',response["album"]);
-                createCarousel(response["album"]["photos"]);
+                createCarousel(response["album"]["photos"],response["album"]["albumName"]);
                 selectedAlbumID=response["album"]["albumID"];
                 showPhotoViewingWindowButton.disabled=false;
             }
@@ -329,7 +329,7 @@ function selectAlbum(){
     var preFinalizeButton=document.getElementById("preFinalizeButton");
     var essayCover=document.getElementById("essayCover")
     var albumSelectWindow=$("#albumSelectWindow");
-    var photoViewingWindowButton=document.getElementById("photoViewingWindowButton")
+    var showPhotoViewingWindowButton=document.getElementById("showPhotoViewingWindowButton")
     selectButton.addEventListener("click",function(event){
         var albumID = document.querySelector('input[name="album"]:checked').value;
         selectButton.disabled=true;
@@ -343,7 +343,6 @@ function selectAlbum(){
                 // selectButton.disabled=false;
                 selectButton.innerHTML="Select";
                 // preFinalizeButton.disabled=false;
-                photoViewingWindowButton.classList.remove("disabled");
                 let newCoverPhoto=FlaskResponse['newCoverPhoto']
                 essayCover.style.background="linear-gradient(180deg,rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.55)), url("+newCoverPhoto+")";
                 essayCover.style.backgroundSize = "cover";
@@ -360,7 +359,7 @@ function selectAlbum(){
                 document.getElementById("carouselInner").innerHTML="";
                 document.getElementById("imageListContainer").innerHTML="";
                 // renderPhotos("photoViewingWindowBody",'photoViewingWindowLabel',FlaskResponse["allPhotos"]);
-                createCarousel(FlaskResponse["allPhotos"]["photos"]);
+                createCarousel(FlaskResponse["allPhotos"]["photos"],FlaskResponse["allPhotos"]["albumName"]);
                 showPhotoViewingWindowButton.disabled=false;
 
                 selectedAlbumID=albumID;

@@ -3,6 +3,7 @@ from cmFunction import configFile
 import traceback
 import logging
 import os
+from flask import session, current_app
 
 def fetchToDict(cur,fetch,outputMany=False):
     container=[]
@@ -79,3 +80,4 @@ def activityLogging(logDetail):
         activityLogger.addHandler(fileHandler)
 
     activityLogger.info('IP: %s, requestPath: %s, Username: %s, requestMethod: %s, FormData: %s', ip, requestPath, username, requestMethod, formData)
+

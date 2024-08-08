@@ -35,6 +35,20 @@ class abilityTestClass:
             return Response(status=204)
         except Exception as e:
             return errorHandler(e)
+    
+    def getAbilityTestStatus(self):
+        abilityTestStatus={}
+        for abilityTest in ["pre","post"]:
+            abilityTestStatus[abilityTest+"TestDone"]={"text":"done","class":"text-primary"} if session[abilityTest+"TestDone"] else {"text":"not done","class":"text-secondary"}
+            abilityTestStatus[abilityTest+"TestOpen"]={"text":"open","class":"text-primary"} if current_app.config[abilityTest+"TestOpen"] else {"text":"closed","class":"text-secondary"}
+            if not session[abilityTest+"TestDone"] and current_app.config[abilityTest+"TestOpen"]:
+                abilityTestStatus[abilityTest+"TestLinkState"]=None
+            else:
+                abilityTestStatus[abilityTest+"TestLinkState"]="disabled"
+
+        abilityTestStatus["preTestPhoto"]="preTest3.webp"
+        abilityTestStatus["postTestPhoto"]="preTest2.webp"
+        return abilityTestStatus
 
 
 class preTestClass(abilityTestClass):

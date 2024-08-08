@@ -331,6 +331,9 @@ function loadDraftEssay(draftEssayContent){
             draftEssayContainerMobile.appendChild(p.cloneNode(true));
         }
     })
+
+    draftEssayContainer.appendChild(document.createElement("br"));
+    draftEssayContainerMobile.appendChild(document.createElement("br"));
     
 }
 
@@ -352,10 +355,10 @@ function loadNotes(
     });
 
     let noteContainerDesktop=document.getElementById("note-pane");
-    noteContainerDesktop.innerHTML=`<div class="align-items-center justify-content-center h-100 w-50 m-auto d-flex flex-column">
-                            <h1><i class="bi bi-journal-text"></i></h1>
-                            <p class="text-center">start to write in the scaffolding to see your notes</p>
-                        </div>`;
+    // noteContainerDesktop.innerHTML=`<div class="align-items-center justify-content-center h-100 w-50 m-auto d-flex flex-column">
+    //                         <h1><i class="bi bi-journal-text"></i></h1>
+    //                         <p class="text-center">start to write in the scaffolding to see your notes</p>
+    //                     </div>`;
 
     smartNotes.forEach(function(section){ //first loop for the sections
         let sectionID = section["sectionID"];
@@ -448,16 +451,20 @@ function loadNotes(
 function loadHandler(response){
     var saveButton = document.getElementById("saveButton");
     var finalizeButton = document.getElementById("preFinalizeButton");
+    var photoViewingWindowButton=document.getElementById("photoViewingWindowButton");
 
     if(response["draftEssay"]!==null){
         var essayTitle=response["draftEssay"]["essayTitle"];
         var photoDirectory=response["draftEssay"]["album"]["coverPhoto"];
         var draftEssayID=response["draftEssay"]["essayID"];
         var draftEssayContent=response["draftEssay"]["essayContent"];
+        var essayAlbum=response["draftEssay"]["album"];
 
         changeEssayTitle(essayTitle);
         changeCoverPhoto(photoDirectory);
         loadDraftEssay(draftEssayContent);
+
+        createCarousel(essayAlbum["photos"],essayAlbum["albumName"]);
         
 
         selectedDraftID=draftEssayID;

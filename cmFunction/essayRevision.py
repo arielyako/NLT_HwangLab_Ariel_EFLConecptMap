@@ -118,6 +118,11 @@ class cmEssayRevisionClass:
             cur=current_app.config["database"].connection.cursor()
             cur.execute(f"select * from {table} where essayRevisionID=%s",(self.essayRevisionID,))
             essayRevision=cur.fetchall()
+
+            if len(essayRevision)==0:
+                cur.close()
+                return False
+            
             essayRevision=fetchToDict(cur,essayRevision,outputMany=False)
             cur.close()
 
@@ -223,6 +228,15 @@ class cmEssayRevisionClass:
                 return errorHandler(e)
         else:
             return jsonify({"viewCountCode":0})
+        
+    def _checkAvailability(self):
+        table=self.tableName
+        cur=current_app.config["database"].connection.cursor()
+        cur.execute(f"select essayRevisionID from {table} where essayRevisionID=%s",(self.essayRevisionID,))
+        essayRevision=cur.fetchone()
+
+        return True if essayRevision is not None else False
+            
         
 class cmEssayRevisionClass_EG(cmEssayRevisionClass):
     def __init__(self,**kwargs):

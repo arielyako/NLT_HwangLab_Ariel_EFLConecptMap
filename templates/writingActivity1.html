@@ -6,7 +6,7 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script src="{{ url_for('static', filename='javascripts/essay.js') }}"></script>
     <script src="{{url_for('static',filename='javascripts/browser.js')}}"></script>
-    <script src="{{url_for('static',filename='javascripts/photoViewingWindow.js')}}"></script>
+    
     <script>
         window.onload = function() {
             // Get the button element
@@ -119,7 +119,7 @@
                 </div>
 
                 <!-- <button class="btn btn-outline-danger px-4 w-md-auto m-1" type="button" data-bs-toggle="modal" data-bs-target="#clearConfirmation"><i class="bi bi-trash3-fill"></i> Clear Essay</button> -->
-                <button class="btn btn-outline-primary w-md-auto m-1 rounded-pill" id="showPhotoViewingWindowButton" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#photoViewingWindow" disabled><i class="bi bi-floppy-fill"></i> Album</button>
+                <button class="btn btn-outline-primary w-md-auto m-1 rounded-pill" id="showPhotoViewingWindowButton" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#photoViewingWindow" title="My Album" disabled><i class="bi bi-journal-album" ></i><span class="d-md-none"> My Album</span></button>
                 <button class="btn btn-outline-primary w-md-auto m-1 rounded-pill" id="saveButton" type="button"><i class="bi bi-floppy-fill"></i> Save</button>
                 <button class="btn btn-primary bigger-button w-md-auto m-1 rounded-pill" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#finalizeConfirmation" disabled><i class="bi bi-check-circle-fill"></i> Finalize</button>
         </div>

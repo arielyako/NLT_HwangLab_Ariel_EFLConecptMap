@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="shortcut icon" href="{{url_for('static',filename='resources/icons/kokona.ico')}}"/>
+    <title>404 Not Found - {{config.appName}}</title>
+</head>
+<body class="bg-secondary-subtle">
+    {%include "navbar.html"%}
+    <div class="container-lg vh-100 d-flex flex-column justify-content-center align-items-center">
+        <div class="rounded-md-4 p-5 d-flex flex-column justify-content-center align-items-center bg-body w-100" style="height:70%">
+            <img src="https://storage.googleapis.com/sticker-prod/J4AagQnWMPrpcgB9S4Iu/14.webp" style="height:300px;width:auto;">
+            <p class="fs-1 fw-bold">404 Not Found</p>
+            <p class="w-50 text-center">The page you are looking for is unavailable. Perhaps a typo. You can come back to the dashboard page by <a class="btn btn-primary-invis" href="/">clicking this</a></p>
+        </div>
+    </div>
+    {%include "footer.html"%}
+</body>

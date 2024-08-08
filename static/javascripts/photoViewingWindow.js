@@ -17,7 +17,7 @@ function createCarouselItems(idx,photo){
 function createThumbnail(idx,photo){
     var button=document.createElement("button");
     
-    button.className="btn p-0 rounded-3 w-auto opacity-75";
+    button.className="btn p-0 rounded-3 w-auto opacity-50";
 
 
     var image=document.createElement("img");
@@ -39,13 +39,12 @@ function createThumbnail(idx,photo){
 }
 
 //this is the main function that should be called when wanting to create photo
-function createCarousel(photos){
+function createCarousel(photos,albumTitle=null){
 
     var carouselInner=document.getElementById("carouselInner");
-    
-
     var imageListContainer=document.getElementById("imageListContainer");
     var captionContainer=document.getElementById("captionContainer");
+    var albumTitleContainer=document.getElementById("albumTitleContainer");
     
     let captions=[];
     let thumbs=[];
@@ -72,6 +71,10 @@ function createCarousel(photos){
             captionContainer.innerText=captions[0];
         }
         idx++;
+    }
+
+    if(albumTitleContainer!==null&&albumTitle!==null){
+        albumTitleContainer.innerText=albumTitle;
     }
 
     document.getElementById("photoCarousel").addEventListener("slide.bs.carousel",function(event){
