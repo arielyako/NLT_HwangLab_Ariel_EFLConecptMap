@@ -553,7 +553,7 @@ function itemClickAction(actionType,dataToFlask,loadingMessage){
     bsLoadingModal.show();
 }
 
-function renderEmptyBrowser(browserContainer,allowAdNew){
+function renderEmptyBrowser(browserContainer,allowAdNew,withError,jqXHR){
     var div=document.createElement("div");
     var img=document.createElement("img");
     div.className="col-12 d-flex flex-column justify-content-center align-items-center bg-body rounded-4 py-5"
@@ -603,6 +603,14 @@ function renderEmptyBrowser(browserContainer,allowAdNew){
             })
         });
         div.appendChild(p2);
+    }
+
+    if(withError){
+        let p3=document.createElement("p");
+        p3.className="fs-6 fw-lighter text-danger";
+        let errorMessage="error "+jqXHR.status+": "+jqXHR.responseText;
+        p3.innerText=errorMessage;
+        div.appendChild(p3);
     }
 
     browserContainer.appendChild(div);
@@ -667,7 +675,7 @@ function browse(){
         error:function(jqXHR){
             browserContainer.innerHTML="";
             notify("failed to retreive data: "+jqXHR.responseText,"bg-danger text-white");
-            renderEmptyBrowser(browserContainer,false);
+            renderEmptyBrowser(browserContainer,false,withError=true,jqXHR);
         }
     });
 }
@@ -766,9 +774,9 @@ function browseRecommendedPeerEssay(container){
             }
             
         },
-        error:function(){
+        error:function(jqXHR){
             browserContainer.innerHTML="";
-            renderEmptyBrowser(browserContainer,false);
+            renderEmptyBrowser(browserContainer,false,withError=true,jqXHR);
         }
     })
 }

@@ -1,11 +1,14 @@
-from flask import Flask, render_template as render_template, request, session, redirect, url_for,jsonify, send_from_directory, Response
+from flask import Flask, render_template as render_template, request, session, redirect, url_for,jsonify, send_from_directory, Response, abort
 from flask_mysqldb import MySQL
+from werkzeug.exceptions import HTTPException
+
 import time
 from flask import g
 from cmFunction.commonFunction import showDIV,errorHandler,activityLogging
 import os
 import json
 import jsons
+
 
 from cmFunction import configFile
 
@@ -39,8 +42,7 @@ app.config['UPLOAD_FOLDER'] = configFile.fileStorageConfig["rootFolder"]
 
 
 #class initialization
-mysql=MySQL(app)
-app.config["database"]=mysql
+app.config["database"]=MySQL(app)
 
 cmEssayRevisionClass={"EG":cmEssayRevisionClass_EG,'CG1':cmEssayRevisionClass_CG1}
 print("app has been started")
@@ -53,6 +55,7 @@ app.config["learningActivities"]=configFile.experimentalConfig["learningActiviti
 
 app.config["preTestOpen"]=configFile.experimentalConfig["preTestOpen"]
 app.config["postTestOpen"]=configFile.experimentalConfig["postTestOpen"]
+
 #utilities
 
 
@@ -63,20 +66,21 @@ app.config["postTestOpen"]=configFile.experimentalConfig["postTestOpen"]
 @app.before_request
 def checkLogin():
     if "logged_in" not in session or session['logged_in']==False:
-        if not request.path.startswith('/static') and request.endpoint != 'login' and request.endpoint != 'loginSubmit':
+        if not request.path.startswith('/static') and request.endpoint != 'login' and request.endpoint != 'loginSubmit' and request.path.startswith("/adminTools"):
             return redirect(url_for('login'))
 
 @app.before_request
 def checkUserTypePermission():
-    if "userType" in session and session["userType"]=="CG1":
-        if request.path.startswith("/conceptMapInteractionAI"):
-            return redirect("/")
+    for learningActivity in app.config["learningActivities"]:
+        if request.path==learningActivity["url"]:
+            if "userType" in session and session["userType"] not in learningActivity["participants"]:
+                abort(403)
 
 @app.before_request
 def checkPreTestStat():
     if "preTestDone" in session and session["preTestDone"]==False and request.path not in ["/","/logout"] and not request.path.startswith('/static') and not request.path.startswith("/pre-test") and not request.path.startswith("/cmphotos"):
         if request.path.startswith("/friendEssay"):
-            return 403
+            return Response(status=403)
         return redirect("/pre-test")
 
 
@@ -96,13 +100,29 @@ def retreiveImage(filename):
     return send_from_directory(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig["photoStorage"]), filename)
 
 
+
+@app.route("/adminTools/reenableDB")
+def reEnableDB():
+    print(type(request.args.get("passwd")))
+    if request.args.get("passwd") and int(request.args.get("passwd"))==configFile.flaskAppConfig["dbReActivationPin"]:
+        if "database" not in app.config or app.config["database"] is None:
+            app.config["database"]=MySQL(app)
+        return redirect("/")
+    else:
+        abort(403)
+
+
 @app.errorhandler(Exception)
 def globalErrorHandling(e):
-    return errorHandler(e)
-
-@app.errorhandler(404)
-def pageNotFound(e):
-    return render_template("404NotFound.html")
+    if isinstance(e, HTTPException):
+        # For HTTP errors, render the 404NotFound.html template with the error
+        image={404:"https://storage.googleapis.com/sticker-prod/J4AagQnWMPrpcgB9S4Iu/14.webp",403:"https://storage.googleapis.com/sticker-prod/J4AagQnWMPrpcgB9S4Iu/7.webp",500:"https://storage.googleapis.com/sticker-prod/J4AagQnWMPrpcgB9S4Iu/10.webp"}
+        errorImage=image[e.code] if e.code in image else "https://storage.googleapis.com/sticker-prod/J4AagQnWMPrpcgB9S4Iu/8.webp"
+        print(type(e.code))
+        return render_template("httpError.html", error=e,errorImage=errorImage), e.code
+    else:
+        # For non-HTTP errors, use your existing errorHandler function
+        return errorHandler(e)
 
 
 #user and home
@@ -113,20 +133,9 @@ def home():
 
     return render_template("dashboard.html",abilityTestStatus=abilityTestStatus)
 
-# @app.route('/toggleTheme',methods=['GET','POST'])
-# def toggleTheme():
-#     cmUser=cmUserClass()
-#     return cmUser._toggleTheme()
     
 @app.route("/login",methods=["GET"])
 def login():
-    # cmUser=cmUserClass()
-    # if request.method=="POST":
-    #     cmUser._login(request.form['username'])
-
-    # if session.get('logged_in')==True:
-    #     return redirect(url_for("home"))
-    
     return render_template("login.html")
 
 @app.route("/login/submit",methods=["POST"])
@@ -143,42 +152,7 @@ def logout():
     return redirect(url_for("login"))
 
 
-
-
-#browsing
-
-
-
-
-
-
-
 #album activity
-
-
-# @app.route('/myalbums',methods=["GET","POST"])
-# def browseAlbum():
-#     cmAlbum=cmAlbumClass()
-#     albumList=cmAlbum._browse(("working","good"))
-#     return render_template('albumBrowser.html',albumList=albumList)
-
-
-
-# @app.route("/newAlbum",methods=["GET","POST"])
-# def newAlbum():
-#     cmAlbum=cmAlbumClass()
-#     cmAlbum._initializeModel()
-#     cmAlbum._browse(("working","good"))
-#     cmAlbum._new()
-#     return redirect(url_for("albumCompose"))
-
-# @app.route('/loadAlbum',methods=["POST","GET"])
-# def loadAlbum():
-#     cmAlbum=cmAlbumClass()
-#     cmAlbum._initializeModel()
-#     time.sleep(0.75)
-#     session["activeAlbumID"]=request.args['albumID']
-#     return redirect(url_for("albumCompose"))
 
 @app.route("/albumCompose/new",methods=["GET"])
 def newAlbum():
@@ -417,7 +391,10 @@ def loadConceptMapActivity():
 
 @app.route("/conceptMapInteractionAI")
 def conceptMapInteractionAI():
-    return render_template('map.html')
+    if "activeEssay_AIInteraction" in session:
+        return render_template('map.html')
+    else:
+        return redirect("/conceptMapInteractionAI/browse")
 
 #need to fix this function
 @app.route("/conceptMapInteractionAI/loadEssay")
@@ -566,9 +543,11 @@ def essaypeerRevision(essayRevisionID):
     try:
         if cmEssayRevision._checkAvailability():
             return render_template("essayRevision.html",allowWrite=False)
+        else:
+            abort(404)
     except Exception as e:
         print(e)
-    return render_template("404NotFound.html")
+        abort(500)
 
 @app.route("/friendEssay/<essayRevisionID>/load/getData",methods=["GET"])
 def essayPeerRevisionLoad(essayRevisionID):

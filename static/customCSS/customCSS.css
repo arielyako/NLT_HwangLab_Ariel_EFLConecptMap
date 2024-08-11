@@ -222,14 +222,14 @@ input:-webkit-autofill:hover
 .btn-primary-invis{
     background-color: #3cffbb00;
     border-color:transparent;
-    color:#8dbfea;
+    color:#8dbfea !important;
     
 }
 
 .btn-primary-invis:hover {
     background-color:#8dbfea80;
     border-color:transparent;
-    color:#74beff;
+    color:#74beff !important;
     
 }
 

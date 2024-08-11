@@ -15,8 +15,9 @@ function smoothSwap(toBeShown,toBeHidden,duration="200"){
     },duration);
 }
 
-function saveDescription(photoID,p,buttons,previousText,callback){
+function saveDescription(photoID,p,buttons,previousText){
     var saveButton = buttons.saveButton;
+    let saveButtonContent=saveButton.innerHTML;
     var cancelButton = buttons.cancelButton;
     var deleteButton = buttons.deleteButton;
     var editDescriptionButton=buttons.editDescriptionButton;
@@ -31,12 +32,12 @@ function saveDescription(photoID,p,buttons,previousText,callback){
     var newDescription=p.innerText.trim();
 
     function restoreElements(saveButton,cancelButton,deleteButton,p){
-        p.contentEditable=true;
+        p.contentEditable="plaintext-only";
         p.style.opacity=1;
         saveButton.disabled=true;
         cancelButton.disabled=false;
         deleteButton.disabled=false;
-        saveButton.innerHTML='<i cl ass="bi bi-floppy2"></i> save</button>';
+        saveButton.innerHTML=saveButtonContent;
     }
 
     if(newDescription!== ""&newDescription!==previousText){
@@ -48,24 +49,19 @@ function saveDescription(photoID,p,buttons,previousText,callback){
                 success: function(){
                     restoreElements(saveButton,cancelButton,deleteButton,p);
                     notify("edit saved","bg-success");
-                    if(callback){
-                        callback;
-                    }
+
                     p.contentEditable=true;
                     p.opacity=1;
                     // p.blur();
-                    p.classList.remove("border-start","border-warning-subtle","ps-3");
-                    p.style.backgroundImage=null;
-                    editDescriptionButton.innerHTML=`<i class="bi bi-floppy-fill"></i> edit description`;
-                    editDescriptionButton.classList.add("btn-primary");
-                    editDescriptionButton.classList.remove("btn-warning");
+                    removeUnsavedState(p,editDescriptionButton);
                     resolve(newDescription);
                 },
-                error: function(error) { 
+                error: function(jqXHR) { 
                     // console.log(error['errorMessage']);
                     restoreElements(saveButton,cancelButton,deleteButton,p);
-                    saveButton.disbled=false;
-                    reject({"msg":error,"bg":"bg-danger-text-white"});
+                    addUnsavedState(p,editDescriptionButton);
+                    saveButton.disabled=false;
+                    reject({"msg":jqXHR.responseText,"bg":"bg-danger text-white"});
                 } 
             });
             
@@ -79,8 +75,7 @@ function saveDescription(photoID,p,buttons,previousText,callback){
     }
     else{
         restoreElements(saveButton,cancelButton,deleteButton,p);
-        p.classList.remove("border-start","border-warning-subtle","ps-3");
-        p.style.backgroundImage=null;
+        removeUnsavedState(p,editDescriptionButton);
         p.innerText=previousText;
         //notify("description can't be blank",background="bg-warning text-dark");
         return Promise.reject({"msg":"description can't be blank","bg":"bg-warning text-dark"});
@@ -89,6 +84,22 @@ function saveDescription(photoID,p,buttons,previousText,callback){
 
 function cancel(previousText){
 
+}
+
+function addUnsavedState(p,editDescriptionButton){
+    p.classList.add("border-start","border-warning-subtle","ps-3");
+    p.style.backgroundImage="linear-gradient(90deg, rgba(223,164,24,0.38) 0%, rgba(0,0,0,0) 62%)";
+    editDescriptionButton.innerHTML=`<i class="bi bi-exclamation-triangle-fill"></i> unsaved description`;
+    editDescriptionButton.classList.remove("btn-primary");
+    editDescriptionButton.classList.add("btn-warning");
+}
+
+function removeUnsavedState(p,editDescriptionButton){
+    p.classList.remove("border-start","border-warning-subtle","ps-3");
+    p.style.backgroundImage=null;
+    editDescriptionButton.innerHTML=`<i class="bi bi-floppy-fill"></i> edit description`;
+    editDescriptionButton.classList.add("btn-primary");
+    editDescriptionButton.classList.remove("btn-warning");
 }
 
 function deletePhoto(photoID,buttons,input,thisDiv){
@@ -186,13 +197,15 @@ function setCover(photoID,coverToggle){
             // for (let i=0, iLen=radios.length; i<iLen; i++) {
             //     radios[i].disabled = false;
             // }
-            for(let pID in workedPhotosCoverRadio){
-                workedPhotosCoverRadio[pID].disabled=false;
-            }
             coverToggle.innerHTML=`<i class="bi bi-check check-icon"></i> cover`
         },
         error: function(jqXHR) { 
             notify("something happened :"+jqXHR.responseText);
+        },
+        complete:function(){
+            for(let pID in workedPhotosCoverRadio){
+                workedPhotosCoverRadio[pID].disabled=false;
+            }
         } 
     });
 }
@@ -337,10 +350,12 @@ function createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byM
     });
     
     saveButton.addEventListener("click",function(){
-        saveDescription(photoID,p,buttons,previousText,smoothSwap(rowDiv1,rowDiv2)).then(function(result) {
+        saveDescription(photoID,p,buttons,previousText).then(function(result) {
             previousText = result;
         }).catch(function(error){
-            notify(error["msg"],error["bg"]);
+            notify("couldn't save description. Please show this error to your teacher: "+error["msg"],error["bg"]);
+        }).finally(function(){
+            smoothSwap(rowDiv1,rowDiv2);
         });
     });
 
@@ -351,8 +366,7 @@ function createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byM
     p.addEventListener("focus",function(){
         smoothSwap(rowDiv2,rowDiv1);
         // previousText=p.innerText;
-        p.classList.remove("border-start","border-warning-subtle","ps-3");
-        p.style.backgroundImage=null;
+        removeUnsavedState(p,editDescriptionButton);
     });
 
     p.addEventListener("input",function(){
@@ -372,23 +386,21 @@ function createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byM
             saveDescription(photoID,p,buttons,previousText,smoothSwap(rowDiv1,rowDiv2)).then(function(result) {
                 previousText = result;
             }).catch(function(error){
-                notify(error["msg"],error["bg"]);
+                notify("couldn't save description. Please show this error to your teacher: "+error["msg"],error["bg"]);
             });
         }
     });
 
     p.addEventListener("focusout",function(event){
-        if(event.relatedTarget!==saveButton&&event.relatedTarget!==cancelButton&&event.relatedTarget!==coverToggle&&event.relatedTarget!==deleteButton){
+        if(event.relatedTarget!==saveButton&&event.relatedTarget!==cancelButton&&event.relatedTarget!==input&&event.relatedTarget!==deleteButton){
             smoothSwap(rowDiv1,rowDiv2);
+            console.log(event.relatedTarget);
             // p.textContent=previousText;
             if(p.textContent.trim()!=previousText){
-                p.classList.add("border-start","border-warning-subtle","ps-3");
-                p.style.backgroundImage="linear-gradient(90deg, rgba(223,164,24,0.38) 0%, rgba(0,0,0,0) 62%)";
-                editDescriptionButton.innerHTML=`<i class="bi bi-exclamation-triangle-fill"></i> unsaved description`;
-                editDescriptionButton.classList.remove("btn-primary");
-                editDescriptionButton.classList.add("btn-warning");
+                //add unsaved state
+                addUnsavedState(p,editDescriptionButton);
             }
-            }
+        }
     });
 
     cancelButton.addEventListener("click",function(){
@@ -576,7 +588,10 @@ function displayPhoto(container,albumNameContainer){
                 
             },
             error:function(jqXHR){
-                notify("fail to load album. Please contact the teacher and show this message: "+jqXHR.responseText);
+                albumNameContainer.innerHTML="";
+                photoViewingWindowBody.innerHTML="";
+
+                notify("fail to load album. Please contact the teacher and show this message: "+jqXHR.responseText,"bg-danger text-white");
                 reject();
             }
         })

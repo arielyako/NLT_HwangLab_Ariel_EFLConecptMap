@@ -4,6 +4,7 @@ import traceback
 import logging
 import os
 from flask import session, current_app
+import re
 
 def fetchToDict(cur,fetch,outputMany=False):
     container=[]
@@ -61,7 +62,11 @@ def errorHandler(error):
     
     errorLogger.error("exception: ",exc_info=True)
     traceback.print_exc()
-    return str(error),500
+    errorMessage=str(error)
+    ip_pattern = r'\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b'
+    # Replace all IP addresses with '***.***.***.***'
+    errorMessage = re.sub(ip_pattern, '***.***.***.***', errorMessage)
+    return errorMessage,500
 
 def activityLogging(logDetail):
     ip, username, formData, requestPath, requestMethod = logDetail["ip"],logDetail["username"],logDetail["formData"],logDetail["requestPath"],logDetail["requestMethod"]
