@@ -33,8 +33,6 @@ class cmExpertEssayClass:
         else:
             self.referenceEssay=None
 
-        self.mysql=current_app.config['database']
-
     def _generateExpertEssay_llama3(self):
         self.referenceEssay._load()
 
@@ -182,9 +180,9 @@ note that the essay should consist at least 5 paragraphs. You need to think the 
     def _new_load(self,):
         #query the database
         try:
-            cur=self.mysql.connection.cursor()
+            cur=current_app.config['database'].connection.cursor()
             cur.execute(f"select * from cmexpertessay where essayID=%s",(self.referenceEssay.essayID,))
-            self.mysql.connection.commit()
+            current_app.config['database'].connection.commit()
             expertEssay=cur.fetchall()
             expertEssayContainer=fetchToDict(cur,expertEssay,outputMany=False)
             cur.close()
@@ -200,12 +198,12 @@ note that the essay should consist at least 5 paragraphs. You need to think the 
                 subtitles,info,expertEssayContent=expertEssayGenerator()
                 print(subtitles,info,expertEssayContent)
 
-                cur=self.mysql.connection.cursor()
+                cur=current_app.config['database'].connection.cursor()
                 cur.execute(f"insert into cmexpertessay (essayID,subtitles,info,expertEssayContent) values(%s,%s,%s,%s);",(self.referenceEssay.essayID,json.dumps(subtitles),json.dumps(info),json.dumps(expertEssayContent),))
                 cur.execute("SELECT LAST_INSERT_ID()") #use SELECT_LAST_ID() to get the new ID
                 expertEssayID = cur.fetchone()[0]
                 #TODO: save info to nodeInfo
-                self.mysql.connection.commit()
+                current_app.config['database'].connection.commit()
                 cur.close()
                 # return parsedStructure
 

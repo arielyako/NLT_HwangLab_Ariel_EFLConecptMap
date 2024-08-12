@@ -199,25 +199,24 @@ make sure the JSON properties is enclosed in double quotes"""
             current_app.config["database"].connection.commit()
             expertConceptMap=cur.fetchall()
             expertConceptMapContainer=fetchToDict(cur,expertConceptMap,outputMany=False)
-            cur.close()
+            
             expertConceptMap=expertConceptMapContainer
 
             #generate if not found in database
             if expertConceptMap is None:
                 self.mapData=self.generateMap()
                 # save to database
-
-                cur=current_app.config["database"].connection.cursor()
                 cur.execute(f"insert into cmexpert (expertEssayID,mapData) values(%s,%s);",(self.expertEssay.expertEssayID,json.dumps(self.mapData),))
                 cur.execute("SELECT LAST_INSERT_ID()") #use SELECT_LAST_ID() to get the new ID
                 self.mapID = cur.fetchone()[0]
                 #TODO: save info to nodeInfo
                 current_app.config["database"].connection.commit()
-                cur.close()
                 # return parsedStructure
             else:
                 self.mapID=expertConceptMap["mapID"]
                 self.mapData=json.loads(expertConceptMap["mapData"])
+            
+            cur.close()
             
             return jsonify({'expertConceptMap':json.dumps(self.mapData)})
         except Exception as e:
@@ -225,8 +224,7 @@ make sure the JSON properties is enclosed in double quotes"""
 
         
 class nodeClass:
-    def __init__(self,nodeID,mysql=None):
-        current_app.config["database"]=mysql
+    def __init__(self,nodeID):
         self.nodeID=nodeID
 
     def _loadInfo(self):
