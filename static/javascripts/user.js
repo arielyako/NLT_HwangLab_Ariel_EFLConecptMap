@@ -23,7 +23,7 @@ function login(){
             mainContainer.appendChild(loadingDiv);
 
             $.ajax({
-                url:"/login/submit",
+                url:window.location.href+"/submit",
                 type:"POST",
                 data:{"username":username},
                 xhrFields: { withCredentials: true },
