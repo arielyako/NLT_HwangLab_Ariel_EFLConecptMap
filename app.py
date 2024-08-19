@@ -44,6 +44,7 @@ mainApp.config["postTestOpen"]=configFile.experimentalConfig["postTestOpen"]
 @mainApp.errorhandler(Exception)
 def globalErrorHandling(e):
     if isinstance(e, HTTPException):
+        print("errorhandling run")
         # For HTTP errors, render the 404NotFound.html template with the error
         image={404:"https://storage.googleapis.com/sticker-prod/J4AagQnWMPrpcgB9S4Iu/14.webp",403:"https://storage.googleapis.com/sticker-prod/J4AagQnWMPrpcgB9S4Iu/7.webp",500:"https://storage.googleapis.com/sticker-prod/J4AagQnWMPrpcgB9S4Iu/10.webp"}
         errorImage=image[e.code] if e.code in image else "https://storage.googleapis.com/sticker-prod/J4AagQnWMPrpcgB9S4Iu/8.webp"

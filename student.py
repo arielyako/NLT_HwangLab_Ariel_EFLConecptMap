@@ -487,17 +487,14 @@ def essayPeerRevisionBrowser():
     cmEssayRevision=cmEssayRevisionClass[session["userType"]]()
     return cmEssayRevision._peerBrowse(topRecommendation)
 
-@studentApp.route("/friendEssay/<essayRevisionID>",methods=["POST","GET"])
+@studentApp.route("/friendEssay/<essayRevisionID>",methods=["GET"])
 def essaypeerRevision(essayRevisionID):
     cmEssayRevision=cmEssayRevisionClass[session["userType"]](essayRevisionID=essayRevisionID)
-    try:
-        if cmEssayRevision._checkAvailability():
-            return render_template("essayRevision.html",allowWrite=False)
-        else:
-            abort(404)
-    except Exception as e:
-        print(e)
-        abort(500)
+
+    if cmEssayRevision._checkAvailability():
+        return render_template("essayRevision.html",allowWrite=False)
+    else:
+        abort(404)
 
 @studentApp.route("/friendEssay/<essayRevisionID>/load/getData",methods=["GET"])
 def essayPeerRevisionLoad(essayRevisionID):

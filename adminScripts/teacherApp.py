@@ -24,7 +24,7 @@ def getIPWhitelist():
 
 @teacherApp.before_request
 def checkAuth():
-    if ("userType" not in session or session["usertype"] not in ["teacher","superAdmin"]) and request.remote_addr not in getIPWhitelist():
+    if ("userType" not in session or session["userType"] not in ["teacher","superAdmin"]) and request.remote_addr not in getIPWhitelist():
         if "logged_in" in session and "userType" in session:
             abort(403)
         else:
