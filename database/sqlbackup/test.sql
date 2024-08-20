@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 11, 2024 at 03:58 PM
+-- Generation Time: Aug 20, 2024 at 03:08 PM
 -- Server version: 10.4.27-MariaDB
 -- PHP Version: 8.2.0
 
@@ -34,6 +34,19 @@ CREATE TABLE `ainote` (
   `answer` mediumtext DEFAULT NULL,
   `response` mediumtext NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `cmadminteacher`
+--
+
+CREATE TABLE `cmadminteacher` (
+  `username` char(32) NOT NULL,
+  `realName` text DEFAULT NULL,
+  `userType` text DEFAULT NULL,
+  `userKey` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 -- --------------------------------------------------------
 
@@ -125,6 +138,20 @@ CREATE TABLE `cmessayrevision_cg1_view` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `cmessayrevision_score`
+--
+
+CREATE TABLE `cmessayrevision_score` (
+  `essayRevisionID` int(11) DEFAULT NULL,
+  `raterUsername` char(32) DEFAULT NULL,
+  `coherenceCohesion` int(11) DEFAULT NULL,
+  `lexicalResource` int(11) DEFAULT NULL,
+  `grammar` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `cmessayrevision_version`
 --
 
@@ -146,6 +173,20 @@ CREATE TABLE `cmessayrevision_view` (
   `username` char(32) DEFAULT NULL,
   `essayRevisionID` int(11) DEFAULT NULL,
   `dateViewed` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `cmessay_score`
+--
+
+CREATE TABLE `cmessay_score` (
+  `essayID` int(11) DEFAULT NULL,
+  `raterUsername` char(32) DEFAULT NULL,
+  `coherenceCohesion` int(11) DEFAULT NULL,
+  `lexicalResource` int(11) DEFAULT NULL,
+  `grammar` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 -- --------------------------------------------------------
@@ -258,6 +299,20 @@ CREATE TABLE `cmposttest` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `cmposttest_score`
+--
+
+CREATE TABLE `cmposttest_score` (
+  `posttestID` int(11) DEFAULT NULL,
+  `raterUsername` char(32) DEFAULT NULL,
+  `coherenceCohesion` int(11) DEFAULT NULL,
+  `lexicalResource` int(11) DEFAULT NULL,
+  `grammar` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `cmpretest`
 --
 
@@ -266,6 +321,20 @@ CREATE TABLE `cmpretest` (
   `username` char(32) DEFAULT NULL,
   `essayContent` text DEFAULT NULL,
   `dateSubmitted` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `cmpretest_score`
+--
+
+CREATE TABLE `cmpretest_score` (
+  `pretestID` int(11) DEFAULT NULL,
+  `raterUsername` char(32) DEFAULT NULL,
+  `coherenceCohesion` int(11) DEFAULT NULL,
+  `lexicalResource` int(11) DEFAULT NULL,
+  `grammar` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 -- --------------------------------------------------------
@@ -313,6 +382,18 @@ CREATE TABLE `freenote` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `ipwhitelist`
+--
+
+CREATE TABLE `ipwhitelist` (
+  `id` int(11) NOT NULL,
+  `username` char(32) DEFAULT NULL,
+  `deviceIP` char(16) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `smartnote`
 --
 
@@ -344,6 +425,12 @@ CREATE TABLE `smartnotesection` (
 ALTER TABLE `ainote`
   ADD PRIMARY KEY (`questionID`),
   ADD KEY `noteSectionID` (`noteSectionID`);
+
+--
+-- Indexes for table `cmadminteacher`
+--
+ALTER TABLE `cmadminteacher`
+  ADD PRIMARY KEY (`username`);
 
 --
 -- Indexes for table `cmalbum`
@@ -391,6 +478,13 @@ ALTER TABLE `cmessayrevision_cg1_view`
   ADD KEY `essayRevisionID` (`essayRevisionID`);
 
 --
+-- Indexes for table `cmessayrevision_score`
+--
+ALTER TABLE `cmessayrevision_score`
+  ADD KEY `essayRevisionID` (`essayRevisionID`),
+  ADD KEY `raterUsername` (`raterUsername`);
+
+--
 -- Indexes for table `cmessayrevision_version`
 --
 ALTER TABLE `cmessayrevision_version`
@@ -403,6 +497,13 @@ ALTER TABLE `cmessayrevision_version`
 ALTER TABLE `cmessayrevision_view`
   ADD KEY `username` (`username`),
   ADD KEY `essayRevisionID` (`essayRevisionID`);
+
+--
+-- Indexes for table `cmessay_score`
+--
+ALTER TABLE `cmessay_score`
+  ADD KEY `essayID` (`essayID`),
+  ADD KEY `raterUsername` (`raterUsername`);
 
 --
 -- Indexes for table `cmessay_version`
@@ -460,11 +561,25 @@ ALTER TABLE `cmposttest`
   ADD KEY `username` (`username`);
 
 --
+-- Indexes for table `cmposttest_score`
+--
+ALTER TABLE `cmposttest_score`
+  ADD KEY `posttestID` (`posttestID`),
+  ADD KEY `raterUsername` (`raterUsername`);
+
+--
 -- Indexes for table `cmpretest`
 --
 ALTER TABLE `cmpretest`
   ADD PRIMARY KEY (`pretestID`),
   ADD KEY `username` (`username`);
+
+--
+-- Indexes for table `cmpretest_score`
+--
+ALTER TABLE `cmpretest_score`
+  ADD KEY `pretestID` (`pretestID`),
+  ADD KEY `raterUsername` (`raterUsername`);
 
 --
 -- Indexes for table `cmuser`
@@ -484,6 +599,13 @@ ALTER TABLE `essayrevision_cg`
 --
 ALTER TABLE `freenote`
   ADD KEY `noteSectionID` (`noteSectionID`);
+
+--
+-- Indexes for table `ipwhitelist`
+--
+ALTER TABLE `ipwhitelist`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `username` (`username`);
 
 --
 -- Indexes for table `smartnote`
@@ -588,6 +710,12 @@ ALTER TABLE `essayrevision_cg`
   MODIFY `essayRevisionID` int(11) NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `ipwhitelist`
+--
+ALTER TABLE `ipwhitelist`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `smartnote`
 --
 ALTER TABLE `smartnote`
@@ -644,6 +772,13 @@ ALTER TABLE `cmessayrevision_cg1_view`
   ADD CONSTRAINT `cmessayrevision_cg1_view_ibfk_2` FOREIGN KEY (`essayRevisionID`) REFERENCES `cmessayrevision_cg1` (`essayRevisionID`);
 
 --
+-- Constraints for table `cmessayrevision_score`
+--
+ALTER TABLE `cmessayrevision_score`
+  ADD CONSTRAINT `cmessayrevision_score_ibfk_1` FOREIGN KEY (`essayRevisionID`) REFERENCES `cmessayrevision` (`essayRevisionID`),
+  ADD CONSTRAINT `cmessayrevision_score_ibfk_2` FOREIGN KEY (`raterUsername`) REFERENCES `cmadminteacher` (`username`);
+
+--
 -- Constraints for table `cmessayrevision_version`
 --
 ALTER TABLE `cmessayrevision_version`
@@ -656,6 +791,13 @@ ALTER TABLE `cmessayrevision_version`
 ALTER TABLE `cmessayrevision_view`
   ADD CONSTRAINT `cmessayrevision_view_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`),
   ADD CONSTRAINT `cmessayrevision_view_ibfk_2` FOREIGN KEY (`essayRevisionID`) REFERENCES `cmessayrevision` (`essayRevisionID`);
+
+--
+-- Constraints for table `cmessay_score`
+--
+ALTER TABLE `cmessay_score`
+  ADD CONSTRAINT `cmessay_score_ibfk_1` FOREIGN KEY (`essayID`) REFERENCES `cmessay` (`essayID`),
+  ADD CONSTRAINT `cmessay_score_ibfk_2` FOREIGN KEY (`raterUsername`) REFERENCES `cmadminteacher` (`username`);
 
 --
 -- Constraints for table `cmessay_version`
@@ -706,16 +848,36 @@ ALTER TABLE `cmposttest`
   ADD CONSTRAINT `cmposttest_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`);
 
 --
+-- Constraints for table `cmposttest_score`
+--
+ALTER TABLE `cmposttest_score`
+  ADD CONSTRAINT `cmposttest_score_ibfk_1` FOREIGN KEY (`posttestID`) REFERENCES `cmposttest` (`posttestID`),
+  ADD CONSTRAINT `cmposttest_score_ibfk_2` FOREIGN KEY (`raterUsername`) REFERENCES `cmadminteacher` (`username`);
+
+--
 -- Constraints for table `cmpretest`
 --
 ALTER TABLE `cmpretest`
   ADD CONSTRAINT `cmpretest_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`);
 
 --
+-- Constraints for table `cmpretest_score`
+--
+ALTER TABLE `cmpretest_score`
+  ADD CONSTRAINT `cmpretest_score_ibfk_1` FOREIGN KEY (`pretestID`) REFERENCES `cmpretest` (`pretestID`),
+  ADD CONSTRAINT `cmpretest_score_ibfk_2` FOREIGN KEY (`raterUsername`) REFERENCES `cmadminteacher` (`username`);
+
+--
 -- Constraints for table `essayrevision_cg`
 --
 ALTER TABLE `essayrevision_cg`
   ADD CONSTRAINT `essayrevision_cg_ibfk_1` FOREIGN KEY (`draftEssayID`) REFERENCES `cmessay` (`essayID`);
+
+--
+-- Constraints for table `ipwhitelist`
+--
+ALTER TABLE `ipwhitelist`
+  ADD CONSTRAINT `ipwhitelist_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmadminteacher` (`username`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
