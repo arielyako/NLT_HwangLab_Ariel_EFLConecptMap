@@ -13,6 +13,9 @@ import jsons
 
 rootFolder=configFile.fileStorageConfig["rootFolder"]
 
+def _updateStatus(cur,albumID,minPhotos=configFile.experimentalConfig['minPhoto']): #TODO: this function need to be changed to accomodate status change on upload and delete
+    cur.execute(f"update cmalbum set status=CASE WHEN(SELECT COUNT(albumID) FROM cmphoto where cmphoto.albumID=%s)>={minPhotos} THEN 'good' ELSE 'working' END where albumID=%s",(albumID,albumID,))
+
 class cmAlbumClass:
     def __init__(self,**kwargs):
         if "albumID" in kwargs and kwargs["albumID"] is not None:
@@ -28,6 +31,7 @@ class cmAlbumClass:
         self.minPhotos=configFile.experimentalConfig['minPhoto']
         self.status=None
         self.coverPhoto=configFile.visualConfig['imagePlaceholder']
+        self.locked=False
 
         if torch.cuda.is_available():
             self.device="cuda"
@@ -98,6 +102,7 @@ class cmAlbumClass:
             #fill object properties
             self.albumName=album['albumName']
             self.status=album['status']
+            self.locked=album['locked']
 
             #create photo objects from this
             self.photos={}
@@ -106,7 +111,6 @@ class cmAlbumClass:
                 if photo['cover']=="True":
                     self.coverPhoto="/cmphotos/"+photo['photoDirectory']
             
-            self._updateStatus() #this is not good, and should be moved
 
             return jsonify(jsons.dump(self))
 
@@ -193,6 +197,7 @@ class cmAlbumClass:
             cur.execute(f"select photoID,photoDescription_byStudent,photoDescription_byModel,photoDirectory,cover from cmphoto where photoID=LAST_INSERT_ID()")
             newPhoto = cur.fetchall()
             newPhotoContainer=fetchToDict(cur,newPhoto,outputMany=False)
+            _updateStatus(cur,self.albumID,self.minPhotos)
             current_app.config['database'].connection.commit()
             cur.close()
             newPhoto=newPhotoContainer
@@ -201,22 +206,13 @@ class cmAlbumClass:
         except Exception as e:
             return errorHandler(e)
         
-    def _updateStatus(self): #TODO: this function need to be changed to accomodate status change on upload and delete
-        try:
-            if len(self.photos.values())>=self.minPhotos:
-                newStatus="good"
-            else:
-                newStatus="working"
-            if self.status!=newStatus:
-                self.status=newStatus
-                #update mysql
-                cur=current_app.config['database'].connection.cursor()
-                cur.execute(f"update cmalbum set status=%s where albumID=%s",(self.status,self.albumID,))
-                current_app.config['database'].connection.commit()
-                cur.close()
-                return Response(status=204)
-        except Exception as e:
-            return errorHandler(e)
+    def _lockCheck(self):
+        cur=current_app.config['database'].connection.cursor()
+        cur.execute(f"update cmalbum set locked=CASE WHEN(SELECT COUNT(essayID) FROM cmessay where cmessay.albumID=%s and cmessay.essayStatus in ('finalized','mapped'))>0 THEN 1 ELSE 0 END where albumID=%s",(self.albumID,self.albumID,))
+        current_app.config['database'].connection.commit()
+        cur.close()
+
+
 
     def _unloadModel(self):
         self.processor=None
@@ -274,7 +270,10 @@ class cmPhotoClass:
         #delete in mysql first
         try:
             cur=current_app.config['database'].connection.cursor()
+            cur.execute(f"select albumID from cmphoto where photoID=%s",(self.photoID,))
+            albumID=cur.fetchone()[0]
             cur.execute(f"delete from cmphoto where photoID=%s",(self.photoID,))
+            _updateStatus(cur,albumID)
             current_app.config['database'].connection.commit()
             cur.close()
 
@@ -284,6 +283,7 @@ class cmPhotoClass:
             #update the photo objects
             # self.photos.pop(photoID,None)
             # self._updateStatus()
+            
 
             return Response(status=204)
         except Exception as e:

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 20, 2024 at 03:08 PM
+-- Generation Time: Aug 21, 2024 at 02:50 PM
 -- Server version: 10.4.27-MariaDB
 -- PHP Version: 8.2.0
 
@@ -59,7 +59,8 @@ CREATE TABLE `cmalbum` (
   `username` char(32) CHARACTER SET latin1 COLLATE latin1_swedish_ci DEFAULT NULL,
   `albumName` text CHARACTER SET latin1 COLLATE latin1_swedish_ci DEFAULT 'my album',
   `dateCreated` timestamp NOT NULL DEFAULT current_timestamp(),
-  `status` char(32) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'working'
+  `status` char(32) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'working',
+  `locked` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 -- --------------------------------------------------------
@@ -246,19 +247,6 @@ CREATE TABLE `cmexpertinfo` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `cmguidedinteraction`
---
-
-CREATE TABLE `cmguidedinteraction` (
-  `guidedInteractionID` int(11) NOT NULL,
-  `essayID` int(11) DEFAULT NULL,
-  `question` text DEFAULT NULL,
-  `answer` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `cmmain`
 --
 
@@ -394,6 +382,19 @@ CREATE TABLE `ipwhitelist` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `nodeclickhistory`
+--
+
+CREATE TABLE `nodeclickhistory` (
+  `username` char(32) DEFAULT NULL,
+  `expertMapID` int(11) DEFAULT NULL,
+  `nodeID` varchar(255) DEFAULT NULL,
+  `clickTimeStamp` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `smartnote`
 --
 
@@ -524,6 +525,7 @@ ALTER TABLE `cmexpert`
 --
 ALTER TABLE `cmexpertessay`
   ADD PRIMARY KEY (`expertEssayID`),
+  ADD UNIQUE KEY `essayID_2` (`essayID`),
   ADD KEY `essayID` (`essayID`);
 
 --
@@ -531,13 +533,6 @@ ALTER TABLE `cmexpertessay`
 --
 ALTER TABLE `cmexpertinfo`
   ADD KEY `mapID` (`mapID`);
-
---
--- Indexes for table `cmguidedinteraction`
---
-ALTER TABLE `cmguidedinteraction`
-  ADD PRIMARY KEY (`guidedInteractionID`),
-  ADD KEY `essayID` (`essayID`);
 
 --
 -- Indexes for table `cmmain`
@@ -608,6 +603,13 @@ ALTER TABLE `ipwhitelist`
   ADD KEY `username` (`username`);
 
 --
+-- Indexes for table `nodeclickhistory`
+--
+ALTER TABLE `nodeclickhistory`
+  ADD KEY `username` (`username`),
+  ADD KEY `expertMapID` (`expertMapID`);
+
+--
 -- Indexes for table `smartnote`
 --
 ALTER TABLE `smartnote`
@@ -672,12 +674,6 @@ ALTER TABLE `cmexpert`
 --
 ALTER TABLE `cmexpertessay`
   MODIFY `expertEssayID` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `cmguidedinteraction`
---
-ALTER TABLE `cmguidedinteraction`
-  MODIFY `guidedInteractionID` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `cmmain`
@@ -824,12 +820,6 @@ ALTER TABLE `cmexpertinfo`
   ADD CONSTRAINT `cmexpertinfo_ibfk_1` FOREIGN KEY (`mapID`) REFERENCES `cmexpert` (`mapID`);
 
 --
--- Constraints for table `cmguidedinteraction`
---
-ALTER TABLE `cmguidedinteraction`
-  ADD CONSTRAINT `cmguidedinteraction_ibfk_1` FOREIGN KEY (`essayID`) REFERENCES `cmessay` (`essayID`);
-
---
 -- Constraints for table `cmmain`
 --
 ALTER TABLE `cmmain`
@@ -878,6 +868,13 @@ ALTER TABLE `essayrevision_cg`
 --
 ALTER TABLE `ipwhitelist`
   ADD CONSTRAINT `ipwhitelist_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmadminteacher` (`username`);
+
+--
+-- Constraints for table `nodeclickhistory`
+--
+ALTER TABLE `nodeclickhistory`
+  ADD CONSTRAINT `nodeclickhistory_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`),
+  ADD CONSTRAINT `nodeclickhistory_ibfk_2` FOREIGN KEY (`expertMapID`) REFERENCES `cmexpert` (`mapID`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

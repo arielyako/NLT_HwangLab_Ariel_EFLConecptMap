@@ -1,4 +1,4 @@
-function treeGraphing(container,dataSource,expert=true){
+function treeGraphing(container,dataSource,expert=true,mapID=null){
     function countLeaves(node) {
         if (!node.children) {
             return 1;
@@ -158,7 +158,6 @@ svg.attr("transform", d3.event.transform)
         });
 
         var newHeight = height+countLeaves(root)*30;
-        console.log(newHeight)
 
         treemap = d3.tree().size([newHeight, width]);
 
@@ -323,21 +322,20 @@ svg.attr("transform", d3.event.transform)
                         }
                     });
                 }
-                clickListener(nodeInfo,expert); //replace with function later
+                clickListener(nodeInfo,expert,mapID); //replace with function later
             }
             else {
-                clickListener(nodeInfo,expert);
+                clickListener(nodeInfo,expert,mapID);
             }
         
             update(d);
         }
         
 
-        function clickListener(nodeInfo,expert){
+        function clickListener(nodeInfo,expert,mapID){
             let nodeID=nodeInfo["nodeID"];
             let nodeName=nodeInfo["nodeName"];
 
-            console.log(nodeID);
             let loadingPlaceholder=`
                 <p class="placeholder-glow"><span class="placeholder col-6 placeholder-lg"></span></p>
                 <p class="placeholder-glow"><span class="placeholder col-5"></span> <span class="placeholder col-5"></span> <span class="placeholder col-6"></span> <span class="placeholder col-3"></span></p>
@@ -351,7 +349,7 @@ svg.attr("transform", d3.event.transform)
                 $.ajax({
                     url:"/ConceptMapInteractionAI/getMapInfo",
                     type:"POST",
-                    data:{"nodeID":nodeID},
+                    data:{"mapID":mapID,"nodeID":nodeID},
                     success: function(response){
                         // var nodeName=response["nodeName"];
                         var nodeInfo=response["nodeInfo"];

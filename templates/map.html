@@ -148,86 +148,21 @@
     {% include "footer.html" %}
 
     <script>
-        
-        // console.log(testData)
-        // treeGraphing("#mapContainer", testData)
-        // treeGraphing("#mapContainer2", testData)
-
-       
-
-        
-
-        
-        async function sequentialRun() {
-    try {
-        // Simulate a longer running time for Function 1
-        const response1 = await new Promise(resolve => resolve(loadExpertEssay()));
-        console.log('Function 1 success:', response1);
-
-        // Run Function 2 and Function 3 simultaneously with different timeouts
-        const response2 = await new Promise(resolve => resolve(loadExpertConceptMap()));
-        console.log('Function 2 success:', response2);
-
-        const response3 = await new Promise(resolve => resolve(loadNote()));
-        console.log('Function 3 success:', response3);  
-    } catch (error) {
-        console.error('An operation failed:', error);
-    }
-}
-
-
-
-        
 
         window.onload=function(){
 
-            // loadGuidedInteraction();
-            // newGuidedInteraction();
             loadEssay();
-            loadConceptMap();
-
-            // loadExpertConceptMap();
-            // loadNote(); //this has a problem
-
-            // sequentialRun();
+            const conceptMapLoaded=loadConceptMap();
+            let expertConceptMapLoaded;
             
             loadExpertEssay().done(function(){
-                loadExpertConceptMap();
+                expertConceptMapLoaded=loadExpertConceptMap()
+            });
+
+            Promise.all([conceptMapLoaded, expertConceptMapLoaded]).then(function(){
                 loadNote();
-            })
+            });
             
-            
-
-            // Check if the browser supports Web Workers
-        //     if (window.Worker) {
-        //         const workerCode = `
-        //             self.onmessage = function(e) {
-        //                 // Import the scripts
-        //                 self.importScripts(e.data.script1);
-
-        //                 // Call your functions
-        //                 loadGuidedInteraction();
-        //                 newGuidedInteraction();
-        //                 loadConceptMap();
-        //                 loadExpertConceptMap();
-        //             };
-        //         `;
-
-        //         const blob = new Blob([workerCode], { type: 'text/javascript' });
-        //         const worker = new Worker(URL.createObjectURL(blob));
-        //         const jsurl='/static/javascripts/guidedInteraction.js'
-
-        //         worker.postMessage({
-        //             script1: jsurl,
-
-        //         });
-
-        //         worker.onmessage = function(e) {
-        //             console.log('Message received from worker', e.data);
-        //         };
-        //     } else {
-        //         console.log('Your browser doesn\'t support web workers.');
-        //     }
         }
     </script>
 

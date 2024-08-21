@@ -238,9 +238,11 @@ def loadToWrite2():
 def loadEssayData():
     if request.method=="GET":
         cmEssay=cmEssayClass()
+        return cmEssay._load(True)
     elif request.method=="POST":
         cmEssay=cmEssayClass(essayID=request.form.get("essayID"))
-    return cmEssay._load()
+        return cmEssay._load()
+    
 
 @studentApp.route('/writingActivity1/new',methods=["GET","POST"])
 def createNewEssay():
@@ -371,9 +373,12 @@ def loadExpertEssay():
 @studentApp.route("/ConceptMapInteractionAI/getMapInfo",methods=["POST"])
 def getMapInfo():
     selectedID=request.form.get('nodeID')
+    selectedMapID=request.form.get('mapID')
     node=nodeClass(selectedID)
-    nodeName,nodeInfo=node._loadInfo()
-    return jsonify({"nodeName":nodeName,"nodeInfo":nodeInfo})
+    return node._loadInfo(session["username"],selectedMapID)
+    # print(selectedID,selectedMapID)
+    # nodeInfo="sample"
+    # return jsonify({"nodeInfo":nodeInfo})
 
 @studentApp.route("/ConceptMapInteractionAI/loadNote",methods=["GET"])
 def loadNote():

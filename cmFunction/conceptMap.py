@@ -131,10 +131,8 @@ class conceptMapClass:
     
 
 class expertConceptMapClass:
-    def __init__(self,node=None):
+    def __init__(self):
         self.mapID=None
-        self.node=None
-        
         self.expertEssay=cmExpertEssayClass(essayID=session["activeEssay_AIInteraction"])
     
     def generateMap(self):
@@ -188,6 +186,9 @@ make sure the JSON properties is enclosed in double quotes"""
         mapData=addIDs(mapData,prefix="e")
         mapData=giveColors(mapData)
         return mapData
+    
+    def generateNodeInfo(self):
+        pass
 
     def _new_load(self):
         #query the database
@@ -205,6 +206,7 @@ make sure the JSON properties is enclosed in double quotes"""
             #generate if not found in database
             if expertConceptMap is None:
                 self.mapData=self.generateMap()
+                self.generateNodeInfo()
                 # save to database
                 cur.execute(f"insert into cmexpert (expertEssayID,mapData) values(%s,%s);",(self.expertEssay.expertEssayID,json.dumps(self.mapData),))
                 cur.execute("SELECT LAST_INSERT_ID()") #use SELECT_LAST_ID() to get the new ID
@@ -218,7 +220,7 @@ make sure the JSON properties is enclosed in double quotes"""
             
             cur.close()
             
-            return jsonify({'expertConceptMap':json.dumps(self.mapData)})
+            return jsonify({'expertConceptMap':json.dumps(self.mapData),'expertConceptMapID':self.mapID})
         except Exception as e:
             return errorHandler(e)
 
@@ -227,23 +229,25 @@ class nodeClass:
     def __init__(self,nodeID):
         self.nodeID=nodeID
 
-    def _loadInfo(self):
-        #query the database
+    def _loadInfo(self,username,expertMapID):
         try:
             cur=current_app.config["database"].connection.cursor()
-            cur.execute(f"select nodeName,nodeInfo from cmexpertinfo where mapID=(select mapID from cmexpert where expertEssayID=(select expertEssayID from cmexpertessay where essayID=%s)) and nodeID=%s",(session["activeEssay_AIInteraction"],self.nodeID,))
+            #TODO: record the node click
+            cur.execute(f"insert into nodeclickhistory (username,expertMapID,nodeID) values(%s,%s,%s)",(username,expertMapID,self.nodeID,))
+            #get the node info
+            cur.execute(f"select nodeInfo from cmexpertinfo where mapID=%s and nodeID=%s",(expertMapID,self.nodeID,))
             current_app.config["database"].connection.commit()
-            nodeInfo=cur.fetchall()
-            nodeInfoContainer=fetchToDict(cur,nodeInfo,outputMany=False)
+            nodeInfo=cur.fetchone()
             cur.close()
-            nodeInfo=nodeInfoContainer
+
+            if nodeInfo:
+                nodeInfo=nodeInfo[0]
+            else:
+                nodeInfo="node suggestion not found"
+            return jsonify({"nodeInfo":nodeInfo})
+        
         except OperationalError as e:
             print("error: "+str(e))
             print(e)
-
-        if nodeInfo:
-            return nodeInfo["nodeName"],nodeInfo["nodeInfo"]
-        else:
-            print("generate first")
             
         

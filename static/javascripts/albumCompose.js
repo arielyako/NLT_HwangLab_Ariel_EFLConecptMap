@@ -1,6 +1,7 @@
 var workedPhotos={};
 var additionalUploaders=[];
 var workedPhotosCoverRadio={};
+var locked=false;
 
 function smoothSwap(toBeShown,toBeHidden,duration="200"){
     toBeShown.style.display="flex";
@@ -303,6 +304,7 @@ function createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byM
     colDiv5.className = "col-md-6 col-12 p-1";
     deleteButton.className = "btn btn-light bg-body-tertiary rounded-pill w-100 text-danger";
     deleteButton.innerHTML = `<i class="bi bi-trash-fill icon-name-swap-ic"></i> <span class="icon-name-swap-nm d-md-none">delete</span>`;
+    deleteButton.disabled=locked;
 
     // Append elements
     colDiv1.appendChild(editDescriptionButton);
@@ -413,9 +415,11 @@ function createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byM
         editDescriptionButton.classList.remove("btn-warning");
     });
 
-    deleteButton.addEventListener("click",function(){
-        deletePhoto(photoID,buttons,input,newDiv);
-    });
+    if(!locked){
+        deleteButton.addEventListener("click",function(){
+            deletePhoto(photoID,buttons,input,newDiv);
+        });
+    }
 
     // Append the new div to the body (or any other container)
     return newDiv;
@@ -523,7 +527,7 @@ function createUploader(divID=null){
 
 function createMobileUploader(){
     var mobileUploadButton=document.createElement("button");
-    mobileUploadButton.classList="position-fixed bottom-0 start-50 btn btn-primary d-md-none shadow";
+    mobileUploadButton.classList="position-fixed bottom-0 start-50 btn btn-primary d-md-none shadow translate-middle mb-3";
     mobileUploadButton.innerHTML=`upload`
     mobileUploadButton.setAttribute("data-bs-toggle","modal");
     mobileUploadButton.setAttribute("data-bs-target","#photoUploadWindow");
@@ -542,6 +546,8 @@ function displayPhoto(container,albumNameContainer){
                 albumNameContainer.innerHTML="";
                 albumNameContainer.contentEditable="plaintext-only";
                 albumNameContainer.innerText=response["albumName"];
+
+                locked=response.locked;
     
                 setTimeout(() => {
                     photoViewingWindowBody.innerHTML="";
@@ -558,10 +564,11 @@ function displayPhoto(container,albumNameContainer){
                         workedPhotos[photoID]=photoCard;
                         photoViewingWindowBody.appendChild(photoCard);
                     }
-
-                    var mandatoryUploader=createUploader("mandatoryUploader");
-                    createMobileUploader();
-                    photoViewingWindowBody.appendChild(mandatoryUploader);
+                    if(!locked){
+                        var mandatoryUploader=createUploader("mandatoryUploader");
+                        createMobileUploader();
+                        photoViewingWindowBody.appendChild(mandatoryUploader);
+                    }
     
                     photoViewingWindowBody.style.opacity=1;
     
