@@ -1,3 +1,0 @@
-import configFile
-
-print(configFile)

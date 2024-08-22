@@ -3,7 +3,7 @@ from flask import Response,current_app,session,jsonify
 import warnings
 warnings.filterwarnings('ignore')
 import json
-from cmFunction.commonFunction import fetchToDict, errorHandler
+from cmFunction.commonFunction import fetchToDict, errorHandler, remove_keys_from_dict
 from MySQLdb._exceptions import OperationalError
 from cmFunction.expertEssay import cmExpertEssayClass
 from cmFunction.essay import cmEssayClass
@@ -31,9 +31,17 @@ def giveColors(json):
     return json
 
 class conceptMapClass:
-    def __init__(self):
+    def __init__(self,**kwargs):
         self.mapID=None
-        self.essay=cmEssayClass(essayID=session["activeEssay_AIInteraction"])
+
+        if "essayID" in kwargs:
+            essayID=kwargs["essayID"]
+        elif "activeEssay_AIInteraction" in session:
+            essayID=session["activeEssay_AIInteraction"]
+        else:
+            essayID=None
+
+        self.essay=cmEssayClass(essayID=essayID)
         
     def generateMap(self):
         self.essay._load()
@@ -131,9 +139,9 @@ class conceptMapClass:
     
 
 class expertConceptMapClass:
-    def __init__(self):
+    def __init__(self,**kwargs):
         self.mapID=None
-        self.expertEssay=cmExpertEssayClass(essayID=session["activeEssay_AIInteraction"])
+        self.expertEssay=cmExpertEssayClass()
     
     def generateMap(self):
         #generate the first node
@@ -188,7 +196,82 @@ make sure the JSON properties is enclosed in double quotes"""
         return mapData
     
     def generateNodeInfo(self):
-        pass
+        #extract nodes and convert it into list linearly
+        def nodeListExtract(node):
+            allNodeInfo=[]
+            def nodeListExtractRecursor(node,depth=0):
+                if depth>1:
+                    nodeInfo={"id":node["id"],"name":node["name"],"suggestion":""}
+                    allNodeInfo.append(nodeInfo)
+                if "children" in node:
+                    depth=depth+1
+                    for child in node["children"]:
+                        nodeListExtractRecursor(child,depth)
+                    depth=depth-1
+
+            nodeListExtractRecursor(node)
+            return allNodeInfo
+        
+        json_format=nodeListExtract(self.mapData)
+        studentEssay=self.expertEssay.referenceEssay.essayContent
+        expertConceptMapInput=remove_keys_from_dict(self.mapData, ["color"])
+        expertConceptMapInput=json.dumps(expertConceptMapInput)
+
+        nodeInfoGenerationPrompt=f"""given this student's essay: {studentEssay}
+please make suggestion to improve the student's essay based on each concept in this concept map written in json: {expertConceptMapInput}
+concept is the node name of that json.
+The suggestion may include:
+1) how to explain that concept in the student's essay
+2) conjunction with other concept
+the output should comply with this format: {json_format}"""
+        
+        client = OpenAI(
+            base_url = configFile.LLMConfig["baseURL"],
+            api_key = configFile.LLMConfig["APIKey"]
+        )
+        
+        response = client.chat.completions.create(
+            model=configFile.LLMConfig["model"],
+            messages=[
+            {"role": "system", "content": "You are a professional english teacher in South East Asian teaching how to write simple essay."},
+            {"role": "user", "content": nodeInfoGenerationPrompt},
+            ],
+            temperature=0.21,
+            top_p=1,
+            max_tokens=1024,
+            stream=True
+        )
+
+        output=""
+        for chunk in response:
+            if chunk.choices[0].delta.content is not None:
+                output+=chunk.choices[0].delta.content
+
+        # Find the start and end of the JSON string
+        start = output.find('[')
+        end = output.rfind(']') + 1
+        #low level nodes data
+        json_string = output[start:end]
+        nodeInformation=json.loads(json_string)
+
+        #get the section's node ID
+
+
+
+        sections=[{"nodeID":sectionNode["id"],"name":subtitle,"suggestion":info} for subtitle,info,sectionNode in zip(self.expertEssay.subtitles,self.expertEssay.info,self.mapData["children"])]
+
+        values=[]
+        values.append((self.mapData["id"],self.mapData["name"],"this is your essay title"))
+        for section in sections:
+            values.append((section["nodeID"],section["name"],section["suggestion"]))
+        for nodeInfo in nodeInformation:
+            values.append((nodeInfo["nodeID"],nodeInfo["name"],nodeInfo["suggestion"]))
+
+
+        cur=current_app.config["database"].connection.cursor()
+        cur.executemany(f"insert into cmexpertinfo (mapID,nodeID,nodeName,nodeInfo) values (%s,%s,%s,%s)",(values))
+        current_app.config["database"].connection.commit()
+        cur.close()
 
     def _new_load(self):
         #query the database
@@ -243,7 +326,17 @@ class nodeClass:
             if nodeInfo:
                 nodeInfo=nodeInfo[0]
             else:
-                nodeInfo="node suggestion not found"
+                
+
+                #check if only 1 missing or missing all
+                cur.execute(f"select count(nodeID) from cmexpertinfo where mapID=%s",(expertMapID,))
+                nodeCount=cur.fetchone()[0]
+                if nodeCount==0:
+                    #TODO: send a response to front end to send another response to backend to generate node info again
+                    pass
+                else:
+                    nodeInfo="node suggestion missing"
+            
             return jsonify({"nodeInfo":nodeInfo})
         
         except OperationalError as e:

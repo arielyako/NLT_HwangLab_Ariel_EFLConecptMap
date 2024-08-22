@@ -22,7 +22,8 @@ adminApp = Blueprint('adminApp', __name__)
 
 @adminApp.before_request
 def checkAuth():
-    if ("userType" not in session or session["usertype"] not in ["superAdmin"]) and request.remote_addr not in getIPWhitelist():
+    apiKey=""
+    if (("userType" not in session or session["usertype"] not in ["superAdmin"]) and request.remote_addr not in getIPWhitelist()) or apiKey:
         if "logged_in" in session and "userType" in session:
             abort(403)
         else:
@@ -33,7 +34,7 @@ def checkLogin():
     if "admin_logged_in" not in session and session.get("admin_logged_in")!=False and request.endpoint!="adminApp.login":
         return redirect(url_for("adminApp.login"))
 
-@adminApp.route("/")
+@adminApp.route("/createUser")
 def home():
     return "hello"
 

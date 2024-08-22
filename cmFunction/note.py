@@ -4,10 +4,11 @@ import warnings
 warnings.filterwarnings('ignore')
 from langchain.prompts import ChatPromptTemplate,PromptTemplate
 from langchain.chains import LLMChain, SequentialChain
-import datetime
-from cmFunction.essay import cmEssayClass
+
 from cmFunction.expertEssay import cmExpertEssayClass
-from cmFunction.commonFunction import fetchToDict, errorHandler
+from cmFunction.conceptMap import conceptMapClass,expertConceptMapClass
+
+from cmFunction.commonFunction import fetchToDict, errorHandler, remove_keys_from_dict
 from MySQLdb._exceptions import OperationalError
 import json
 from openai import OpenAI
@@ -107,7 +108,6 @@ class noteClass:
         #specify the json format
         json_format=[{"id":list(section.keys())[0],"subtitle":list(section.values())[0],"question":[]} for section in self.sectionIDs]
         json_format=json.dumps(json_format)
-        json_format
         
         #prompt
         prompt=f"""
@@ -156,6 +156,76 @@ class noteClass:
         cur.close()
 
 
+    def generateQuestions_ConceptMap(self):
+        studentConceptMap=conceptMapClass()
+        studentConceptMap._new_load()
+        expertConceptMap=expertConceptMapClass()
+        expertConceptMap._new_load()
+        
+        studentConceptMap=remove_keys_from_dict(studentConceptMap, ["id","color"])
+        expertConceptMap=remove_keys_from_dict(expertConceptMap, ["id","color"])
+
+        studentConceptMapInput=json.dumps(studentConceptMap)
+        expertConceptMapInput=json.dumps(expertConceptMap)
+
+        json_format=[{"id":list(section.keys())[0],"subtitle":list(section.values())[0],"question":[]} for section in self.sectionIDs]
+        json_format=json.dumps(json_format)
+
+        prompt=f"""
+We are going to use concept map to inspire essay writing.
+The student has this concept map written in json: {studentConceptMapInput}
+We also have teacher generated concept map written in json: {expertConceptMapInput}
+each node's name is a concept.
+The students need to improve their essay by:
+1) including some concepts from teacher concept map that was not present in student concept map.
+2) reuse concept from student concept map in the proper subtitle.
+3) detail certain concept in the subtitle by using other concept.
+
+We are going to make the suggestion in form of question for each subtitle.
+You need to follow this json format to give feedback:
+{json_format}`Each subtitle should contain 3 feedback."""
+        
+        client = OpenAI(
+            base_url = configFile.LLMConfig["baseURL"],
+            api_key = configFile.LLMConfig["APIKey"]
+        )
+        
+        response = client.chat.completions.create(
+            model=configFile.LLMConfig["model"],
+            messages=[
+            {"role": "system", "content": "You are a professional english teacher in South East Asian teaching how to write simple essay."},
+            {"role": "user", "content": prompt},
+            ],
+            temperature=0.21,
+            top_p=1,
+            max_tokens=1024,
+            stream=True
+        )
+
+        output=""
+        for chunk in response:
+            if chunk.choices[0].delta.content is not None:
+                output+=chunk.choices[0].delta.content
+
+        # Find the start and end of the JSON string
+        start = output.find('[')
+        end = output.rfind(']') + 1
+
+        # Extract the JSON string
+        json_string = output[start:end]
+        questions=json.loads(json_string)
+        
+        #insert to database
+        values=[]
+        for question in questions:
+            for questionString in question["question"]:
+                values.append((question["id"],questionString))
+
+
+        cur=current_app.config["database"].connection.cursor()
+        cur.executemany(f"insert into ainote (noteSectionID,question) values (%s,%s)",(values))
+        current_app.config["database"].connection.commit()
+        cur.close()
 
 
     def _new_load(self): #insert note content
@@ -190,7 +260,7 @@ class noteClass:
             #attempt to load ai notes
             AINotes=self.getAINotes()
             if len(AINotes)==0 or AINotes is None:
-                self.generateQuestions()
+                self.generateQuestions_ConceptMap()
                 AINotes=self.getAINotes()
 
             #attempt to load free notes

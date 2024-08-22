@@ -43,6 +43,13 @@ def imageDataHandling(photoList):
     else:
         photoList["photoDirectory"]=f"/cmphotos/{photoList['photoDirectory']}"
 
+def remove_keys_from_dict(d, keys):
+    if isinstance(d, dict):
+        return {k: remove_keys_from_dict(v, keys) for k, v in d.items() if k not in keys}
+    elif isinstance(d, list):
+        return [remove_keys_from_dict(x, keys) for x in d]
+    else:
+        return d
 
 def errorHandler(error):
     directory=os.path.join(configFile.fileStorageConfig["rootFolder"], configFile.fileStorageConfig["logFiles"], "error.log")
