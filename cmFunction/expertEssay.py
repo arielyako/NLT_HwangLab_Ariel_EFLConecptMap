@@ -45,14 +45,14 @@ class cmExpertEssayClass:
                 pictureContext.append(photo.photoDescription_byModel)
 
         pictureContext=json.dumps(pictureContext)
-        jsonFormat=[{"subtitle":"introduction","explanation":"","paragraphContent":""},{"subtitle":"","explanation":"","paragraphContent":""},{"subtitle":"conclusion","explanation":"","paragraphContent":""}]
-        jsonFormat=json.dumps(jsonFormat)
+        jsonFormat="""[{"subtitle":"introduction","explanation":"your explanation","paragraphContent":"your paragraph content"},{"subtitle":"your subtitles","explanation":"your explanation","paragraphContent":"your paragraph content"},...,{"subtitle":"conclusion","explanation":"your explanation","paragraphContent":"your paragraph content"}]"""
+        # jsonFormat=json.dumps(jsonFormat)
                 
         prompt=f"""let's make an good essay for the example to EFL learners who are about to learn how to write an essay.
 The learner wants to make 400 words essay titled {essayTopic}.
 There are few context that should be followed not in ordered list: {pictureContext}
 please create the essay with this JSON format: {jsonFormat}
-note that the essay should consist at least 5 paragraphs. You need to think the content between introduction and conclusion."""
+note that the essay should consist at least 5 paragraphs. You need to think the content between introduction and conclusion. Please arrange the context in an order to make the essay look professional. You are allowed to combine some context into a paragraph if there are too many contexts."""
         
         client = OpenAI(
         base_url = configFile.LLMConfig["baseURL"],
@@ -79,6 +79,7 @@ note that the essay should consist at least 5 paragraphs. You need to think the 
 
         # Extract the JSON string
         json_string = output[start:end]
+        print(json_string)
         expertEssayStructure=json.loads(json_string)
 
         subtitles=[expertEssayComponent["subtitle"] for expertEssayComponent in expertEssayStructure]

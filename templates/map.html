@@ -149,21 +149,21 @@
 
     <script>
 
-        window.onload=function(){
-
+        window.onload = function() {
             loadEssay();
-            const conceptMapLoaded=loadConceptMap();
-            let expertConceptMapLoaded;
+            const conceptMapLoaded = loadConceptMap();
             
-            loadExpertEssay().done(function(){
-                expertConceptMapLoaded=loadExpertConceptMap()
+            loadExpertEssay().done(function() {
+                const expertConceptMapLoaded = loadExpertConceptMap();
+                
+                Promise.all([conceptMapLoaded, expertConceptMapLoaded]).then(function() {
+                    loadNote();
+                }).catch(function(error) {
+                    failNote("process failed");
+                });
             });
+        };
 
-            Promise.all([conceptMapLoaded, expertConceptMapLoaded]).then(function(){
-                loadNote();
-            });
-            
-        }
     </script>
 
 

@@ -74,7 +74,7 @@ class conceptMapClass:
         completion = client.chat.completions.create(
         model=configFile.LLMConfig["model"],
         messages=[{"role":"user","content":prompt}],
-        temperature=0.00,
+        temperature=0.5,
         top_p=1,
         max_tokens=1024,
         stream=True,
@@ -85,8 +85,6 @@ class conceptMapClass:
         for chunk in completion:
             if chunk.choices[0].delta.content is not None:
                 output+=chunk.choices[0].delta.content
-        
-        # print(output)
 
         # Find the start and end of the JSON string
         start = output.find('{')
@@ -94,7 +92,6 @@ class conceptMapClass:
 
         # Extract the JSON string
         json_string = output[start:end]
-        print(json_string)
 
         # Convert the JSON string to a Python dictionary
         mapData = json.loads(json_string)
@@ -157,8 +154,6 @@ You should break down the essay into nodes. Each nodes should represent the conc
 Continue the json by filling the children nodes. Remember to further breakdown the children you add into more and more children. The node should have children and grandchildren.
 make sure the JSON properties is enclosed in double quotes"""
 
-        # print(prompt)
-
         client = OpenAI(
         base_url = configFile.LLMConfig["baseURL"],
         api_key = configFile.LLMConfig["APIKey"]
@@ -178,8 +173,6 @@ make sure the JSON properties is enclosed in double quotes"""
         for chunk in completion:
             if chunk.choices[0].delta.content is not None:
                 output+=chunk.choices[0].delta.content
-        
-        print(output)
 
         # Find the start and end of the JSON string
         start = output.find('{')
@@ -187,7 +180,6 @@ make sure the JSON properties is enclosed in double quotes"""
 
         # Extract the JSON string
         json_string = output[start:end]
-        print(json_string)
 
         # Convert the JSON string to a Python dictionary
         mapData = json.loads(json_string)
@@ -236,9 +228,9 @@ the output should comply with this format: {json_format}"""
             {"role": "system", "content": "You are a professional english teacher in South East Asian teaching how to write simple essay."},
             {"role": "user", "content": nodeInfoGenerationPrompt},
             ],
-            temperature=0.21,
+            temperature=0.5,
             top_p=1,
-            max_tokens=1024,
+            max_tokens=3072,
             stream=True
         )
 
@@ -247,6 +239,7 @@ the output should comply with this format: {json_format}"""
             if chunk.choices[0].delta.content is not None:
                 output+=chunk.choices[0].delta.content
 
+        # print(output)
         # Find the start and end of the JSON string
         start = output.find('[')
         end = output.rfind(']') + 1
@@ -261,15 +254,14 @@ the output should comply with this format: {json_format}"""
         sections=[{"nodeID":sectionNode["id"],"name":subtitle,"suggestion":info} for subtitle,info,sectionNode in zip(self.expertEssay.subtitles,self.expertEssay.info,self.mapData["children"])]
 
         values=[]
-        values.append((self.mapData["id"],self.mapData["name"],"this is your essay title"))
+        values.append((self.mapID,self.mapData["id"],self.mapData["name"],"this is your essay title"))
         for section in sections:
-            values.append((section["nodeID"],section["name"],section["suggestion"]))
+            values.append((self.mapID,section["nodeID"],section["name"],section["suggestion"]))
         for nodeInfo in nodeInformation:
-            values.append((nodeInfo["nodeID"],nodeInfo["name"],nodeInfo["suggestion"]))
-
+            values.append((self.mapID,nodeInfo["id"],nodeInfo["name"],nodeInfo["suggestion"]))
 
         cur=current_app.config["database"].connection.cursor()
-        cur.executemany(f"insert into cmexpertinfo (mapID,nodeID,nodeName,nodeInfo) values (%s,%s,%s,%s)",(values))
+        cur.executemany(f"insert into cmexpertinfo (mapID,nodeID,nodeName,nodeInfo) values (%s,%s,%s,%s)",(values))      
         current_app.config["database"].connection.commit()
         cur.close()
 
@@ -277,10 +269,10 @@ the output should comply with this format: {json_format}"""
         #query the database
         try:
             self.expertEssay._new_load()
+            
 
             cur=current_app.config["database"].connection.cursor()
             cur.execute(f"select mapID,mapData from cmexpert where expertEssayID=%s",(self.expertEssay.expertEssayID,))
-            current_app.config["database"].connection.commit()
             expertConceptMap=cur.fetchall()
             expertConceptMapContainer=fetchToDict(cur,expertConceptMap,outputMany=False)
             
@@ -288,24 +280,25 @@ the output should comply with this format: {json_format}"""
 
             #generate if not found in database
             if expertConceptMap is None:
+                # generate map data and save it to the database
                 self.mapData=self.generateMap()
-                self.generateNodeInfo()
-                # save to database
+                
                 cur.execute(f"insert into cmexpert (expertEssayID,mapData) values(%s,%s);",(self.expertEssay.expertEssayID,json.dumps(self.mapData),))
                 cur.execute("SELECT LAST_INSERT_ID()") #use SELECT_LAST_ID() to get the new ID
                 self.mapID = cur.fetchone()[0]
-                #TODO: save info to nodeInfo
                 current_app.config["database"].connection.commit()
-                # return parsedStructure
+
+                #generate and save info to nodeInfo
+                self.generateNodeInfo()
             else:
                 self.mapID=expertConceptMap["mapID"]
                 self.mapData=json.loads(expertConceptMap["mapData"])
             
-            cur.close()
-            
             return jsonify({'expertConceptMap':json.dumps(self.mapData),'expertConceptMapID':self.mapID})
         except Exception as e:
             return errorHandler(e)
+        finally:
+            cur.close()
 
         
 class nodeClass:
@@ -316,31 +309,32 @@ class nodeClass:
         try:
             cur=current_app.config["database"].connection.cursor()
             #TODO: record the node click
-            cur.execute(f"insert into nodeclickhistory (username,expertMapID,nodeID) values(%s,%s,%s)",(username,expertMapID,self.nodeID,))
+            
             #get the node info
             cur.execute(f"select nodeInfo from cmexpertinfo where mapID=%s and nodeID=%s",(expertMapID,self.nodeID,))
             current_app.config["database"].connection.commit()
             nodeInfo=cur.fetchone()
-            cur.close()
 
             if nodeInfo:
                 nodeInfo=nodeInfo[0]
             else:
-                
-
                 #check if only 1 missing or missing all
                 cur.execute(f"select count(nodeID) from cmexpertinfo where mapID=%s",(expertMapID,))
                 nodeCount=cur.fetchone()[0]
                 if nodeCount==0:
                     #TODO: send a response to front end to send another response to backend to generate node info again
-                    pass
+                    return jsonify({"missingAll":True})
                 else:
                     nodeInfo="node suggestion missing"
+
+            cur.execute(f"insert into nodeclickhistory (username,expertMapID,nodeID) values(%s,%s,%s)",(username,expertMapID,self.nodeID,))
             
             return jsonify({"nodeInfo":nodeInfo})
         
         except OperationalError as e:
             print("error: "+str(e))
             print(e)
+        finally:
+            cur.close()
             
         

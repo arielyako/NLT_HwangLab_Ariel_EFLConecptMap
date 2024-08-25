@@ -350,14 +350,35 @@ svg.attr("transform", d3.event.transform)
                     url:"/ConceptMapInteractionAI/getMapInfo",
                     type:"POST",
                     data:{"mapID":mapID,"nodeID":nodeID},
-                    success: function(response){
-                        // var nodeName=response["nodeName"];
-                        var nodeInfo=response["nodeInfo"];
-                        let appendedElement= `
-                            <h5 class="mb-3 mt-3">${nodeName}</h5>
-                            <p class="fs-6 text-justify">${nodeInfo}</p>
-                        `;
-                        nodeInfoContainer.innerHTML=appendedElement;
+                    success: function(response) {
+                        if ("nodeInfo" in response) {
+                            var nodeInfo = response["nodeInfo"];
+                            let appendedElement = `
+                                <h5 class="mb-3 mt-3">${nodeName}</h5>
+                                <p class="fs-6 text-justify">${nodeInfo}</p>
+                            `;
+                            nodeInfoContainer.innerHTML = appendedElement;
+                        }
+
+                        if ("missingAll" in response && response["missingAll"]){
+                            let appendedElement = `
+                                <h5 class="mb-3 mt-3">${nodeName}</h5>
+                                <p class="fs-6 text-justify">system is still fixing...</p>
+                            `;
+                            nodeInfoContainer.innerHTML = appendedElement;
+                            notify("something wrong, wait for the system to fix, you will get a notification later");
+                            $.ajax({
+                                url:"/ConceptMapInteractionAI/regenerateMapInfo",
+                                type:"GET",
+                                success:function(){
+                                    notify("fix success, try to click the node again","bg-success text-white");
+                                },
+                                error:function(jqXHR){
+                                    notify(jqXHR.responseText,"bg-danger text-white");
+                                }
+
+                            })
+                        }
                     },
                     error: function(){
                         nodeInfoContainer.innerHTML=`

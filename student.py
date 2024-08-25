@@ -353,7 +353,7 @@ def conceptMapInteractionAI():
 def loadEssay_conceptMapInteractionAI():
     cmEssay=cmEssayClass(essayID=session["activeEssay_AIInteraction"])
     cmEssay._load()
-    return jsonify({'essayTitle':cmEssay.essayTitle,"essayContent":showDIV(cmEssay.essayContent),"essayCover":cmEssay.album.coverPhoto})
+    return jsonify({'essayTitle':cmEssay.essayTitle,"essayContent":cmEssay.essayContent,"essayCover":cmEssay.album.coverPhoto})
 
 @studentApp.route('/ConceptMapInteractionAI/loadConceptMap',methods=["GET","POST"])
 def loadConceptMap():
@@ -379,6 +379,13 @@ def getMapInfo():
     # print(selectedID,selectedMapID)
     # nodeInfo="sample"
     # return jsonify({"nodeInfo":nodeInfo})
+
+@studentApp.route("/ConceptMapInteractionAI/regenerateMapInfo",methods=["GET"])
+def regenerateMapInfo():
+    expertConceptMap=expertConceptMapClass()
+    expertConceptMap._new_load()
+    expertConceptMap.generateNodeInfo()
+    return Response(status=204)
 
 @studentApp.route("/ConceptMapInteractionAI/loadNote",methods=["GET"])
 def loadNote():

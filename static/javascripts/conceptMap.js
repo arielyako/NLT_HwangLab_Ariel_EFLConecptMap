@@ -28,8 +28,8 @@ function loadExpertConceptMap(){
                 treeGraphing("#mapContainer2", expertConceptMap,expert=true,mapID=response["expertConceptMapID"]);
                 resolve();
             },
-            error:function(){
-                document.getElementById("mapPlaceholder2").innerHTML="failed to load map, please contact the teacher";
+            error:function(jqXHR){
+                document.getElementById("mapPlaceholder2").innerHTML="failed to load map, please contact the teacher. "+jqXHR.responseText;
                 reject();
             }
         });

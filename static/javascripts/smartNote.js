@@ -252,8 +252,6 @@ function loadNote(){
             let note = JSON.parse(response);
             // let entries = Object.entries(obj);
             // let note = new Map(entries);
-
-            console.log(note);
             let container = document.getElementById("freeNoteContainer_note");
             container.innerHTML=""
             // Create a new div element for the accordion
@@ -357,8 +355,20 @@ function loadNote(){
                 }
 
             notify("note loaded");
+        },
+        error:function(jqXHR){
+            failNote(jqXHR.responseText)
         }
     });
+}
+
+function failNote(message){
+    let container = document.getElementById("freeNoteContainer_note");
+    container.innerHTML=message;
+    let noteButton=document.getElementById("notesButton");
+    noteButton.disabled=true;
+
+    notify(message,"bg-danger text-white");
 }
 
             // Iterate over each header in the sampleHeader array

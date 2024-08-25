@@ -162,11 +162,11 @@ class noteClass:
         expertConceptMap=expertConceptMapClass()
         expertConceptMap._new_load()
         
-        studentConceptMap=remove_keys_from_dict(studentConceptMap, ["id","color"])
-        expertConceptMap=remove_keys_from_dict(expertConceptMap, ["id","color"])
+        studentConceptMapData=remove_keys_from_dict(studentConceptMap.mapData, ["id","color"])
+        expertConceptMapData=remove_keys_from_dict(expertConceptMap.mapData, ["id","color"])
 
-        studentConceptMapInput=json.dumps(studentConceptMap)
-        expertConceptMapInput=json.dumps(expertConceptMap)
+        studentConceptMapInput=json.dumps(studentConceptMapData)
+        expertConceptMapInput=json.dumps(expertConceptMapData)
 
         json_format=[{"id":list(section.keys())[0],"subtitle":list(section.values())[0],"question":[]} for section in self.sectionIDs]
         json_format=json.dumps(json_format)
@@ -196,7 +196,7 @@ You need to follow this json format to give feedback:
             {"role": "system", "content": "You are a professional english teacher in South East Asian teaching how to write simple essay."},
             {"role": "user", "content": prompt},
             ],
-            temperature=0.21,
+            temperature=0.5,
             top_p=1,
             max_tokens=1024,
             stream=True
