@@ -45,6 +45,10 @@ function createCarousel(photos,albumTitle=null){
     var imageListContainer=document.getElementById("imageListContainer");
     var captionContainer=document.getElementById("captionContainer");
     var albumTitleContainer=document.getElementById("albumTitleContainer");
+
+    carouselInner.innerHTML="";
+    imageListContainer.innerHTML="";
+    captionContainer.innerHTML="";
     
     let captions=[];
     let thumbs=[];

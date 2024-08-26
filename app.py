@@ -6,6 +6,7 @@ from cmFunction import configFile
 from cmFunction.commonFunction import errorHandler
 
 from adminScripts.teacherApp import teacherApp
+from adminScripts.api import adminApp
 from student import studentApp
 
 
@@ -57,6 +58,7 @@ def globalErrorHandling(e):
 
 mainApp.register_blueprint(studentApp)
 mainApp.register_blueprint(teacherApp,url_prefix="/teacher")
+mainApp.register_blueprint(adminApp,url_prefix="/api")
 
 
 # @mainApp.route("/adminTools/reenableDB")

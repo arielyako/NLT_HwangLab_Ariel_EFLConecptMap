@@ -15,10 +15,10 @@ class cmUserClass():
         self.realName=None
 
 
-    def _login(self,username):
+    def _login(self,userKey):
         try:
             cur=current_app.config['database'].connection.cursor()
-            cur.execute(f"select * from CMuser where username = %s",(username,))
+            cur.execute(f"select * from CMuser where userKey = %s",(userKey,))
             activeUser=cur.fetchone()
             cur.close()
 
@@ -29,7 +29,7 @@ class cmUserClass():
                 session["preTestDone"]=activeUser[3]
                 session["postTestDone"]=activeUser[4]
                 
-                self.username=username
+                self.username=activeUser[0]
                 return jsonify({"loggedIn":True,"realName":activeUser[2]})
             else:
                 return jsonify({"loggedIn":False})

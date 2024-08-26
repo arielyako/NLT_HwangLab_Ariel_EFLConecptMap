@@ -248,7 +248,9 @@ function createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byM
     cardBodyDiv.className = "card-body";
 
     p.className = "card-text p-1";
-    p.contentEditable = "plaintext-only";
+    if(!locked){
+        p.contentEditable = "plaintext-only";
+    }
     p.style.height = "100px";
     p.style.overflowY = "auto";
 
@@ -336,20 +338,24 @@ function createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byM
         deleteButton: deleteButton
     }
 
-    editDescriptionButton.addEventListener("click",function(){
-        p.focus();
-        // Create a range object
-        let range = document.createRange();
-        // Set the range to the end of the paragraph
-        range.selectNodeContents(p);
-        range.collapse(false); // Collapse the range to the end point. false means collapse to end rather than the start
-        // Get the selection object
-        let selection = window.getSelection();
-        // Remove any existing ranges
-        selection.removeAllRanges();
-        // Add the new range
-        selection.addRange(range);
-    });
+    editDescriptionButton.disabled=locked;
+
+    if(!locked){
+        editDescriptionButton.addEventListener("click",function(){
+            p.focus();
+            // Create a range object
+            let range = document.createRange();
+            // Set the range to the end of the paragraph
+            range.selectNodeContents(p);
+            range.collapse(false); // Collapse the range to the end point. false means collapse to end rather than the start
+            // Get the selection object
+            let selection = window.getSelection();
+            // Remove any existing ranges
+            selection.removeAllRanges();
+            // Add the new range
+            selection.addRange(range);
+        });
+    }
     
     saveButton.addEventListener("click",function(){
         saveDescription(photoID,p,buttons,previousText).then(function(result) {
@@ -365,11 +371,13 @@ function createPhoto_forAlbumCompose(photoID,photoDirectory,photoDescription_byM
         setCover(photoID,coverToggle);    
     })
 
-    p.addEventListener("focus",function(){
-        smoothSwap(rowDiv2,rowDiv1);
-        // previousText=p.innerText;
-        removeUnsavedState(p,editDescriptionButton);
-    });
+    if(!locked){
+        p.addEventListener("focus",function(){
+            smoothSwap(rowDiv2,rowDiv1);
+            // previousText=p.innerText;
+            removeUnsavedState(p,editDescriptionButton);
+        });
+    }
 
     p.addEventListener("input",function(){
         if(p.innerText.trim()!==previousText&p.innerText.trim() !== ""){

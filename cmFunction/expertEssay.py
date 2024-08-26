@@ -52,7 +52,7 @@ class cmExpertEssayClass:
 The learner wants to make 400 words essay titled {essayTopic}.
 There are few context that should be followed not in ordered list: {pictureContext}
 please create the essay with this JSON format: {jsonFormat}
-note that the essay should consist at least 5 paragraphs. You need to think the content between introduction and conclusion. Please arrange the context in an order to make the essay look professional. You are allowed to combine some context into a paragraph if there are too many contexts."""
+note that the essay should consist of 5 to 6 paragraphs. You need to think the content between introduction and conclusion. Please arrange the context in an order to make the essay look professional. You are allowed to combine some context into a paragraph if there are too many contexts."""
         
         client = OpenAI(
         base_url = configFile.LLMConfig["baseURL"],

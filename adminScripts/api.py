@@ -1,4 +1,4 @@
-from flask import Flask, render_template as render_template, request, session, redirect, url_for,jsonify, send_from_directory, Response, abort, Blueprint
+from flask import Flask, render_template as render_template, request, session, redirect, url_for,jsonify, send_from_directory, Response, abort, Blueprint, current_app
 from flask_mysqldb import MySQL
 from werkzeug.exceptions import HTTPException
 
@@ -22,8 +22,8 @@ adminApp = Blueprint('adminApp', __name__)
 
 @adminApp.before_request
 def checkAuth():
-    apiKey=""
-    if (("userType" not in session or session["usertype"] not in ["superAdmin"]) and request.remote_addr not in getIPWhitelist()) or apiKey:
+    apiKey=request.headers.get('APIKEY')
+    if (("userType" not in session or session["usertype"] not in ["superAdmin"]) and request.remote_addr not in getIPWhitelist()) or apiKey!=configFile.flaskAppConfig["secretKey"]:
         if "logged_in" in session and "userType" in session:
             abort(403)
         else:
@@ -34,9 +34,25 @@ def checkLogin():
     if "admin_logged_in" not in session and session.get("admin_logged_in")!=False and request.endpoint!="adminApp.login":
         return redirect(url_for("adminApp.login"))
 
-@adminApp.route("/createUser")
-def home():
-    return "hello"
+@adminApp.route("/createUser",methods=["POST"])
+def createUser():
+    users=request.get_json()
+
+    #construct secret userkey
+    for user in users:
+        user["userKey"]=""
+
+    values=[]
+
+    cur=current_app.current_app.config["database"].connection.cursor()
+    cur.executemany(f"insert into cmuser (essayID,essayTitle,essayContent) values (%s, %s, %s)",(values))
+    current_app.config["database"].connection.commit()
+    cur.close()
+    return Response(status=204)
+
+@adminApp.route("/changeUserType",methods=["POST"])
+def changeUserType():
+    pass
 
 @adminApp.route("/login")
 def login():

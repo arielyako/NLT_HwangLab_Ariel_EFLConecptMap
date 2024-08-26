@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 21, 2024 at 02:50 PM
+-- Generation Time: Aug 26, 2024 at 12:34 PM
 -- Server version: 10.4.27-MariaDB
 -- PHP Version: 8.2.0
 
@@ -223,7 +223,7 @@ CREATE TABLE `cmexpert` (
 --
 
 CREATE TABLE `cmexpertessay` (
-  `essayID` int(11) DEFAULT NULL,
+  `essayID` int(11) NOT NULL,
   `subtitles` longtext NOT NULL,
   `info` text NOT NULL,
   `expertEssayID` int(11) NOT NULL,
@@ -336,7 +336,9 @@ CREATE TABLE `cmuser` (
   `userType` char(32) DEFAULT NULL,
   `realName` text NOT NULL,
   `preTestDone` tinyint(1) NOT NULL DEFAULT 0,
-  `postTestDone` tinyint(1) NOT NULL DEFAULT 0
+  `postTestDone` tinyint(1) NOT NULL DEFAULT 0,
+  `userGroup` int(11) DEFAULT NULL,
+  `userKey` varchar(32) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 -- --------------------------------------------------------
@@ -525,8 +527,7 @@ ALTER TABLE `cmexpert`
 --
 ALTER TABLE `cmexpertessay`
   ADD PRIMARY KEY (`expertEssayID`),
-  ADD UNIQUE KEY `essayID_2` (`essayID`),
-  ADD KEY `essayID` (`essayID`);
+  ADD UNIQUE KEY `essayID` (`essayID`) USING BTREE;
 
 --
 -- Indexes for table `cmexpertinfo`
