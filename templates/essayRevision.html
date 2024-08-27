@@ -22,17 +22,17 @@
 
                 <ul class="nav nav-tabs border-bottom-0 bg-body-secondary rounded-top-4"  id="myTab" role="tablist">
                     <li class="nav-item h-100" role="presentation">
-                        <button class="nav-link {%if session.userType in config.learningActivities[3]['participants']%}active{%else%}disabled{%endif%} rounded-top-4 rounded-end-0 border-start-0 border-top-0 border-end-0 px-4 text-body h-100" id="note-tab" data-bs-toggle="tab" data-bs-target="#note-pane" type="button" role="tab" aria-controls="note-tab-pane" aria-selected="true" disabled>Note</button>
+                        <button class="nav-link {%if session.userType=='EG'%}active{%else%}disabled{%endif%} rounded-top-4 rounded-end-0 border-start-0 border-top-0 border-end-0 px-4 text-body h-100" id="note-tab" data-bs-toggle="tab" data-bs-target="#note-pane" type="button" role="tab" aria-controls="note-tab-pane" aria-selected="true" disabled>Note</button>
                     </li>
                     <li class="nav-item h-100" role="presentation">
-                        <button class="nav-link {%if session.userType not in config.learningActivities[3]['participants']%}active{%endif%} rounded-0 border-start-0 border-top-0 border-end-0 px-4 text-body h-100" id="essay-tab" data-bs-toggle="tab" data-bs-target="#essay-pane" type="button" role="tab" aria-controls="essay-pane" aria-selected="false" disabled>Essay draft</button>
+                        <button class="nav-link {%if session.userType!='EG'%}active{%endif%} rounded-0 border-start-0 border-top-0 border-end-0 px-4 text-body h-100" id="essay-tab" data-bs-toggle="tab" data-bs-target="#essay-pane" type="button" role="tab" aria-controls="essay-pane" aria-selected="false" disabled>Essay draft</button>
                     </li>
                 </ul>
 
                 <div class="bg-body rounded-4 p-4 rounded-top-0 tab-content overflow-auto" style="height:calc(80vh - 39.8px)" id="myTabContent">
-                    <div class="tab-pane fade {%if session.userType in config.learningActivities[3]['participants']%}show active{%endif%} h-100 w-100" id="note-pane">
+                    <div class="tab-pane fade {%if session.userType=='EG'%}show active{%endif%} h-100 w-100" id="note-pane">
                         <div class="align-items-center justify-content-center h-100 w-50 m-auto d-flex flex-column">
-                            {%if session.userType in config.learningActivities[3]['participants']%}
+                            {%if session.userType=='EG'%}
                             <h1><i class="bi bi-journal-text"></i></h1>
                             {%if allowWrite%}
                             <p class="text-center">start to write in the scaffolding to see your notes</p>
@@ -45,7 +45,7 @@
                             {%endif%}
                         </div>
                     </div>
-                    <div class="tab-pane fade {%if session.userType not in config.learningActivities[3]['participants']%}show active{%endif%} h-100 w-100" id="essay-pane">
+                    <div class="tab-pane fade {%if session.userType!='EG'%}show active{%endif%} h-100 w-100" id="essay-pane">
                         
                     </div>
                 </div>

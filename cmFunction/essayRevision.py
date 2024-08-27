@@ -164,7 +164,7 @@ class cmEssayRevisionClass:
         try: 
             self.draftEssay=cmEssayClass(essayID=draftEssayID)
             self.draftEssay._load()
-            self.essayRevisionContent=self.constructEssayScaffodling()
+            self.essayRevisionContent=self.constructEssayScaffolding()
 
             if hasattr(self,"constructSmartNotes"):
                 self.smartNotes=self.constructSmartNotes()
@@ -304,7 +304,7 @@ class cmEssayRevisionClass_EG(cmEssayRevisionClass):
 
         return smartNotes
     
-    def constructEssayScaffodling(self):
+    def constructEssayScaffolding(self):
         draftEssayID=self.draftEssay.essayID
 
         #query the database

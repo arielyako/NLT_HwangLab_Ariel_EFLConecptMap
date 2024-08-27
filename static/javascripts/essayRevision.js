@@ -449,6 +449,7 @@ function loadNotes(
 }
 
 function loadHandler(response){
+    console.log(response);
     var saveButton = document.getElementById("saveButton");
     var finalizeButton = document.getElementById("preFinalizeButton");
     var photoViewingWindowButton=document.getElementById("photoViewingWindowButton");
@@ -475,7 +476,10 @@ function loadHandler(response){
     }
 
     var essayRevisionContent=response["essayRevisionContent"];
-    var smartNotes=response["smartNotes"];
+    var smartNotes=null;
+    if("smartNotes" in response){
+       smartNotes=response["smartNotes"];
+    }
 
     if(essayRevisionContent!==null){
         loadParagraphScaffolding(essayRevisionContent);
@@ -490,6 +494,7 @@ function loadHandler(response){
         showMessageToLink();
     }
     console.log(smartNotes);
+
     if(smartNotes!==null){
         loadNotes(smartNotes);
     }

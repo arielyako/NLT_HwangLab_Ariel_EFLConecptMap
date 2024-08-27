@@ -554,6 +554,8 @@ function itemClickAction(actionType,dataToFlask,loadingMessage){
 }
 
 function renderEmptyBrowser(browserContainer,allowAdNew,withError,jqXHR){
+    let loadingMessage={1:"loading AI model", 2:"this might take a while. Please be patient"}
+
     var div=document.createElement("div");
     var img=document.createElement("img");
     div.className="col-12 d-flex flex-column justify-content-center align-items-center bg-body rounded-4 py-5"
@@ -591,16 +593,7 @@ function renderEmptyBrowser(browserContainer,allowAdNew,withError,jqXHR){
         span.className="p-2";
         p2.appendChild(span);
         newButton.addEventListener("click",function(){
-            $.ajax({
-                url:mainPath+"/new",
-                type:"GET",
-                success:function(response){
-                    window.location.replace(response);
-                },
-                error:function(){
-    
-                }
-            })
+            itemClickAction("new",null,loadingMessage);
         });
         div.appendChild(p2);
     }
