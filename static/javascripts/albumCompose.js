@@ -437,7 +437,7 @@ function createUploader(divID=null){
     let newDiv=document.createElement("div");
     let card=document.createElement("div");
     let cardBody=document.createElement("div");
-    newDiv.className="col-xl-3 col-lg-4 col-md-6 col-12 p-2 d-none d-md-block";
+    newDiv.className="col-xl-3 col-lg-4 col-md-6 col-12 p-2";
     card.className="card add-essay clickable-card h-100 rounded-4";
     cardBody.className="card-body add-essay d-flex flex-column align-items-center justify-content-center";
 

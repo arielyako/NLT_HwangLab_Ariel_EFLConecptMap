@@ -805,6 +805,7 @@ function getCurrentNoteContent(){
 
         currentNoteContent.push(noteSection);
     }
+    console.log(currentNoteContent)
     return currentNoteContent;
 }
 

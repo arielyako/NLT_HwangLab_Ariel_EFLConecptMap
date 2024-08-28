@@ -183,7 +183,10 @@ class cmEssayRevisionClass:
             draftEssayID=int(draftEssayID)
             cur=current_app.config["database"].connection.cursor()
 
-            if currentNoteContent is not None:
+            currentEssayRevisionContent_json=json.loads(currentEssayRevisionContent)
+            currentNoteContent_json=json.loads(currentNoteContent)
+
+            if currentNoteContent is not None and len(currentNoteContent_json)>0:
                 cur.execute(f"insert into {table}_version (essayRevisionID,draftEssayID,essayRevisionContent,smartNote) values (%s,%s,%s,%s)",(self.essayRevisionID,draftEssayID,currentEssayRevisionContent,currentNoteContent))
                 cur.execute(f"update {table} set draftEssayID=%s,essayRevisionContent=%s,smartNote=%s,lastModified=CURRENT_TIMESTAMP() where essayRevisionID=%s",(draftEssayID,currentEssayRevisionContent,currentNoteContent,self.essayRevisionID,))
             else:

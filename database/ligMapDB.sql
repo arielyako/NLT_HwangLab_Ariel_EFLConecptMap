@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 26, 2024 at 12:34 PM
+-- Generation Time: Aug 28, 2024 at 12:49 PM
 -- Server version: 10.4.27-MariaDB
 -- PHP Version: 8.2.0
 
@@ -470,8 +470,8 @@ ALTER TABLE `cmessayrevision_cg1`
 -- Indexes for table `cmessayrevision_cg1_version`
 --
 ALTER TABLE `cmessayrevision_cg1_version`
-  ADD KEY `essayRevisionID` (`essayRevisionID`),
-  ADD KEY `draftEssayID` (`draftEssayID`);
+  ADD KEY `draftEssayID` (`draftEssayID`),
+  ADD KEY `cmessayrevision_cg1_version_ibfk_1` (`essayRevisionID`);
 
 --
 -- Indexes for table `cmessayrevision_cg1_view`
@@ -758,7 +758,7 @@ ALTER TABLE `cmessayrevision`
 -- Constraints for table `cmessayrevision_cg1_version`
 --
 ALTER TABLE `cmessayrevision_cg1_version`
-  ADD CONSTRAINT `cmessayrevision_cg1_version_ibfk_1` FOREIGN KEY (`essayRevisionID`) REFERENCES `essayrevision_cg` (`essayRevisionID`),
+  ADD CONSTRAINT `cmessayrevision_cg1_version_ibfk_1` FOREIGN KEY (`essayRevisionID`) REFERENCES `cmessayrevision_cg1` (`essayRevisionID`),
   ADD CONSTRAINT `cmessayrevision_cg1_version_ibfk_2` FOREIGN KEY (`draftEssayID`) REFERENCES `cmessay` (`essayID`);
 
 --

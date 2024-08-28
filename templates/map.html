@@ -19,9 +19,9 @@
 
 <body class="bg-secondary-subtle">
     {% include "navbar.html" %}
-    <div class="container-xxl mb-5" style="margin-top:80px;">
-        Instruction
-    </div>
+    {%with instructions="conceptMapSmartNote"%}
+        {% include "instructionContainer.html" %}
+    {%endwith%}
     <div class="container-xxl">
         <div class="row">
             <div class="col-md-6 g-2">

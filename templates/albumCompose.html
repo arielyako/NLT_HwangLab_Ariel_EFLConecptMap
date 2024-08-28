@@ -17,6 +17,10 @@
 </head>
 <body class="bg-secondary-subtle">
     {% include "navbar.html" %}
+    {%with instructions="albumCompose"%}
+        {% include "instructionContainer.html" %}
+    {%endwith%}
+
     <div class="container-xxl" style="margin-top:90px;">
         <div class="row justify-content-lg-start justify-content-center">
             <div class="col col-auto ms-lg-5">

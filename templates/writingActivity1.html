@@ -52,14 +52,12 @@
 </head>
 <body class="bg-secondary-subtle">
     {% include "navbar.html" %}
-    <div class="container-xl" style="margin-top: 120px;">
 
-        <div class="row">
-            <h1>Instructions</h1>
-            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi iaculis sollicitudin libero, at finibus neque fermentum ac. Etiam blandit rutrum nulla, et efficitur leo pretium sed. Pellentesque sollicitudin faucibus sem ac sagittis. Aliquam varius nunc non erat egestas maximus. Cras mauris mauris, venenatis sed elit at, accumsan tincidunt dolor. Cras consectetur quam non augue hendrerit, vitae aliquet dolor imperdiet. Mauris pulvinar felis suscipit sem vulputate, quis varius erat congue.</p>
-            <hr class="hr hr-blurry" style="margin-top: 40px;"/>
-        </div>
+    {%with instructions="essayDraft"%}
+        {% include "instructionContainer.html" %}
+    {%endwith%}
 
+    <div class="container-xl mt-3">
         <div class="row bg-body-tertiary rounded-pill p-2 px-3 mx-lg-0 mx-3">
             <div class="col-12 col-sm-6 col-md-3">
                 <div class="form-floating">
@@ -76,15 +74,9 @@
                 background-repeat: no-repeat;
                 background-position: center;">
                 
-                <div class="dropdown justify-content-end">
-                    <button class="btn p-0 end-50" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-three-dots-vertical h3 text-white" style="text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);"></i>
-                    </button>
-                    <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                        <li><a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#albumSelectWindow" href="#"><i class="bi bi-journal-album" alt="upload essay photo"></i> Select Album</a></li>
-                        <li><a class="dropdown-item" id="photoViewingWindowButton" href="#" data-bs-toggle="offcanvas" data-bs-target="#photoViewingWindow" aria-controls="offcanvasScrolling"><i class="bi bi-images"></i> View Photos</a></li>
-                    </ul>
-                </div>
+            <button class="btn btn-outline-light" data-bs-toggle="modal" data-bs-target="#albumSelectWindow" href="#"><i class="bi bi-journal-album" alt="upload essay photo"></i> Link Album</button>
+
+
 
                 <!-- <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#albumSelectWindow"><i class="bi bi-journal-album" alt="upload essay photo"></i> Select Album</button> -->
                 

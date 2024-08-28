@@ -160,7 +160,7 @@ class cmEssayClass:
             numWords=len(self.essayContent.strip())
             if self.album is not None and self.album.status=="good" and cleanedTitle is not None and cleanedTitle!="" and numWords is not None and numWords>=90:
                 self._changeStatus("finalized")
-                
+                self.album._lockCheck()            
                 return Response(status=204)
             else:
                 return "there are some bad changes to this essay. This could be you removed some photos before or you did illegal stuff by modifying html elements. You can use other album or upload at least 3 photos in this album.",500
