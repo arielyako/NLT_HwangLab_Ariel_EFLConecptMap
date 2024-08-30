@@ -139,24 +139,17 @@ div:hover {
 
 
 .loginField{
-    border-color:rgba(255, 255, 255, 0.37);
-    border-style:solid;
     transition: all 0.5s ease;
-    outline:none;
 }
 
 .loginField::placeholder{
     color:rgba(255, 255, 255, 0.589);
 }
 
-.loginField:active, .loginField:focus{
-    border-color:rgb(255, 255, 255);
-    border-style:solid;
-    background-color: #ffffff48;
-    width:500px;
-    height:50px;
-    border-radius:50px;
-    transition: all 0.5s ease;
+.loginField:focus{
+    outline: none !important;
+    box-shadow: none !important;
+    border-color:inherit;
 }
 
 input:-webkit-autofill,

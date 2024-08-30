@@ -9,7 +9,7 @@ function login(){
             // Cancel the default action, if needed
             event.preventDefault();
             // Trigger the button element with a click
-            var username = loginForm.value;
+            var userKey = loginForm.value;
 
             loginContainer.classList.add("d-none");
             document.getElementById("errorMessage").classList.add("d-none");
@@ -25,14 +25,19 @@ function login(){
             $.ajax({
                 url:window.location.href+"/submit",
                 type:"POST",
-                data:{"username":username},
+                data:{"userKey":userKey},
                 xhrFields: { withCredentials: true },
                 success:function(response){
                     console.log(response);
                     var loggedIn = response["loggedIn"];
                     if(loggedIn){
                         localStorage.setItem("realName",response["realName"]);
-                        window.location.replace("/");
+                        // Get the current URL
+                        let currentUrl = window.location.href;
+
+                        // Remove the last segment of the path
+                        let newUrl = currentUrl.substring(0, currentUrl.lastIndexOf('/') + 1);
+                        window.location.replace(newUrl);
                     }
                     else{
                         message=["user key not found. Please try another user key!","If you forgot your user key, please contact the teacher"]

@@ -1,0 +1,68 @@
+<nav class="navbar bg-body-tertiary fixed-top">
+    <div class="container-fluid">
+        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#teacherSidebar" aria-controls="teacherSidebar" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <a class="navbar-brand" href="#">{{config.appName}} teacher monitoring app</a>
+        
+
+        <div class="offcanvas offcanvas-start" data-bs-scroll="true" data-bs-backdrop="false" tabindex="-1" id="teacherSidebar" aria-labelledby="sidebarTitle">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="sidebarTitle">Offcanvas</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <ul class="navbar-nav justify-content-start flex-grow-1 ps-4 pe-3 overflow-auto" style="height:80vh;">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#pre-test" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                pre-test
+                </a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="/teacher/pre-test/checkStatus">check status</a></li>
+                    <li><a class="dropdown-item" href="#">scoring</a></li>
+                    <li><a class="dropdown-item" href="#">score recap</a></li>
+                </ul>
+            </li>
+            
+            <!-- album composing -->
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#album-compose" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                album composing
+                </a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="">check status</a></li>
+                    <li><a class="dropdown-item" href="#">scoring</a></li>
+                    <li><a class="dropdown-item" href="#">score recap</a></li>
+                </ul>
+            </li>
+
+            <!-- album drafting -->
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#album-compose" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                album composing
+                </a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#">check status</a></li>
+                    <li><a class="dropdown-item" href="#">scoring</a></li>
+                    <li><a class="dropdown-item" href="#">score recap</a></li>
+                </ul>
+            </li>
+
+            </ul>
+
+            <div class="d-flex">
+                <span>dark mode</span>
+                <div class="form-check form-switch mx-2">
+                    <input class="form-check-input" type="checkbox" role="switch" id="darkModeSwitch"> 
+                </div>
+            </div>
+            <a href="/teacher/logout">Logout</a>
+        </div>
+        </div>
+    </div>
+</nav>
+
+<script>
+    setTheme();
+    toggleTheme();
+</script>

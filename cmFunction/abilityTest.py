@@ -1,6 +1,6 @@
 from cmFunction import configFile
 from flask import Flask, render_template, request, session, redirect, url_for,jsonify, Response, current_app
-from cmFunction.commonFunction import errorHandler
+from cmFunction.commonFunction import errorHandler,fetchToDict
 from cmFunction import configFile
 import jsons
 
@@ -12,6 +12,12 @@ class abilityTestClass:
         self.studentTestTableName=None
         self.timeLimit=None
         self.doneField=None
+
+        self.idField:str=None
+        self.ID:int=None
+        self.essayContent:str=None
+        self.dateSubmitted=None
+        
 
     def _getWritingPrompt(self):
         try:
@@ -49,13 +55,66 @@ class abilityTestClass:
         abilityTestStatus["preTestPhoto"]="preTest3.webp"
         abilityTestStatus["postTestPhoto"]="preTest2.webp"
         return abilityTestStatus
+    
+    def _checkStudentStatus(self,userGroupFilter):
+        userGroupFilter=tuple(userGroupFilter)
+        cur=current_app.config['database'].cursor()
+
+        cur.execute(f"select username,realName,{self.doneField} from cmuser where userGroup in %s",(userGroupFilter,))
+        studentStatus=cur.fetchall()
+        studentStatus=fetchToDict(cur,studentStatus,outputMany=True)
+        cur.close()
+
+        return jsonify(studentStatus)
+    
+    def _teacherBrowse(self,statusFilter,pageNumber):
+        cur=current_app.config['database'].cursor()
+
+        gradedFilter=tuple(statusFilter)
+        pageSize=20
+        offset=(pageNumber - 1) * pageSize
+
+        # def baseQuery(cols,paginationSetup=None):
+        #     baseQuery=f"with stat as (SELECT {self.studentTestTableName}.*, CASE WHEN {self.studentTestTableName}_score.{self.idField} IS NOT NULL THEN TRUE ELSE FALSE END AS graded FROM {self.studentTestTableName} LEFT JOIN {self.studentTestTableName}_score ON {self.studentTestTableName}.{self.idField} = {self.studentTestTableName}_score.{self.idField}) select {cols} from stat where graded in %s {paginationSetup}"
+        #     return baseQuery
+        
+        # countQuery=baseQuery("count(*) as numRow")
+        # selectQuery=baseQuery("*",f"limit %s offset %s")
+
+        # cur.execute(countQuery,(gradedFilter,))
+        # totalRows = cur.fetchone()[0]
+
+        # total_pages=(totalRows+pageSize-1)//pageSize
+
+        cur.execute(f"with stat as (SELECT {self.studentTestTableName}.*, CASE WHEN {self.studentTestTableName}_score.{self.idField} IS NOT NULL THEN TRUE ELSE FALSE END AS graded FROM {self.studentTestTableName} LEFT JOIN {self.studentTestTableName}_score ON {self.studentTestTableName}.{self.idField} = {self.studentTestTableName}_score.{self.idField}) select * from stat where graded in %s",(gradedFilter,pageSize,offset))
+        testContent=cur.fetchall()
+        testContent=fetchToDict(cur,testContent,outputMany=False)
+        cur.close()
+    
+    def _load(self):
+        cur=current_app.config['database'].cursor()
+
+        cur.execute(f"select essayContent,dateSubmitted from {self.studentTestTableName} where {self.idField}=%s",(self.ID,))
+        testContent=cur.fetchall()
+        testContent=fetchToDict(cur,testContent,outputMany=False)
+        cur.close()
+
+        self.essayContent=testContent["essayContent"]
+        self.dateSubmitted=testContent["dateSubmitted"]
+
+        return jsonify(jsons.dump(self))
+
+
 
 
 class preTestClass(abilityTestClass):
-    def __init__(self):
+    def __init__(self,**kwargs):
         super().__init__()
         self.studentTestTableName="cmpretest"
         self.doneField="preTestDone"
+        self.idField="preTestID"
+
+        self.ID=kwargs["preTestID"]
 
     def _getWritingPrompt_content(self):
         self.photos={1:{"photoDirectory":"preTest1.jpg","photoDescription_byModel":"coffee farmers are harvesting coffee cherries"},2:{"photoDirectory":"preTest2.webp","photoDescription_byModel":"coffee beans are being milled"},3:{"photoDirectory":"preTest3.webp","photoDescription_byModel":"coffee being served to the customers"}}

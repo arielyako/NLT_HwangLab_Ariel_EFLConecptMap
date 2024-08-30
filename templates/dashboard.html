@@ -18,8 +18,9 @@
             </div>
         </div>
     </div>
-    <div class="container-lg mt-5">  
 
+    {%if session["preTestDone"]%}
+    <div class="container-lg mt-5">  
         <div class="row mt-5 mx-3">
             <div class="row">
                 <h2>Learning activities</h2>
@@ -75,39 +76,51 @@
         </div>
     </div>
 
-    <div class="container-lg mt-5 mb-4 bg-body rounded-4 p-4 py-5 shadow">
+    {%endif%}
+
+    <div class="container-lg mt-5 mb-4">
         <div class="row mx-3">
+    
             <div class="row">
-                <h4 class="mb-4">Tools</h4>
-            </div>
-            <div class="row">
-                <div class="col-md-4 p-1">
-                    {% for test in ['pre', 'post'] %}
-                    <a href="/{{ test }}-test" class="{{ abilityTestStatus[test + 'TestLinkState'] }}">
-                        <div class="card rounded-4 mb-4 clickable-card shadow">
-                            <div class="row">
-                                <div class="col-4 bg-secondary rounded-4 rounded-end-0 p-0">
-                                    <img class="rounded-4 rounded-end-0 w-100 h-100 object-fit-cover" src="cmphotos/{{abilityTestStatus[test + 'TestPhoto']}}">
-                                </div>
-                                <div class="col-8 p-0">
-                                    <div class="card-body">
-                                        <p class="fs-4 highlight-content">{{ test }}-test</p>
-                                        <p>
-                                            <span>test status: </span><span class="{{ abilityTestStatus[test + 'TestDone']['class'] }}">{{ abilityTestStatus[test + 'TestDone']['text'] }}</span>
-                                            <br>
-                                            <span>open status: </span><span class="{{ abilityTestStatus[test + 'TestOpen']['class'] }}">{{ abilityTestStatus[test + 'TestOpen']['text'] }}</span>
-                                        </p>
+                <div class="col-md-6 p-3">
+                    <div class="p-5 bg-body rounded-4">
+                        <h4 class="mb-3">Test</h4>
+                        <p class="mb-4 text-secondary">these test are formal type. Which means, any form of assistance other than technical is prohibited.</p>
+
+                        {% for test in ['pre', 'post'] %}
+                        <a href="/{{ test }}-test" class="{{ abilityTestStatus[test + 'TestLinkState'] }}">
+                            <div class="card rounded-4 mb-4 clickable-card shadow">
+                                <div class="row">
+                                    <div class="col-4 bg-secondary rounded-4 rounded-end-0 p-0">
+                                        <img class="rounded-4 rounded-end-0 w-100 h-100 object-fit-cover" src="cmphotos/{{abilityTestStatus[test + 'TestPhoto']}}">
+                                    </div>
+                                    <div class="col-8 p-0">
+                                        <div class="card-body">
+                                            <p class="fs-4 highlight-content">{{ test }}-test</p>
+                                            <p>
+                                                <span>test status: </span><span class="{{ abilityTestStatus[test + 'TestDone']['class'] }}">{{ abilityTestStatus[test + 'TestDone']['text'] }}</span>
+                                                <br>
+                                                <span>open status: </span><span class="{{ abilityTestStatus[test + 'TestOpen']['class'] }}">{{ abilityTestStatus[test + 'TestOpen']['text'] }}</span>
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </a>
-                    {% endfor %}
-
+                        </a>
+                        {% endfor %}
+                    </div>
                 </div>
-                <div class="col-md-8 d-flex p-1">
-                    <a class="btn rounded-4 bg-body d-flex align-items-center justify-content-center" style="height:100px;width:100px;" href="/help"><i class="bi bi-question-circle fs-2"></i></a>
-                    <a class="btn rounded-4 bg-body d-flex align-items-center justify-content-center" style="height:100px;width:100px;" href="https://translate.google.com/" target="_blank"><i class="bi bi-translate"></i></a>
+                <div class="col-md-6 p-3">
+                    
+                    <div class="p-5 bg-body rounded-4">
+                        <h4 class="mb-4">Tools</h4>
+                        <p class="text-secondary">These tools can provide some assistance for your learning activities. You are allowed to use the tools listed here. Tools outside these are prohibited under normal circumstances. Use of other tools than these should be consulted first with the teacher.</p>
+                        <div class="d-flex flex-wrap justify-content-around">
+                            {%for tool in config.tools%}
+                                <a class="btn rounded-4 bg-body d-flex align-items-center justify-content-center fs-2 bg-highliter" style="height:100px;width:100px;" href="{{tool['url']}}" title="{{tool['name']}}" target="_blank"><i class="{{tool['bs-icon']}}"></i></a>
+                            {%endfor%}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

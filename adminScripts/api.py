@@ -23,32 +23,33 @@ adminApp = Blueprint('adminApp', __name__)
 @adminApp.before_request
 def checkAuth():
     apiKey=request.headers.get('APIKEY')
-    if (("userType" not in session or session["usertype"] not in ["superAdmin"]) and request.remote_addr not in getIPWhitelist()) or apiKey!=configFile.flaskAppConfig["secretKey"]:
+    print(apiKey)
+    if (("userType" not in session or session["usertype"] not in ["superAdmin"]) and request.remote_addr not in getIPWhitelist()) and apiKey!=configFile.flaskAppConfig["secretKey"]:
         if "logged_in" in session and "userType" in session:
             abort(403)
         else:
             abort(403)
 
-@adminApp.before_request
-def checkLogin():
-    if "admin_logged_in" not in session and session.get("admin_logged_in")!=False and request.endpoint!="adminApp.login":
-        return redirect(url_for("adminApp.login"))
+# @adminApp.before_request
+# def checkLogin():
+#     if "admin_logged_in" not in session and session.get("admin_logged_in")!=False and request.endpoint!="adminApp.login":
+#         return redirect(url_for("adminApp.login"))
 
 @adminApp.route("/createUser",methods=["POST"])
 def createUser():
-    users=request.get_json()
+    try:
+        users=request.get_json()
 
-    #construct secret userkey
-    for user in users:
-        user["userKey"]=""
+        #construct secret userkey
+        values=[(user["username"],user["userType"],user["realName"],user["userGroup"],user["userKey"]) for user in users]
 
-    values=[]
-
-    cur=current_app.current_app.config["database"].connection.cursor()
-    cur.executemany(f"insert into cmuser (essayID,essayTitle,essayContent) values (%s, %s, %s)",(values))
-    current_app.config["database"].connection.commit()
-    cur.close()
-    return Response(status=204)
+        cur=current_app.config["database"].connection.cursor()
+        cur.executemany(f"insert into cmuser (username,userType,realName,userGroup,userKey) values (%s, %s, %s,%s,%s)",(values))
+        current_app.config["database"].connection.commit()
+        cur.close()
+        return Response(status=200)
+    except Exception as e:
+        return jsonify({"message":e}),500
 
 @adminApp.route("/changeUserType",methods=["POST"])
 def changeUserType():

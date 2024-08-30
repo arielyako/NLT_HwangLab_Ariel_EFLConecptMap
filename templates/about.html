@@ -4,12 +4,16 @@
     <link rel="shortcut icon" href="{{url_for('static',filename='resources/icons/kokona.ico')}}"/>
     <title>Help - {{config.appName}}</title>
 </head>
-<body>
+<body class="bg-secondary-subtle">
     {% include "navbar.html" %}
-    <div class="container-xxl" style="margin-top: 80px;">
-        this is help page
-        <img src="https://media4.giphy.com/media/WNJGAwRW1LFG5T4qOs/200.gif?cid=6c09b9529dfx4ljpp72x8zyicjlm11j4ci8rz6rbvikis1f4&ep=v1_internal_gif_by_id&rid=200.gif&ct=g">
+    <div class="container-sm bg-body rounded-4 p-5" style="margin-top: 80px;">
+        <h1>About</h1>
+        <p>
+            Hello, my name is Ariel Adi Pradana (周一輝), currently affiliated with Graduate Institute of Network Learning Technology, National Central University, Taiwan as a researcher. First of all, I would like to express my gratitude to you for willing to participate in this experiment. I don't have time to write about section. So thank you.. haha.
+        </p>
     </div>
+
+    {%include 'footer.html'%}
 
       
 </body>

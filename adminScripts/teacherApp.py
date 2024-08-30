@@ -1,6 +1,15 @@
-from flask import Flask, render_template as render_template, request, session, redirect, url_for,jsonify, send_from_directory, Response, abort, Blueprint
+from flask import Flask, render_template as render_template, request, session, redirect, url_for,jsonify, send_from_directory, Response, abort, Blueprint, current_app
 from flask_mysqldb import MySQL
 from werkzeug.exceptions import HTTPException
+from cmFunction.userSessions import teacherAdminClass
+
+from cmFunction.essay import cmEssayClass
+from cmFunction.album_photo import cmAlbumClass,cmPhotoClass
+from cmFunction.expertEssay import cmExpertEssayClass
+from cmFunction.conceptMap import nodeClass, expertConceptMapClass, conceptMapClass
+from cmFunction.note import noteClass
+from cmFunction.essayRevision import cmEssayRevisionClass_EG,cmEssayRevisionClass_CG1
+from cmFunction.abilityTest import abilityTestClass,postTestClass, preTestClass
 
 import os
 import sys
@@ -16,7 +25,7 @@ sys.path.insert(0, parent_directory)
 
 from cmFunction import configFile
 
-teacherApp = Blueprint('teacherApp', __name__)
+teacherApp = Blueprint('teacherApp', __name__,template_folder="templates")
 
 def getIPWhitelist():
     IPWhitelist=["127.0.0.1"]
@@ -24,26 +33,52 @@ def getIPWhitelist():
 
 @teacherApp.before_request
 def checkAuth():
-    if ("userType" not in session or session["userType"] not in ["teacher","superAdmin"]) and request.remote_addr not in getIPWhitelist():
-        if "logged_in" in session and "userType" in session:
-            abort(403)
-        else:
-            abort(403)
+    if ("userType" not in session or session["userType"] not in ["teacher","superAdmin"]) and ("logged_in" in session and "userType" in session):
+        abort(403)
+
+@teacherApp.before_request
+def checkIP():
+    if request.remote_addr not in getIPWhitelist():
+        abort(403)
+
 
 @teacherApp.before_request
 def checkLogin():
-    if "teacher_logged_in" not in session and session.get("teacher_logged_in")!=False and request.endpoint!="teacherApp.login":
+    if "teacher_logged_in" not in session and session.get("teacher_logged_in")!=False and request.endpoint!="teacherApp.login" and request.endpoint!="teacherApp.loginSubmit":
         return redirect(url_for("teacherApp.login"))
 
 @teacherApp.route("/")
 def home():
-    return "hello"
+    return render_template("teacherDashboard.html")
 
 @teacherApp.route("/login")
 def login():
-    return render_template("login.html")
+    return render_template("teacherLogin.html")
 
-@teacherApp.route("/login/submit")
+@teacherApp.route("/login/submit",methods=["POST"])
 def loginSubmit():
-    return Response(status=204)
+    userKey=request.form.get("userKey")
+    teacherAdmin=teacherAdminClass()
+    return teacherAdmin._login(userKey)
+
+@teacherApp.route("/logout",methods=["GET"])
+def logout():
+    teacherAdmin=teacherAdminClass()
+    teacherAdmin._logout()
+    return redirect(url_for("adminApp.login"))
+
+
+#pre-tests
+@teacherApp.route("/pre-test/checkStatus",methods=["GET"])
+def renderPretestPage():
+    return render_template("teacherTool.html",filters=["userGroup"],scripts="preTestStatus")
+
+@teacherApp.route("/pre-test/checkStatus/getStatus",methods=["GET"])
+def preTestCheckStatus():
+    preTest=preTestClass()
+    userGroupFilter=request.form.get("userGroupFilter")
+    return preTest._checkStudentStatus()
+
+
+    
 

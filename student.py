@@ -46,7 +46,7 @@ def checkUserTypePermission():
 
 @studentApp.before_request
 def checkPreTestStat():
-    if "preTestDone" in session and session["preTestDone"]==False and request.path not in ["/","/logout"] and not request.path.startswith('/static') and not request.path.startswith("/pre-test") and not request.path.startswith("/cmphotos"):
+    if "preTestDone" in session and session["preTestDone"]==False and request.path not in ["/","/logout"] and not request.path.startswith('/static') and not request.path.startswith("/pre-test") and not request.path.startswith("/cmphotos") and not request.path.startswith("/help") and not request.path.startswith("/about"):  
         if request.path.startswith("/friendEssay"):
             return Response(status=403)
         return redirect("/pre-test")
@@ -90,10 +90,9 @@ def login():
 
 @studentApp.route("/login/submit",methods=["POST"])
 def loginSubmit():
-    username=request.form.get("username")
-    print(username)
+    userKey=request.form.get("userKey")
     cmUser=cmUserClass()
-    return cmUser._login(username)
+    return cmUser._login(userKey)
 
 @studentApp.route("/logout")
 def logout():

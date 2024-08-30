@@ -50,20 +50,20 @@ class cmUserClass():
 
 class teacherAdminClass(cmUserClass):
     def __init__(self):
-        super.__init__()
+        super().__init__()
 
-    def _login(self,username):
+    def _login(self,userKey):
         try:
             cur=current_app.config['database'].connection.cursor()
-            cur.execute(f"select * from CMTeacherAdmin where username = %s",(username,))
+            cur.execute(f"select * from cmadminteacher where userKey = %s",(userKey,))
             activeUser=cur.fetchone()
             cur.close()
 
             if activeUser:
                 session['username']=activeUser[0]
-                session['logged_in']=True
+                session['teacher_logged_in']=True
                 session['userType']=activeUser[1]
-                self.username=username
+                self.username=activeUser[0]
                 return jsonify({"loggedIn":True,"realName":activeUser[2]})
             else:
                 return jsonify({"loggedIn":False})
