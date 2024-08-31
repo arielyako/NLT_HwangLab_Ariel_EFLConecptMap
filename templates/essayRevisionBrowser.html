@@ -4,6 +4,7 @@
     <link rel="shortcut icon" href="{{url_for('static',filename='resources/icons/kokona.ico')}}"/>
     <title>Browse - {{config.appName}}</title>
     <script src="{{url_for('static',filename='javascripts/browser.js')}}"></script>
+    {%include "htmlHeadTemplate.html"%}
 </head>
 <body class="bg-secondary-subtle">
     {% include "navbar.html" %}

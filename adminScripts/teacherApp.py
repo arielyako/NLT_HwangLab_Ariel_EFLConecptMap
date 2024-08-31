@@ -25,7 +25,7 @@ sys.path.insert(0, parent_directory)
 
 from cmFunction import configFile
 
-teacherApp = Blueprint('teacherApp', __name__,template_folder="templates")
+teacherApp = Blueprint('teacherApp', __name__,template_folder="templates",static_folder="static")
 
 def getIPWhitelist():
     IPWhitelist=["127.0.0.1"]
@@ -36,10 +36,10 @@ def checkAuth():
     if ("userType" not in session or session["userType"] not in ["teacher","superAdmin"]) and ("logged_in" in session and "userType" in session):
         abort(403)
 
-@teacherApp.before_request
-def checkIP():
-    if request.remote_addr not in getIPWhitelist():
-        abort(403)
+# @teacherApp.before_request
+# def checkIP():
+#     if request.remote_addr not in getIPWhitelist():
+#         abort(403)
 
 
 @teacherApp.before_request
@@ -53,7 +53,12 @@ def home():
 
 @teacherApp.route("/login")
 def login():
-    return render_template("teacherLogin.html")
+    #securing
+    superSecretKey="JKcido20dsdifjMXsdldo2fkfk(djfkllSD)ikdkfmCVj66ds78890--SDjdh2CSf3jjlasuoawui102h0ng2jg98n28nu8sdunc98un27y127y7yf78y389un89usduiji78hweihsduijuijfsduuihwef2389u89uerf89un2389un8unasduojnuojnfd89usdc189u1289u1289uunfvuojnwe89unojn"
+    if request.args.get("a80fvuvf80u-JCueudj")==superSecretKey:
+        return render_template("teacherLogin.html")
+    else:
+        abort(403)
 
 @teacherApp.route("/login/submit",methods=["POST"])
 def loginSubmit():
@@ -73,11 +78,12 @@ def logout():
 def renderPretestPage():
     return render_template("teacherTool.html",filters=["userGroup"],scripts="preTestStatus")
 
-@teacherApp.route("/pre-test/checkStatus/getStatus",methods=["GET"])
+@teacherApp.route("/pre-test/checkStatus/getStatus",methods=["POST"])
 def preTestCheckStatus():
     preTest=preTestClass()
     userGroupFilter=request.form.get("userGroupFilter")
-    return preTest._checkStudentStatus()
+    print(userGroupFilter)
+    return preTest._checkStudentStatus(userGroupFilter)
 
 
     

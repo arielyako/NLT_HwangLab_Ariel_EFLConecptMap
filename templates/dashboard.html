@@ -4,6 +4,7 @@
     <link rel="shortcut icon" href="{{url_for('static',filename='resources/icons/kokona.ico')}}"/>
     <title>Dashboard - {{config.appName}}</title>
     <script src="{{url_for('static',filename='javascripts/browser.js')}}"></script>
+    {%include "htmlHeadTemplate.html"%}
 </head>
 <body class="bg-secondary-subtle">
     {% include "navbar.html" %}
@@ -78,12 +79,10 @@
 
     {%endif%}
 
-    <div class="container-lg mt-5 mb-4">
-        <div class="row mx-3">
-    
+    <div class="container-lg mt-5 mb-4 px-0 px-md-2">
             <div class="row">
                 <div class="col-md-6 p-3">
-                    <div class="p-5 bg-body rounded-4">
+                    <div class="py-5 px-md-5 px-3 bg-body rounded-md-4">
                         <h4 class="mb-3">Test</h4>
                         <p class="mb-4 text-secondary">these test are formal type. Which means, any form of assistance other than technical is prohibited.</p>
 
@@ -111,8 +110,7 @@
                     </div>
                 </div>
                 <div class="col-md-6 p-3">
-                    
-                    <div class="p-5 bg-body rounded-4">
+                    <div class="py-5 px-md-5 px-3 bg-body rounded-md-4">
                         <h4 class="mb-4">Tools</h4>
                         <p class="text-secondary">These tools can provide some assistance for your learning activities. You are allowed to use the tools listed here. Tools outside these are prohibited under normal circumstances. Use of other tools than these should be consulted first with the teacher.</p>
                         <div class="d-flex flex-wrap justify-content-around">
@@ -123,7 +121,6 @@
                     </div>
                 </div>
             </div>
-        </div>
     </div>
 
     {% include "footer.html" %}

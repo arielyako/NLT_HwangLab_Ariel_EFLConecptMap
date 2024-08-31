@@ -5,6 +5,7 @@
     <title>Essay Writing - {{config.appName}}</title>
     <script src="{{url_for('static',filename='javascripts/browser.js')}}"></script>
     <script src="{{url_for('static',filename='javascripts/essayRevision.js')}}"></script>
+    {%include "htmlHeadTemplate.html"%}
 </head>
 <body class="bg-secondary-subtle">
     {% include "navbar.html" %}

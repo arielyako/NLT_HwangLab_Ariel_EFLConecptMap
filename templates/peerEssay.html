@@ -3,6 +3,7 @@
 <head>
     <link rel="shortcut icon" href="{{url_for('static',filename='resources/icons/kokona.ico')}}"/>
     <title>Essay Writing - {{config.appName}}</title>
+    {%include "htmlHeadTemplate.html"%}
     <script src="{{url_for('static',filename='javascripts/browser.js')}}"></script>
     <script src="{{url_for('static',filename='javascripts/essayRevision.js')}}"></script>
 </head>

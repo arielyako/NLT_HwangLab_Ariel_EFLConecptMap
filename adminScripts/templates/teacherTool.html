@@ -7,15 +7,48 @@
     <body class="bg-secondary-subtle">
         {%include "teacherSidebar.html"%}
 
-        <div class="container-sm rounded-4 bg-body p-4 " id="filterContainer" style="margin-top: 120px;">
+        <div class="container-sm rounded-4 bg-body p-4 g-3"  style="margin-top: 120px;">
+
+            <div class="p-2" id="filterContainer"></div>
+            <div class="p-2">
+                <button class="btn btn-primary" id="refreshButton">refresh</button>
+            </div>
 
         </div>
 
         <div class="container-lg rounded-4 bg-body p-4 mt-4" id="dataContainer">
 
         </div>
-    </body>
-    <script>
 
-    </script>
+        <script>
+            const filterContainer=document.getElementById("filterContainer");
+            const dataContainer=document.getElementById("dataContainer");
+            const refreshButton=document.getElementById('refreshButton');
+    
+            var userGroupFilter;
+        </script>
+        {%if scripts=='preTestStatus'%}
+            <script src="{{ url_for('teacherApp.static', filename='javascripts/preTest.js') }}"></script>
+            <script>
+                var renderFunction = getPreTestStatus;
+                renderFunction();
+            </script>
+        {%elif scripts=='preTestScoring'%}
+
+        {%elif scripts=='preTestScoreRecap'%}
+
+        {%elif scripts=='albumStatus'%}
+
+        {%endif%}
+
+    </body>
+
+    {%for filter in filters%}
+        {%if filter=='userGroup'%}
+        <script src="{{ url_for('teacherApp.static', filename='javascripts/userGroupFilter.js') }}"></script>
+        <script>
+            renderUserGroupFilter(renderFunction);
+        </script>
+        {%endif%}
+    {%endfor%}
 </html>

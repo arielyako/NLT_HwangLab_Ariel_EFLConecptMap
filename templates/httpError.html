@@ -3,9 +3,16 @@
 <head>
     <link rel="shortcut icon" href="{{url_for('static',filename='resources/icons/kokona.ico')}}"/>
     <title>{{ error.code }} {{ error.name }} - {{config.appName}}</title>
+    {%include "htmlHeadTemplate.html"%}
 </head>
 <body class="bg-secondary-subtle">
-    {%include "navbar.html"%}
+    {%if session['logged_in']%}
+        {%include "navbar.html"%}
+    {%else%}
+        <script>
+            setTheme();
+        </script>
+    {%endif%}
     <div class="container-lg vh-100 d-flex flex-column justify-content-center align-items-center">
         <div class="rounded-md-4 p-5 d-flex flex-column justify-content-center align-items-center bg-body w-100" style="height:70%">
             <img src="{{errorImage}}" style="height:300px;width:auto;">
@@ -15,3 +22,4 @@
     </div>
     {%include "footer.html"%}
 </body>
+

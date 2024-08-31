@@ -4,6 +4,7 @@
 <head>
     <link rel="shortcut icon" href="{{url_for('static',filename='resources/icons/kokona.ico')}}"/>
     <title>Concept Map - {{config.appName}}</title>
+    {%include "htmlHeadTemplate.html"%}
     <script src="https://d3js.org/d3.v5.min.js"></script>
     <script src="{{ url_for('static', filename='javascripts/d3CTreemapper.js') }}"></script>
     <script src="{{ url_for('static', filename='javascripts/expertEssay.js') }}"></script>

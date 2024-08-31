@@ -3,6 +3,7 @@
 <head>
     <link rel="shortcut icon" href="{{url_for('static',filename='resources/icons/kokona.ico')}}"/>
     <title>Album Compose - {{config.appName}}</title>
+    {%include "htmlHeadTemplate.html"%}
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script src="{{url_for('static',filename='javascripts/albumCompose.js')}}"></script>
     <style>

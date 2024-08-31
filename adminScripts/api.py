@@ -1,6 +1,7 @@
 from flask import Flask, render_template as render_template, request, session, redirect, url_for,jsonify, send_from_directory, Response, abort, Blueprint, current_app
 from flask_mysqldb import MySQL
 from werkzeug.exceptions import HTTPException
+import time
 
 import os
 import sys
@@ -23,11 +24,12 @@ adminApp = Blueprint('adminApp', __name__)
 @adminApp.before_request
 def checkAuth():
     apiKey=request.headers.get('APIKEY')
-    print(apiKey)
     if (("userType" not in session or session["usertype"] not in ["superAdmin"]) and request.remote_addr not in getIPWhitelist()) and apiKey!=configFile.flaskAppConfig["secretKey"]:
         if "logged_in" in session and "userType" in session:
+            time.sleep(2000000)
             abort(403)
         else:
+            time.sleep(2000000)
             abort(403)
 
 # @adminApp.before_request
@@ -53,7 +55,11 @@ def createUser():
 
 @adminApp.route("/changeUserType",methods=["POST"])
 def changeUserType():
-    pass
+    userGroupToUserType=request.get_json()
+    values=None
+    cur=current_app.config["database"].connection.cursor()
+    cur.executemany(f"update cmuser set userType=%s where userGroup in %s",(values))
+    cur.close()
 
 @adminApp.route("/login")
 def login():

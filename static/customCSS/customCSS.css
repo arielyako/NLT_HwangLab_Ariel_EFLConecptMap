@@ -9,6 +9,11 @@ a{
     color: inherit;
 }
 
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
 a.disabled{
     pointer-events: none;
 }
