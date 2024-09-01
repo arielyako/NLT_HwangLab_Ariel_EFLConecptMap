@@ -70,7 +70,7 @@ def loginSubmit():
 def logout():
     teacherAdmin=teacherAdminClass()
     teacherAdmin._logout()
-    return redirect(url_for("adminApp.login"))
+    return redirect(url_for("/teacher/login?a80fvuvf80u-JCueudj=JKcido20dsdifjMXsdldo2fkfk(djfkllSD)ikdkfmCVj66ds78890--SDjdh2CSf3jjlasuoawui102h0ng2jg98n28nu8sdunc98un27y127y7yf78y389un89usduiji78hweihsduijuijfsduuihwef2389u89uerf89un2389un8unasduojnuojnfd89usdc189u1289u1289uunfvuojnwe89unojn"))
 
 
 #pre-tests
@@ -82,7 +82,6 @@ def renderPretestPage():
 def preTestCheckStatus():
     preTest=preTestClass()
     userGroupFilter=request.form.get("userGroupFilter")
-    print(userGroupFilter)
     return preTest._checkStudentStatus(userGroupFilter)
 
 

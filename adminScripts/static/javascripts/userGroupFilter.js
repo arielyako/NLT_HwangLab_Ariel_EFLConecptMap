@@ -50,7 +50,9 @@ function renderUserGroupFilter(renderFunction){
         label.textContent = classGroup[userGroup].toUpperCase();
 
         checkbox.addEventListener("change",function(){
-            renderFunction.apply(null,[getCheckedCheckboxValues()]);
+            console.log(activeFilter);
+            activeFilter['userGroup']=getCheckedCheckboxValues();
+            renderFunction.apply(null,[activeFilter['userGroup']]);
         });
 
         userGroupFilterContainer.appendChild(checkbox);

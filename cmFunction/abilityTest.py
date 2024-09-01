@@ -64,18 +64,19 @@ class abilityTestClass:
         #add filter to the query
         if userGroupFilter is not None and userGroupFilter!="":
             userGroupFilter=json.loads(userGroupFilter)
+
+            if len(userGroupFilter)==0:
+                return jsonify({"studentStatus":[]})
+            
             userGroupFilter=tuple(userGroupFilter)
             baseQuery=baseQuery+f" where userGroup in %s"
             queryParams.append(userGroupFilter)
 
-        #if there's no filter, no need to query
-        try:
-            if len(userGroupFilter==0):
-                return jsonify({"studentStatus":[]})
-        except:
-            pass
+
+            
         
         cur=current_app.config['database'].connection.cursor()
+        
 
         cur.execute(baseQuery,queryParams)
         studentStatus=cur.fetchall()

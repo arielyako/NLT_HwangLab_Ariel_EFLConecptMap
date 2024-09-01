@@ -24,12 +24,13 @@
             const filterContainer=document.getElementById("filterContainer");
             const dataContainer=document.getElementById("dataContainer");
             const refreshButton=document.getElementById('refreshButton');
-    
-            var userGroupFilter;
+
+            var activeFilter={};
         </script>
         {%if scripts=='preTestStatus'%}
             <script src="{{ url_for('teacherApp.static', filename='javascripts/preTest.js') }}"></script>
             <script>
+                var userGroupFilter;
                 var renderFunction = getPreTestStatus;
                 renderFunction();
             </script>
@@ -41,14 +42,16 @@
 
         {%endif%}
 
+        {%for filter in filters%}
+            {%if filter=='userGroup'%}
+            <script src="{{ url_for('teacherApp.static', filename='javascripts/userGroupFilter.js') }}"></script>
+            <script>
+                renderUserGroupFilter(renderFunction);
+            </script>
+            {%endif%}
+        {%endfor%}
+
     </body>
 
-    {%for filter in filters%}
-        {%if filter=='userGroup'%}
-        <script src="{{ url_for('teacherApp.static', filename='javascripts/userGroupFilter.js') }}"></script>
-        <script>
-            renderUserGroupFilter(renderFunction);
-        </script>
-        {%endif%}
-    {%endfor%}
+    
 </html>
