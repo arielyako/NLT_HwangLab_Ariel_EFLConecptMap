@@ -94,3 +94,7 @@ function getPreTestStatus(userGroups=null){
         }
     })
 }
+
+//TODO: make pre-test scoring mechanism
+//browsing
+//scoring
