@@ -11,7 +11,7 @@
 
             <div class="p-2" id="filterContainer"></div>
             <div class="p-2">
-                <button class="btn btn-primary" id="refreshButton">refresh</button>
+                <button class="btn btn-primary" id="refreshButton"><i class="bi bi-arrow-clockwise"></i> refresh</button>
             </div>
 
         </div>
@@ -50,6 +50,15 @@
             </script>
             {%endif%}
         {%endfor%}
+
+        <script>
+            refreshButton.addEventListener("click",function(){
+                let refreshButtonInner=refreshButton.innerHTML;
+                renderFunction(activeFilter['userGroup']).done(function(){
+
+                });
+            })
+        </script>
 
     </body>
 

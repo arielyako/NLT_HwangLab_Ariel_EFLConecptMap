@@ -7,6 +7,8 @@ var leavingPageInterval={ value: null };
 var essayContentReady=false;
 var documentTitle;
 
+var leaveFromSubmit=false;
+
 function submitTest() {
     submitButtonLoading = buttonLoadingState(submitButton);
     
@@ -24,6 +26,7 @@ function submitTest() {
         type: "POST",
         data: {"essayContent":essayContent},
         success: function () {
+            leaveFromSubmit=true;
             buttonFinishLoadingState(submitButtonLoading, true);
             notify("submit success","bg-success text-white");
             setTimeout(function(){
@@ -31,6 +34,7 @@ function submitTest() {
             },100);
         },
         error: function () {
+            leaveFromSubmit=false;
             buttonFinishLoadingState(submitButtonLoading, false);
         },
         complete: function () {
@@ -162,7 +166,14 @@ document.addEventListener("paste",function(event){event.preventDefault();});
 document.addEventListener('keydown', function(event) {
     if (event.ctrlKey && event.key === 's') {
         event.preventDefault(); // Prevent the default save action
-        submitTest(); // Call your submitTest function
+        // submitTest(); // Call your submitTest function
     }
 });
 
+window.addEventListener('beforeunload', function (e) {
+    if(!leaveFromSubmit){
+        var confirmationMessage = 'Are you sure you want to leave? Your answer will not be recorded and you need to redo your work.';
+        e.returnValue = confirmationMessage; // For most browsers
+        return confirmationMessage; // For some older browsers
+    }
+});

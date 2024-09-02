@@ -78,6 +78,7 @@ function renderUserGroupFilter(renderFunction){
         groupFilters.forEach(checkbox => {
             checkbox.checked=true;
         });
+        activeFilter['userGroup']=null;
         renderFunction();
     });
 

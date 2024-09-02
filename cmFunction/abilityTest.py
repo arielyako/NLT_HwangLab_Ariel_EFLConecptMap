@@ -85,6 +85,19 @@ class abilityTestClass:
 
         return jsonify({"studentStatus":studentStatus})
     
+    def _reset(self,username):
+        cur=current_app.config['database'].connection.cursor()
+        
+
+        cur.execute(f"update cmUser set {self.doneField}=0 where username=%s",(username,))
+        cur.execute(f"delete from {self.studentTestTableName} where username=%s",(username,))
+        studentStatus=cur.fetchall()
+        studentStatus=fetchToDict(cur,studentStatus,outputMany=True)
+        current_app.config['database'].connection.commit()
+        cur.close()
+
+        return Response(status=204)
+    
     def _teacherBrowse(self,statusFilter):
         cur=current_app.config['database'].connection.cursor()
 

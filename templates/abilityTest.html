@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <link rel="shortcut icon" href="{{url_for('static',filename='resources/icons/kokona.ico')}}"/>
     <title>{{testType}} - {{config.appName}}</title>
@@ -9,6 +9,19 @@
 </head>
 <body class="bg-secondary-subtle">
     {% include "navbar.html" %}
+    <div class="container-sm rounded-4 bg-warning text-dark px-5 py-3 d-flex justify-content-between" id="earlySuperWarning" style="margin-top: 80px;">
+        <div>
+            <p class="m-0"><strong>WARNING:</strong> leaving this page for 5 seconds will result in automatic test submission.</p>
+            <p class="m-0">using automatic translation feature from English to another language may translate your work too on older web browsers. You can leave this page first and turn automatic translation off first.</p>
+            <p class="m-0">some unsupported browsers do not support word counter. Don't worry, your answer will still be submitted. Just estimate the word count by yourself. </p>
+        </div>
+        <button type="button" class="btn-close" aria-label="Close" id="closeWarning"></button>
+    </div>
+    <script>
+        document.getElementById("closeWarning").addEventListener("click",function(){
+            document.getElementById("earlySuperWarning").classList.add("d-none");
+        })
+    </script>
     <div class="container-xxl" style="margin-top: 80px;">
         <div class="row">
             <div class="col-md-7 p-2 bento-md d-flex flex-column justify-content-center" style="height:90vh">
@@ -46,7 +59,8 @@
     
             </div>
             <div class="col-md-5 p-2 ps-md-4 d-flex flex-column justify-content-center bento-md flex-wrap" style="height:85vh">
-                <div class="rounded-4 w-100 p-3 bg-body overflow-y-scroll bento-md" contenteditable="true" style="height:50vh;min-height:30vh" id="essayWritingBody"><p class="essay-paragraph" placeholder="write paragraph here..."></p></div>
+                <div class="rounded-4 w-100 p-3 bg-body overflow-y-scroll bento-md" contenteditable="true" style="height:50vh;min-height:30vh" id="essayWritingBody" translate="no"><p class="essay-paragraph" placeholder="write paragraph here..."></p></div>
+
                 <div class="d-flex flex-wrap bg-body rounded-4 p-3 px-4 mt-3 w-100">
 
 
@@ -69,7 +83,7 @@
                         </div>
                     </div>
 
-                    <button class="btn btn-primary m-1 flex-grow-1" id="submitButton">
+                    <button class="btn btn-primary m-1 flex-grow-1" data-bs-toggle="modal" data-bs-target="#submitConfirmation">
                         submit
                     </button>
                     
@@ -79,5 +93,19 @@
     </div>
 
     {% include "footer.html" %}
+
+    <div class="modal fade" id="submitConfirmation" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-body">
+              <p>Are you sure you want to submit your answer?</p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">cancel</button>
+              <button class="btn btn-primary" id="submitButton">submit</button>
+            </div>
+          </div>
+        </div>
+    </div>
 </body>
 </html>

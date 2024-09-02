@@ -20,9 +20,50 @@ function createStatusCard(studentStatus){
     }
     doneStatusSpan.innerHTML=icon;
 
+    let resetButton=document.createElement("button");
+    resetButton.innerHTML=`reset`;
+    resetButton.className="btn-sm btn rounded-pill btn-danger ms-2 collapse";
+    resetButton.disabled=!studentStatus['preTestDone'];
+    resetButton.id="reset-"+studentStatus["username"];
+
+    let resetButtonCover=document.createElement("button");
+    resetButtonCover.innerHTML=`<i class="bi bi-bootstrap-reboot"></i>`;
+    resetButtonCover.className="btn-sm btn rounded-pill btn-outline-primary ms-2";
+    resetButtonCover.setAttribute("data-bs-toggle","collapse")
+    resetButtonCover.setAttribute("href","#reset-"+studentStatus["username"])
+    resetButtonCover.setAttribute("role","button")
+    resetButtonCover.setAttribute("aria-expanded","false")
+
+    resetButton.addEventListener("click",function(){
+        let resetButtonInner=resetButton.innerHTML;
+        resetButton.disabled=true;
+        resetButton.innerHTML=`<div class="spinner-border" role="status"><span class="sr-only">Loading...</span></div>`;
+        $.ajax({
+            url:"/teacher/pre-test/checkStatus/reset",
+            method:"POST",
+            data:{"username":studentStatus['username']},
+            success:function(){
+                console.log(studentStatus['username']);
+                doneStatusSpan.className="text-danger fs-3";
+                let icon=`<i class="bi bi-exclamation-circle-fill"></i>`
+                doneStatusSpan.classList.remove("text-success");
+                doneStatusSpan.classList.add("text-danger");
+                doneStatusSpan.title="not done";
+                doneStatusSpan.innerHTML=icon;
+                resetButton.innerHTML=resetButtonInner;
+            }
+        })
+    });
+
+    let statusDiv=document.createElement('div');
+    statusDiv.className="d-flex";
+    statusDiv.append(doneStatusSpan);
+    statusDiv.append(resetButtonCover);
+    statusDiv.append(resetButton);
+
     card.appendChild(usernameSpan);
     card.appendChild(realNameSpan);
-    card.appendChild(doneStatusSpan);
+    card.appendChild(statusDiv);
 
     return card;
 }
@@ -35,7 +76,7 @@ function getPreTestStatus(userGroups=null){
     }
 
     dataContainer.innerHTML="";
-    $.ajax({
+    return $.ajax({
         url:"/teacher/pre-test/checkStatus/getStatus",
         type:"POST",
         data:{'userGroupFilter':userGroups},
