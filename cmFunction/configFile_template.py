@@ -47,18 +47,17 @@ experimentalConfig={
     "minPhoto":3,
     "topics":{
         1:{
-            "topicName":"favorite restaurant around school",
-            "scaffoldingForCG":["introduction","content_1","content_2","content_3","conclusion"]
+            "topicName":"School culinary adventure",
+            "scaffoldingForCG":["introduction","The seller","the taste","the reciepe","conclusion"]
         },
         2:{
             "topicName":"Indonesia Independence Day Celebration",
-            "scaffoldingForCG":["introduction","content_1","content_2","content_3","conclusion"]
+            "scaffoldingForCG":["introduction","participants and locations","the activities","celebration outcome","conclusion"]
         },
         3:{
-            "topicName":"free topic",
-            "scaffoldingForCG":["introduction","content_1","content_2","content_3","conclusion"]
+            "topicName":"Passion and Hobbies",
+            "scaffoldingForCG":["introduction","how to do it?","why do you enjoy it?","where can you enjoy it?","conclusion"]
         }
-    
     },
     "currentTopic":2,
     "topRecommendationLimit":7,

@@ -23,7 +23,7 @@ from cmFunction.abilityTest import abilityTestClass,postTestClass, preTestClass
 
 studentApp=Blueprint("studentApp",__name__)
 
-cmEssayRevisionClass={"EG":cmEssayRevisionClass_EG,'CG1':cmEssayRevisionClass_CG1}
+cmEssayRevisionClass={"EG":cmEssayRevisionClass_EG,'CG1':cmEssayRevisionClass_CG1,'unassigned':None}
 #utilities
 
 
@@ -495,8 +495,15 @@ def essayPeerRevisionBrowser():
         topRecommendation=request.form.get("topRecommendation")
     else:
         topRecommendation=False
-    cmEssayRevision=cmEssayRevisionClass[session["userType"]]()
+    
+    try:
+        cmEssayRevision=cmEssayRevisionClass[session["userType"]]()
+    except:
+        return jsonify({"items":[],"allowAddNew":False})
+
     return cmEssayRevision._peerBrowse(topRecommendation)
+
+        
 
 @studentApp.route("/friendEssay/<essayRevisionID>",methods=["GET"])
 def essaypeerRevision(essayRevisionID):

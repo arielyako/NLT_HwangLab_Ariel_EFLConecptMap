@@ -1,7 +1,7 @@
 var submitButton;
 var essayWritingBody;
 var essayContent;
-var strikeCountdown = 5;
+var strikeCountdown = 45;
 var testInterval={ value: null };;
 var leavingPageInterval={ value: null };
 var essayContentReady=false;
