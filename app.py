@@ -55,6 +55,11 @@ def globalErrorHandling(e):
         # For non-HTTP errors, use your existing errorHandler function
         return errorHandler(e)
 
+@mainApp.route("/frontEndErrorCatcher",methods=["POST"])
+def frontEndErrorCatcher():
+    error=request.form.get("message")
+    print(error)
+    return Response(status=204)
 
 mainApp.register_blueprint(studentApp)
 mainApp.register_blueprint(teacherApp,url_prefix="/teacher")

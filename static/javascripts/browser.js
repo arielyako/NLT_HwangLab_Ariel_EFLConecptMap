@@ -694,7 +694,6 @@ function browseEssayOption(container,inputName,selectedEssayDraftID,routeSourceD
             url:routeSourceData,
             type:"GET",
             success:function(response){
-                console.log(response)
                 for(let essay of response){
                     let checkedStat=false;
                     if(essay["essayID"]===selectedEssayDraftID){
@@ -746,7 +745,6 @@ function browseRecommendedPeerEssay(container){
             // items=[];
             if(items.length>0){
                 items.forEach((essay, index) => {
-                    console.log("The index of the current essay is: " + index);
                     if(index==limit-1){
                         let essayCard = createEssayLink(essay,url=null,specialURL="/friendEssay/browse");
                         let blurOverlayer=document.createElement("div");

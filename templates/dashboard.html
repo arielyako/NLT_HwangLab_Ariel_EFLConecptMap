@@ -3,7 +3,6 @@
 <head>
     <link rel="shortcut icon" href="{{url_for('static',filename='resources/icons/kokona.ico')}}"/>
     <title>Dashboard - {{config.appName}}</title>
-    <script src="{{url_for('static',filename='javascripts/browser.js')}}"></script>
     {%include "htmlHeadTemplate.html"%}
 </head>
 <body class="bg-secondary-subtle">
@@ -44,6 +43,7 @@
         </div>
     </div>
     <hr class="col-lg-4 col-md-6 col-8 mx-auto">
+    
     <div class="container-lg mt-5 bg-body-tertiary rounded-md-4 p-4 py-5 px-0 px-md-4">
         <h2 class="px-3 px-md-0">See what your friends are doing</h2>
         <div id="recommendedPeerEssayContainer" class="row g-md-3 mt-3 mt-5">
@@ -76,6 +76,10 @@
                     {%endfor%}
         </div>
     </div>
+    <script src="{{url_for('static',filename='javascripts/browser.js')}}"></script>
+    <script>
+        browseRecommendedPeerEssay("recommendedPeerEssayContainer");
+    </script>
 
     {%endif%}
 
@@ -142,7 +146,7 @@
     {% include "footer.html" %}
 </body>
 <script>
-    browseRecommendedPeerEssay("recommendedPeerEssayContainer");
+    
     getRealName("yourNameDashboard");
 </script>
 </html>

@@ -85,7 +85,7 @@ function loadTestMaterials(){
 
             createCarousel(photos);
 
-            document.getElementById("writingPromptContainer").innerText=instruction;
+            document.getElementById("writingPromptContainer").textContent=instruction;
 
             startCountdown(timeLimit, testInterval, displayTimer, function () {
                 notify("time's up");
@@ -129,7 +129,7 @@ function countWords() {
     
     let count=0;
     for(let paragraph of paragraphs){
-        let text=paragraph.innerText;
+        let text=paragraph.textContent;
         let words = text.trim().split(" ");
         let nonEmptyWords = words.filter(function(str) { return str != "" });
         count = nonEmptyWords.length;
@@ -149,7 +149,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     submitButton.addEventListener("click",submitTest);
 
-    essayWritingBody.addEventListener("input",function(){
+    try{essayWritingBody.addEventListener("input",function(){
         countWords();
         if(essayWritingBody.innerHTML==null||essayWritingBody.innerHTML==""){
             let p=document.createElement("p");
@@ -157,9 +157,21 @@ document.addEventListener("DOMContentLoaded", () => {
             p.setAttribute("placeholder","start writing here...");
             essayWritingBody.appendChild(p);
             p.focus();
-            console.log(essayWritingBody);
          }
-    })
+    });} catch(error){
+        notify("word counter error, sending error report to the server...");
+        $.ajax({
+            url:"/frontEndErrorCatcher",
+            type:"post",
+            data:{"message":error},
+            success:function(){
+                notify("error message received");
+            },
+            error:function(jqXHR){
+                notify("failed to send error message");
+            }
+        })
+    }
 });
 
 document.addEventListener("paste",function(event){event.preventDefault();});
