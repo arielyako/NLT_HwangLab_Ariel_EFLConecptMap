@@ -74,6 +74,8 @@ def logout():
 
 
 #pre-tests
+
+#status
 @teacherApp.route("/pre-test/checkStatus",methods=["GET"])
 def renderPretestPage():
     return render_template("teacherTool.html",filters=["userGroup"],scripts="preTestStatus")
@@ -89,6 +91,20 @@ def resetpreTest():
     resetUsername=request.form.get("username")
     preTest=preTestClass()
     return preTest._reset(resetUsername)
+
+#scoring
+
+@teacherApp.route("/pre-test/browse",methods=["GET"])
+def renderPretestBrowsePage():
+    return render_template("teacherTool.html",filters=["isGraded"],scripts="preTestBrowse")
+
+@teacherApp.route("/pre-test/browse/getData",methods=["POST"])
+def preTestBrowse():
+    preTest=preTestClass()
+    gradedFilter=request.form.get("gradedFilter")
+    return preTest._teacherBrowse(session["username"],gradedFilter)
+
+
 
 
     

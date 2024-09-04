@@ -61,6 +61,7 @@ class abilityTestClass:
         baseQuery = f"select username, realName, {self.doneField} from cmuser"
         queryParams = []
 
+        print(userGroupFilter,type(userGroupFilter))
         #add filter to the query
         if userGroupFilter is not None and userGroupFilter!="":
             userGroupFilter=json.loads(userGroupFilter)
@@ -98,10 +99,20 @@ class abilityTestClass:
 
         return Response(status=204)
     
-    def _teacherBrowse(self,statusFilter):
+    def _teacherBrowse(self,teacherID,gradedFilter):
         cur=current_app.config['database'].connection.cursor()
 
-        gradedFilter=tuple(statusFilter)
+        if gradedFilter is not None and gradedFilter!="":
+            gradedFilter=json.loads(gradedFilter)
+
+            if len(gradedFilter)==0:
+                return jsonify([])
+            
+            gradedFilter=tuple(gradedFilter)
+        else:
+            gradedFilter=(True,False)
+
+        
         # pageSize=20
         # offset=(pageNumber - 1) * pageSize
 
@@ -117,10 +128,12 @@ class abilityTestClass:
 
         # total_pages=(totalRows+pageSize-1)//pageSize
 
-        cur.execute(f"with stat as (SELECT {self.studentTestTableName}.*, CASE WHEN {self.studentTestTableName}_score.{self.idField} IS NOT NULL THEN TRUE ELSE FALSE END AS graded FROM {self.studentTestTableName} LEFT JOIN {self.studentTestTableName}_score ON {self.studentTestTableName}.{self.idField} = {self.studentTestTableName}_score.{self.idField}) select * from stat where graded in %s",(gradedFilter,))
-        testContent=cur.fetchall()
-        testContent=fetchToDict(cur,testContent,outputMany=False)
+        cur.execute(f"with stat as (SELECT {self.studentTestTableName}.{self.idField}, SUBSTRING({self.studentTestTableName}.essayContent,1,50) as essayContent,scoreTable.coherenceCohesion,scoreTable.lexicalResource,scoreTable.grammar,scoreTable.overall, CASE WHEN scoreTable.{self.idField} IS NOT NULL THEN TRUE ELSE FALSE END AS graded FROM {self.studentTestTableName} LEFT JOIN (SELECT * FROM {self.studentTestTableName}_score WHERE raterUsername=%s) AS scoreTable ON {self.studentTestTableName}.{self.idField} = scoreTable.{self.idField}) select * from stat where graded in %s",(teacherID,gradedFilter,))
+        testTable=cur.fetchall()
+        testTable=fetchToDict(cur,testTable,outputMany=False)
         cur.close()
+
+        return jsonify(testTable)
     
     def _load(self):
         cur=current_app.config['database'].cursor()
@@ -143,7 +156,7 @@ class preTestClass(abilityTestClass):
         super().__init__()
         self.studentTestTableName="cmpretest"
         self.doneField="preTestDone"
-        self.idField="preTestID"
+        self.idField="pretestID"
 
         if "preTestID" in kwargs:
             self.ID=kwargs["preTestID"]

@@ -3,6 +3,7 @@
         <title>teacher login</title>
         {%include 'htmlHeadTemplate.html'%}
         <script src="{{ url_for('static', filename='javascripts/user.js') }}"></script>
+        <script src="{{ url_for('teacherApp.static', filename='javascripts/checkBoxFilter.js') }}"></script>
     </head>
     <body class="bg-secondary-subtle">
         {%include "teacherSidebar.html"%}
@@ -27,26 +28,47 @@
 
             var activeFilter={};
         </script>
+        <script src="{{ url_for('teacherApp.static', filename='javascripts/preTest.js') }}"></script>
         {%if scripts=='preTestStatus'%}
-            <script src="{{ url_for('teacherApp.static', filename='javascripts/preTest.js') }}"></script>
             <script>
-                var userGroupFilter;
                 var renderFunction = getPreTestStatus;
-                renderFunction();
+                renderFunction(activeFilter);
             </script>
-        {%elif scripts=='preTestScoring'%}
-
+        {%elif scripts=='preTestBrowse'%}
+        {%include 'essayModal.html'%}
+        <script>
+            var renderFunction = preTestBrowse;
+            renderFunction(activeFilter);
+        </script>
         {%elif scripts=='preTestScoreRecap'%}
 
         {%elif scripts=='albumStatus'%}
 
         {%endif%}
 
+        
         {%for filter in filters%}
             {%if filter=='userGroup'%}
-            <script src="{{ url_for('teacherApp.static', filename='javascripts/userGroupFilter.js') }}"></script>
             <script>
-                renderUserGroupFilter(renderFunction);
+                var userGroups={
+                    "12A":1,
+                    "12B":2,
+                    "12C":3,
+                    "12D":4,
+                    "12E":5,
+                    "12F":6,
+                    "12G":7,
+                }
+                renderCheckBoxFilter(renderFunction,filterText="filter by class",filterName="userGroup",options=userGroups);
+            </script>
+            {%endif%}
+            {%if filter=='isGraded'%}
+            <script>
+                var gradeStatuses={
+                    'graded':1,
+                    'not graded':0
+                }
+                renderCheckBoxFilter(renderFunction,filterText="filter by graded status",filterName="isGraded",options=gradeStatuses);
             </script>
             {%endif%}
         {%endfor%}
@@ -54,7 +76,7 @@
         <script>
             refreshButton.addEventListener("click",function(){
                 let refreshButtonInner=refreshButton.innerHTML;
-                renderFunction(activeFilter['userGroup']).done(function(){
+                renderFunction(activeFilter).done(function(){
 
                 });
             })

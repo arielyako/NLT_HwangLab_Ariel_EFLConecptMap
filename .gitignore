@@ -5,3 +5,4 @@ cmFunction/configFile.py
 /.venv
 /.vscode
 runVenv_deploy.bat
+/__pycache__
