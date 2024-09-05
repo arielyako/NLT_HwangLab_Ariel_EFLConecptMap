@@ -86,9 +86,16 @@ experimentalConfig={
     "preTestTimeLimit":20*60,
     "postTestTimeLimit":20*60,
     "preTestOpen":True,
-    "postTestOpen":False
+    "postTestOpen":False,
+     "tools":[
+        {"name":"help","url":"/help","bs-icon":"bi bi-question-circle"},
+        {"name":"Google Translate","url":"https://translate.google.com/","bs-icon":"bi bi-translate"},
+        {"name":"Youtube, for music","url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","bs-icon":"bi bi-youtube"},
+        {"name":"Basic Grammars","url":"https://www.talkenglish.com/grammar/grammar.aspx","bs-icon":"bi bi-question-circle"}
+    ],
+    "scoringRubric":{"fullName":["taskAchievement","coherenceCohesion","lexicalResource","grammar","overall"],"abbreviation":['T.A','C.C.','L.R.','gra.']}
 }
 
 visualConfig={
-    "imagePlaceholder":"https://w.wallha.com/ws/14/J29NK3F6.png"
+    "imagePlaceholder":"https://truth.bahamut.com.tw/s01/202307/38606692a20c0dc5611e9fa7d1cf7ce3.JPG"
 }

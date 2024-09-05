@@ -1,8 +1,10 @@
 from cmFunction import configFile
 from flask import Flask, render_template, request, session, redirect, url_for,jsonify, Response, current_app
-from cmFunction.commonFunction import errorHandler,fetchToDict
+from cmFunction.commonFunction import errorHandler,fetchToDict, constructScore
 from cmFunction import configFile
 import jsons,json
+
+import time
 
 class abilityTestClass:
     def __init__(self):
@@ -17,6 +19,8 @@ class abilityTestClass:
         self.ID:int=None
         self.essayContent:str=None
         self.dateSubmitted=None
+
+        self.score:float=None
         
 
     def _getWritingPrompt(self):
@@ -73,8 +77,6 @@ class abilityTestClass:
             baseQuery=baseQuery+f" where userGroup in %s"
             queryParams.append(userGroupFilter)
 
-
-            
         
         cur=current_app.config['database'].connection.cursor()
         
@@ -130,23 +132,65 @@ class abilityTestClass:
 
         cur.execute(f"with stat as (SELECT {self.studentTestTableName}.{self.idField}, SUBSTRING({self.studentTestTableName}.essayContent,1,50) as essayContent,scoreTable.coherenceCohesion,scoreTable.lexicalResource,scoreTable.grammar,scoreTable.overall, CASE WHEN scoreTable.{self.idField} IS NOT NULL THEN TRUE ELSE FALSE END AS graded FROM {self.studentTestTableName} LEFT JOIN (SELECT * FROM {self.studentTestTableName}_score WHERE raterUsername=%s) AS scoreTable ON {self.studentTestTableName}.{self.idField} = scoreTable.{self.idField}) select * from stat where graded in %s",(teacherID,gradedFilter,))
         testTable=cur.fetchall()
-        testTable=fetchToDict(cur,testTable,outputMany=False)
+        testTable=fetchToDict(cur,testTable,outputMany=True)
         cur.close()
 
         return jsonify(testTable)
-    
-    def _load(self):
-        cur=current_app.config['database'].cursor()
 
-        cur.execute(f"select essayContent,dateSubmitted from {self.studentTestTableName} where {self.idField}=%s",(self.ID,))
+    
+    def _load(self,raterUsername=None):
+        try:
+            if raterUsername is None:
+                raterUsername=session['username']
+        except:
+            pass
+
+        cur=current_app.config['database'].connection.cursor()
+        #SELECT testTable.*,scoreTable.* FROM cmpretest as testTable LEFT JOIN (SELECT * FROM cmpretest_score WHERE raterUsername='teacher01') AS scoreTable ON testTable.pretestID=scoreTable.pretestID WHERE testTable.pretestID=15;
+
+
+        cur.execute(f"SELECT testTable.pretestID,testTable.essayContent,testTable.dateSubmitted, scoreTable.taskAchievement,scoreTable.coherenceCohesion,scoreTable.lexicalResource,scoreTable.grammar,scoreTable.overall FROM {self.studentTestTableName} as testTable LEFT JOIN (SELECT * FROM {self.studentTestTableName}_score WHERE raterUsername=%s) AS scoreTable ON testTable.{self.idField}=scoreTable.{self.idField} WHERE testTable.pretestID=%s;",(raterUsername,self.ID,))
         testContent=cur.fetchall()
         testContent=fetchToDict(cur,testContent,outputMany=False)
         cur.close()
 
         self.essayContent=testContent["essayContent"]
         self.dateSubmitted=testContent["dateSubmitted"]
+        self.scores=constructScore(testContent)
 
-        return jsonify(jsons.dumps(self))
+        return jsonify(jsons.dump(self))
+    
+    def _submitScore(self,scores,raterUsername=None):
+        try:
+            if raterUsername is None:
+                raterUsername=session['username']
+            scores=json.loads(scores)
+        except:
+            pass
+        
+        #calculate the overall score
+        scores['overall']=float(sum([int(val) for val in list(scores.values())])) / len(scores)
+        #construct the query
+        scoringRubric=configFile.experimentalConfig["scoringRubric"]["fullName"]
+        scoringRubric_forQuery=', '.join(scoringRubric)
+        scoringRubric_forQueryValue=', '.join([f"%s" for i in range(len(scoringRubric))])
+        update_clause = ', '.join([f"{col} = VALUES({col})" for col in scoringRubric])
+        query = f"""
+            INSERT INTO {self.studentTestTableName}_score ({self.idField}, raterUsername, {scoringRubric_forQuery})
+            VALUES (%s, %s, {scoringRubric_forQueryValue})
+            ON DUPLICATE KEY UPDATE
+            {update_clause}
+        """
+
+        value = (self.ID, raterUsername) + tuple(scores[key] for key in scores)
+        cur=current_app.config['database'].connection.cursor()
+        
+        cur.execute(query,value)
+
+        current_app.config['database'].connection.commit()
+        cur.close()
+
+        return jsonify(scores)
 
 
 

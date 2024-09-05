@@ -27,6 +27,8 @@ from cmFunction import configFile
 
 teacherApp = Blueprint('teacherApp', __name__,template_folder="templates",static_folder="static")
 
+    
+
 def getIPWhitelist():
     IPWhitelist=["127.0.0.1"]
     return IPWhitelist
@@ -93,6 +95,11 @@ def resetpreTest():
     return preTest._reset(resetUsername)
 
 #scoring
+@teacherApp.route("/getScoringRubric",methods=["GET"])
+def sendScoringRubric():
+    rubricType=request.args.get("rubricType")
+    scoringRubric=configFile.experimentalConfig["scoringRubric"][rubricType]
+    return jsonify(scoringRubric)
 
 @teacherApp.route("/pre-test/browse",methods=["GET"])
 def renderPretestBrowsePage():
@@ -103,6 +110,19 @@ def preTestBrowse():
     preTest=preTestClass()
     gradedFilter=request.form.get("gradedFilter")
     return preTest._teacherBrowse(session["username"],gradedFilter)
+
+@teacherApp.route("/pre-test/load",methods=["POST"])
+def loadPreTest():
+    preTestID=request.form.get("preTestID")
+    preTest=preTestClass(preTestID=preTestID)
+    return preTest._load()
+
+@teacherApp.route("/pre-test/submitScore",methods=["POST"])
+def scorePreTest():
+    preTestID=request.form.get("activeID")
+    preTest=preTestClass(preTestID=preTestID)
+    scores=request.form.get("scores")
+    return preTest._submitScore(scores)
 
 
 

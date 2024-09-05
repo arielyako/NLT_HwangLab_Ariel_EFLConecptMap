@@ -6,23 +6,24 @@
             <h1 class="modal-title fs-5" id="essayOnlyLabel">test content</h1>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body overflow-auto" style="height:75vh;">
-            ...
+        <div class="modal-body overflow-auto" id="modalBody" style="height:75vh;">
+
         </div>
         <div class="modal-footer">
-            {%set scoringRubric=['T.A','C.C.','L.R.','gra.']%}
             <div class="d-flex">
                 <div class="col row">
-                    {%for sr in scoringRubric%}
+                    {%for i in range(config.scoringRubric['manual']|length)%}
                     <div class="col-lg-3 col-6 p-1">
                         <div class="input-group flex-nowrap flex-shrink-1">
-                            <span class="input-group-text" data-bs-toggle="tooltip" data-bs-title="Another tooltip">{{sr}}</span>
-                            <input type="text" class="form-control px-1" placeholder="0" aria-label="Username">
+                            <span class="input-group-text" data-bs-toggle="tooltip" data-bs-title="Another tooltip">{{config.scoringRubric['abbreviation'][i]}}</span>
+                            <input type="number" min="0" max="9" step="1" class="form-control px-1" placeholder="0" aria-label="{{config.scoringRubric['fullName'][i]}}" id="{{config.scoringRubric['fullName'][i]}}">
                         </div>
                     </div>
                     {%endfor%}
                 </div>
-                <div class="d-flex flex-column justify-content-center align-items-center"><button type="button" class="btn btn-primary ms-3">submit</button></div>
+                <div class="d-flex flex-column justify-content-center align-items-center" id="submitButtonContainer">
+                    <!-- <button type="button" class="btn btn-primary ms-3" id="submitButton">submit</button> -->
+                </div>
             </div>
         </div>
 

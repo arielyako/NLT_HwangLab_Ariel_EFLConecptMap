@@ -35,11 +35,14 @@
                 renderFunction(activeFilter);
             </script>
         {%elif scripts=='preTestBrowse'%}
-        {%include 'essayModal.html'%}
-        <script>
-            var renderFunction = preTestBrowse;
-            renderFunction(activeFilter);
-        </script>
+            {%include 'essayModal.html'%}
+            <script src="{{ url_for('teacherApp.static', filename='javascripts/score.js') }}"></script>
+            <script>
+                var renderFunction = preTestBrowse;
+                var getCurrentActiveFunction = getCurrentActivePreTest;
+                renderFunction(activeFilter);
+                // submitEssayScore("/teacher/pre-test/submitScore",getCurrentActiveFunction);
+            </script>
         {%elif scripts=='preTestScoreRecap'%}
 
         {%elif scripts=='albumStatus'%}

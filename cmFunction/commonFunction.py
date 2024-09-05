@@ -93,3 +93,9 @@ def activityLogging(logDetail):
 
     activityLogger.info('IP: %s, requestPath: %s, Username: %s, requestMethod: %s, FormData: %s', ip, requestPath, username, requestMethod, formData)
 
+def constructScore(dictWithScore):
+    scores={}
+    scoringRubric=configFile.experimentalConfig["scoringRubric"]["fullName"]
+    for rubric in scoringRubric:
+        scores[rubric]=dictWithScore[rubric]
+    return scores

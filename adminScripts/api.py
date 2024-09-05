@@ -7,6 +7,7 @@ import os
 import sys
 
 from adminScripts.commonAdminFunction import getIPWhitelist
+from cmFunction.commonFunction import fetchToDict
 
 # Get the current script's directory
 current_directory = os.path.dirname(os.path.realpath(__file__))
@@ -49,9 +50,34 @@ def createUser():
         cur.executemany(f"insert into cmuser (username,userType,realName,userGroup,userKey) values (%s, %s, %s,%s,%s)",(values))
         current_app.config["database"].connection.commit()
         cur.close()
-        return Response(status=200)
+        return Response(status=204)
     except Exception as e:
         return jsonify({"message":e}),500
+
+@adminApp.route("/getUserData",methods=["GET"])
+def getUserData():
+    cur=current_app.config["database"].connection.cursor()
+    cur.execute(f"select username,userKey from cmuser")
+    allUser=cur.fetchall()
+    allUser=fetchToDict(cur,allUser,outputMany=False)
+
+    return jsonify(allUser)
+
+@adminApp.route("/changeUserKeys",methods=["GET,POST"])
+def changeUserKey():
+    # allUser=[user["username"] for user in allUser]
+
+    # for user in allUser:
+    #     classNum=user.split("_")[0]
+    #     classNum=classNum.split("-")
+    #     classNum="".join(classNum)
+
+    values=[()]
+    cur=current_app.config["database"].connection.cursor()
+    cur.executemany(f"update cmuser set userKey=%s where username=%s",(values))
+    current_app.config["database"].connection.commit()
+    cur.close()
+    return Response(status=204)
 
 @adminApp.route("/changeUserType",methods=["POST"])
 def changeUserType():

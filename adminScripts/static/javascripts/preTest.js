@@ -1,3 +1,5 @@
+var activePreTestID;
+
 function createStatusCard(studentStatus){
     let card=document.createElement("div");
     card.className="col-12 col-lg-3 col-md-4 col-sm-6 d-flex flex-column justify-content-center align-items-center border rounded-4 p-3";
@@ -68,7 +70,75 @@ function createStatusCard(studentStatus){
     return card;
 }
 
+function createEssayViewer(essayContent,scores,gradeButton){
+    let modalBody=document.getElementById("modalBody");
+    modalBody.innerHTML="";
+
+    let container=document.createElement('div');
+    let essayBody=document.createElement('div');
+
+    let essayContentParagraphs=essayContent.split('\n');
+
+    console.log(essayContentParagraphs);
+    for(let index=0;index<=essayContentParagraphs.length-1;index++){
+        if(essayContentParagraphs[index]!==null&&essayContentParagraphs[index].trim()!==''){
+            let p=document.createElement('p');
+            let span=document.createElement('span');
+            span.className="text-secondary";
+            p.textContent=essayContentParagraphs[index];
+            let pNum=index+1;
+            span.textContent="paragraph "+pNum;
+            essayBody.append(span);
+            essayBody.appendChild(p);
+        }
+    }
+    container.appendChild(essayBody);
+
+    modalBody.appendChild(container);
+
+    getScoringRubric(function(scoringRubric){
+        let submitButtonContainer=document.getElementById("submitButtonContainer");
+        submitButtonContainer.innerHTML="";
+        let scoreFields={}
+        for(let rubric of scoringRubric){
+            scoreFields[rubric]=document.getElementById(rubric);
+            scoreFields[rubric].value=scores[rubric];
+        }
+
+        let submitButton=document.createElement("button");
+        submitButton.className="btn btn-primary ms-3";
+        submitButton.textContent="submit";
+
+        submitButtonContainer.appendChild(submitButton);
+
+        submitEssayScore("/teacher/pre-test/submitScore",getCurrentActivePreTest,scoringRubric,scoreFields,submitButton,gradeButton);
+
+    })
+}
+
+function loadPreTest(preTestID,gradeButton){
+    activePreTestID=preTestID;
+    $.ajax({
+        url:"/teacher/pre-test/load",
+        type:"POST",
+        data:{"preTestID":preTestID},
+        success:function(response){
+            let essayContent=response["essayContent"];
+            let scores=response["scores"];
+            createEssayViewer(essayContent,scores,gradeButton);
+        },
+        error:function(jqXHR){
+
+        }
+    })
+}
+
+function getCurrentActivePreTest(){
+    return activePreTestID;
+}
+
 function createPreTestTable(preTestData){
+
     // Create the table element
     let table = document.createElement('table');
     table.className = 'table';
@@ -99,19 +169,30 @@ function createPreTestTable(preTestData){
 
         preTestIDColumn.textContent=preTestDatum["pretestID"];
         essayContentColumn.textContent=preTestDatum["essayContent"]+"...";
+
+        let gradeButton=document.createElement("a");
+
         if(preTestDatum["graded"]){
-            scoreColumn.textContent=preTestDatum["overall"]
+            gradeButton.textContent=preTestDatum["overall"];
+            gradeButton.style.cursor="pointer";
+            gradeButton.className="text-primary";
+            scoreColumn.appendChild(gradeButton);
         }
         else{
-            let gradeButton=document.createElement("button");
             gradeButton.className="btn btn-primary";
             gradeButton.textContent="grade";
-            gradeButton.setAttribute("data-bs-toggle","modal");
-            gradeButton.setAttribute("data-bs-target","#essayOnly");
-
 
             scoreColumn.appendChild(gradeButton);
         }
+
+        gradeButton.setAttribute("data-bs-toggle","modal");
+        gradeButton.setAttribute("data-bs-target","#essayOnly");
+
+        
+
+        gradeButton.addEventListener("click",function(){
+            loadPreTest(preTestDatum["pretestID"],gradeButton);
+        });
 
         row.appendChild(preTestIDColumn);
         row.appendChild(essayContentColumn);
@@ -127,6 +208,8 @@ function createPreTestTable(preTestData){
     // Append the table to the DOM
     return table
 }
+
+
 
 function getPreTestStatus(activeFilter){
     let activeUserGroups;

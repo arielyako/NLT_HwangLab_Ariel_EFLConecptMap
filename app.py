@@ -43,6 +43,7 @@ mainApp.config["postTestOpen"]=configFile.experimentalConfig["postTestOpen"]
 
 mainApp.config["tools"]=configFile.experimentalConfig["tools"]
 
+mainApp.config["scoringRubric"]=configFile.experimentalConfig["scoringRubric"]
 
 @mainApp.errorhandler(Exception)
 def globalErrorHandling(e):
