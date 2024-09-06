@@ -13,6 +13,8 @@
         </div>
         <div class="offcanvas-body">
             <ul class="navbar-nav justify-content-start flex-grow-1 ps-4 pe-3 overflow-auto" style="height:80vh;">
+            
+            <!-- pre-test -->
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#pre-test" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                 pre-test
@@ -30,20 +32,44 @@
                 album composing
                 </a>
                 <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="">check status</a></li>
+                    <li><a class="dropdown-item" href="/teacher/album/checkStatus">check status</a></li>
+                </ul>
+            </li>
+
+            <!-- essay-->
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#essay-drafting" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                writing activities
+                </a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#">topic 1</a></li>
+                    <li><a class="dropdown-item" href="#">topic 2</a></li>
+                    <li><a class="dropdown-item" href="#">topic 3</a></li>
+                    <li><a class="dropdown-item" href="#">score draft</a></li>
+                    <li><a class="dropdown-item" href="#">score revision</a></li>
+                </ul>
+            </li>
+
+            <!-- concept map / smart note -->
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#essay-drafting" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                concept map
+                </a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#">check status</a></li>
                     <li><a class="dropdown-item" href="#">scoring</a></li>
                     <li><a class="dropdown-item" href="#">score recap</a></li>
                 </ul>
             </li>
 
-            <!-- album drafting -->
+            <!-- post-test -->
             <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" href="#album-compose" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                album composing
+                <a class="nav-link dropdown-toggle" href="#pre-test" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                post-test
                 </a>
                 <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="#">check status</a></li>
-                    <li><a class="dropdown-item" href="#">scoring</a></li>
+                    <li><a class="dropdown-item" href="/teacher/pre-test/checkStatus">check status</a></li>
+                    <li><a class="dropdown-item" href="/teacher/pre-test/browse">scoring</a></li>
                     <li><a class="dropdown-item" href="#">score recap</a></li>
                 </ul>
             </li>
@@ -61,6 +87,10 @@
         </div>
     </div>
 </nav>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer">
+        
+</div>
 
 <script>
     setTheme();

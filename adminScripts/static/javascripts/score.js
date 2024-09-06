@@ -28,22 +28,30 @@ function submitEssayScore(requestURL,getCurrentActiveFunction,scoringRubric,scor
 
             for(let rubric of scoringRubric){
                 scores[rubric]=scoreFields[rubric].value;
-                if(scores[rubric]==null){
+                if(scores[rubric]==null||scores[rubric]==""){
                     scores[rubric]=0;
                 }
             }
+
+            // let scoringModal = new bootstrap.Modal(document.getElementById('scoringModal'),null);
 
             $.ajax({
                 url:requestURL,
                 type:"POST",
                 data:{"activeID":activeID,"scores":JSON.stringify(scores)},
-                success:function(scores){
-                    console.log(submitButtonInner);
-                    submitButton.innerHTML=submitButtonInner;
-                    submitButton.disabled=false;
+                success:function(scores){                    
                     gradeButton.style.cursor="pointer";
                     gradeButton.className="text-primary";
                     gradeButton.textContent=scores["overall"];
+                    notify("score submitte","bg-success text-white");
+                    // scoringModal.hide();
+                },
+                error:function(){
+
+                },
+                complete:function(){
+                    submitButton.innerHTML=submitButtonInner;
+                    submitButton.disabled=false;
                 }
 
             });

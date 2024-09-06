@@ -80,3 +80,17 @@ function renderCheckBoxFilter(renderFunction, filterText, filterName, options){
     filterContainer.appendChild(optionFilterContainer);
     
 }
+
+function getActiveFilterType(filterType,activeFilter){
+    let activeCertainFilter;
+
+    if(filterType in activeFilter){
+        activeCertainFilter=activeFilter[filterType];
+        activeCertainFilter=JSON.stringify(activeCertainFilter);
+    }
+    else{
+        activeCertainFilter=null;
+    }
+
+    return activeCertainFilter;
+}

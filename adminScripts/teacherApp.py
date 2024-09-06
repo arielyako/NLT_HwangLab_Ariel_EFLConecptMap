@@ -122,8 +122,22 @@ def scorePreTest():
     preTestID=request.form.get("activeID")
     preTest=preTestClass(preTestID=preTestID)
     scores=request.form.get("scores")
+    print(scores)
     return preTest._submitScore(scores)
 
+
+#album
+
+#monitoring
+@teacherApp.route("/album/checkStatus",methods=["GET"])
+def renderAlbumCheckPage():
+    return render_template("teacherTool.html",filters=["userGroup"],scripts="albumStatus")
+
+@teacherApp.route("/album/checkStatus/getData",methods=["POST"])
+def albumCheck():
+    userGroupFilter=request.form.get("userGroupFilter")
+    album=cmAlbumClass()
+    return album._teacherBrowse(userGroupFilter)
 
 
 

@@ -10,6 +10,7 @@ import datetime
 from PIL import Image
 from tqdm import tqdm
 import jsons
+import json
 
 rootFolder=configFile.fileStorageConfig["rootFolder"]
 
@@ -212,11 +213,36 @@ class cmAlbumClass:
         current_app.config['database'].connection.commit()
         cur.close()
 
-
-
     def _unloadModel(self):
         self.processor=None
         self.model=None
+
+    def _teacherBrowse(self,userGroupFilter):
+        
+        queryParams = []
+        filterQuery=""
+        
+        if userGroupFilter is not None and userGroupFilter!="":
+            userGroupFilter=json.loads(userGroupFilter)
+
+            if len(userGroupFilter)==0:
+                return jsonify({"studentStatus":[]})
+            
+            userGroupFilter=tuple(userGroupFilter)
+            filterQuery=f" where userGroup in %s"
+            queryParams.append(userGroupFilter)
+
+        query=f"""select lj1.username,workingCount,count(goodAlb.username) as goodCount from (select usr.username, count(workingAlb.username) as workingCount FROM (select * from cmuser{filterQuery}) as usr
+        LEFT JOIN cmalbum as workingAlb ON usr.username=workingAlb.username GROUP BY usr.username) as lj1
+        LEFT JOIN (select * FROM cmalbum where status='good') as goodAlb ON lj1.username=goodAlb.username GROUP BY lj1.username"""
+        cur=current_app.config['database'].connection.cursor()
+        cur.execute(query,queryParams)
+        studentAlbumStatus=cur.fetchall()
+        studentAlbumStatus=fetchToDict(cur,studentAlbumStatus,outputMany=True)
+        cur.close()
+
+        return jsonify({"studentAlbumStatus":studentAlbumStatus})
+
     
 
 class cmPhotoClass:

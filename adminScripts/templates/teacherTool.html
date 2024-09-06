@@ -46,7 +46,11 @@
         {%elif scripts=='preTestScoreRecap'%}
 
         {%elif scripts=='albumStatus'%}
-
+            <script src="{{ url_for('teacherApp.static', filename='javascripts/album.js') }}"></script>
+            <script>
+                var renderFunction = albumStatus;
+                renderFunction(activeFilter);
+            </script>
         {%endif%}
 
         
@@ -62,7 +66,7 @@
                     "12F":6,
                     "12G":7,
                 }
-                renderCheckBoxFilter(renderFunction,filterText="filter by class",filterName="userGroup",options=userGroups);
+                renderCheckBoxFilter(renderFunction,filterText="filter by class ",filterName="userGroup",options=userGroups);
             </script>
             {%endif%}
             {%if filter=='isGraded'%}
@@ -71,7 +75,7 @@
                     'graded':1,
                     'not graded':0
                 }
-                renderCheckBoxFilter(renderFunction,filterText="filter by graded status",filterName="isGraded",options=gradeStatuses);
+                renderCheckBoxFilter(renderFunction,filterText="filter by graded status ",filterName="isGraded",options=gradeStatuses);
             </script>
             {%endif%}
         {%endfor%}

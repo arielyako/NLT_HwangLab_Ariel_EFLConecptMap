@@ -186,7 +186,7 @@ function createPreTestTable(preTestData){
         }
 
         gradeButton.setAttribute("data-bs-toggle","modal");
-        gradeButton.setAttribute("data-bs-target","#essayOnly");
+        gradeButton.setAttribute("data-bs-target","#scoringModal");
 
         
 
@@ -222,8 +222,6 @@ function getPreTestStatus(activeFilter){
         activeUserGroups=null;
     }
 
-    console.log(activeUserGroups);
-
     dataContainer.innerHTML="";
     return $.ajax({
         url:"/teacher/pre-test/checkStatus/getStatus",
@@ -258,8 +256,6 @@ function preTestBrowse(activeFilter){
     else{
         activeGradedStatus=null;
     }
-
-    console.log(activeGradedStatus);
 
     dataContainer.innerHTML="";
     return $.ajax({
