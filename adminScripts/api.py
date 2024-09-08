@@ -57,13 +57,13 @@ def createUser():
 @adminApp.route("/getUserData",methods=["GET"])
 def getUserData():
     cur=current_app.config["database"].connection.cursor()
-    cur.execute(f"select username,userKey from cmuser")
+    cur.execute(f"select username,realName,userKey from cmuser")
     allUser=cur.fetchall()
-    allUser=fetchToDict(cur,allUser,outputMany=False)
+    allUser=fetchToDict(cur,allUser,outputMany=True)
 
     return jsonify(allUser)
 
-@adminApp.route("/changeUserKeys",methods=["GET,POST"])
+@adminApp.route("/changeUserKeys",methods=["POST"])
 def changeUserKey():
     # allUser=[user["username"] for user in allUser]
 

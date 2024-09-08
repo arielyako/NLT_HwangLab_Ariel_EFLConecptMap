@@ -72,6 +72,7 @@ function createStatusCard(studentStatus){
 
 function createEssayViewer(essayContent,scores,gradeButton){
     let modalBody=document.getElementById("modalBody");
+    let wordCounter=document.getElementById("wordCount");
     modalBody.innerHTML="";
 
     let container=document.createElement('div');
@@ -79,13 +80,19 @@ function createEssayViewer(essayContent,scores,gradeButton){
 
     let essayContentParagraphs=essayContent.split('\n');
 
-    console.log(essayContentParagraphs);
+    let wordCount=0;
     for(let index=0;index<=essayContentParagraphs.length-1;index++){
         if(essayContentParagraphs[index]!==null&&essayContentParagraphs[index].trim()!==''){
             let p=document.createElement('p');
             let span=document.createElement('span');
             span.className="text-secondary";
             p.textContent=essayContentParagraphs[index];
+
+            let words = essayContentParagraphs[index].trim().split(" ");
+            let nonEmptyWords = words.filter(function(str) { return str != "" });
+            let count = nonEmptyWords.length;
+            wordCount=wordCount+count;
+
             let pNum=index+1;
             span.textContent="paragraph "+pNum;
             essayBody.append(span);
@@ -93,6 +100,7 @@ function createEssayViewer(essayContent,scores,gradeButton){
         }
     }
     container.appendChild(essayBody);
+    wordCounter.textContent=wordCount;
 
     modalBody.appendChild(container);
 

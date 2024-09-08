@@ -1,0 +1,356 @@
+<script>
+
+    document.addEventListener("DOMContentLoaded",function(){
+        var participants;
+
+    function getParticipantData(){
+        return $.ajax({
+            url:"/teacher/studentData/userkeys/getData",
+            type:"GET",
+            success:function(response){
+                participants=response;
+            }
+        })
+    }
+    getParticipantData().done(function(){
+    var participants_filtered=participants;
+
+
+    var classGroup={
+        1:"12a",
+        2:"12b",
+        3:"12c",
+        4:"12d",
+        5:"12e",
+        6:"12f",
+        7:"12g",
+    }
+
+    var groupFilters=[]
+
+    function getCheckedCheckboxValues() {
+        let checkedValues = [];
+        groupFilters.forEach(checkbox => {
+            if (checkbox.checked) {
+                checkedValues.push(parseInt(checkbox.value));
+            }
+        });
+        return checkedValues;
+    }
+
+    
+
+    function createPasswordCard(participant){
+        let realName=participant["realName"];
+        let userKey=participant["userKey"];
+        let username=participant["username"];
+
+        let card=document.createElement("div");
+        card.className="d-flex flex-column justify-content-center align-items-center border p-3 pcard";
+
+        let username_=document.createElement("span");
+        let realName_=document.createElement("span");
+        let userKey_=document.createElement("span");
+        let userKeyContainer=document.createElement("span");
+        username_.className="fs-6";
+        realName_.className="text-center";
+        userKey_.className="fs-2 user-select-all censored";
+        username_.innerText=username;
+        realName_.innerText=realName;
+        userKey_.innerText=userKey;
+
+        copySpan=document.createElement("span");
+        copySpan.innerHTML=`<i class="bi bi-copy ms-2 text-secondary copyButton"></i>`;
+        copySpan.style.cursor="pointer";
+
+        copySpan.addEventListener("click",function(){
+            // Copy the text inside the text field
+            navigator.clipboard.writeText(userKey);
+
+            // Alert the copied text
+            alert("userkey copied");
+        });
+        userKeyContainer.appendChild(userKey_);
+        userKeyContainer.appendChild(copySpan);
+
+
+        card.appendChild(username_); card.appendChild(realName_); card.appendChild(userKeyContainer);
+
+        return card;
+    }
+
+    function renderParticipantCards(){
+        
+        participantContainer.innerHTML="";
+
+        let pCardContainer=document.createElement("div");
+        pCardContainer.className="card-container"
+
+
+        for(let participant of participants_filtered){
+            let passwordCard=createPasswordCard(participant);
+            pCardContainer.appendChild(passwordCard);
+        }
+        
+        participantContainer.appendChild(pCardContainer);
+    }
+
+    function renderParticipantTable(){
+        participantContainer.innerHTML="";
+
+        // Create the table element
+        let table = document.createElement('table');
+        table.className = 'table';
+
+        // Create the table head
+        let thead = document.createElement('thead');
+        let headerRow = document.createElement('tr');
+        headerRow.className="sticky-top";
+        let headers = ['alias', 'participant name', 'userkey (IMPORTANT: SECRET)'];
+        headers.forEach(headerText => {
+            let th = document.createElement('th');
+            th.scope = 'col';
+            th.textContent = headerText;
+            headerRow.appendChild(th);
+        });
+        thead.appendChild(headerRow);
+
+        // Create the table body
+        let tbody = document.createElement('tbody');
+
+        for(participant of participants_filtered){
+            let row = document.createElement('tr');
+            let rowData = [participant["username"], participant["realName"]];
+            rowData.forEach(dataText => {
+                let td = document.createElement('td');
+                td.textContent = dataText;
+                row.appendChild(td);
+            });
+            let td = document.createElement('td');
+            ukspan=document.createElement("span");
+            ukspan.textContent=participant["userKey"];
+
+            ukspan.className="user-select-all censored";
+            ukspan.style.color="var(--bs-body-color)";
+
+            copySpan=document.createElement("span");
+            copySpan.innerHTML=`<i class="bi bi-copy ms-2 text-secondary copyButton"></i>`;
+            copySpan.style.cursor="pointer";
+
+            copySpan.addEventListener("click",function(){
+                // Copy the text inside the text field
+                navigator.clipboard.writeText(participant["userKey"]);
+
+                // Alert the copied text
+                alert("userkey copied");
+            })
+            td.appendChild(ukspan);
+            td.appendChild(copySpan);
+            row.appendChild(td);
+
+            tbody.appendChild(row);
+        }
+
+        // Append the head and body to the table
+        table.appendChild(thead);
+        table.appendChild(tbody);
+
+        // Append the table to the DOM
+        participantContainer.appendChild(table);
+    }
+
+
+        var printButton=document.getElementById("print");
+        var tableButton=document.getElementById("table");
+
+        var participantContainer=document.getElementById("participantContainer");
+        const filterContainer=document.getElementById("filterContainer")
+
+        function renderClassListButton(){
+            for(let userGroup in classGroup){
+                console.log(classGroup);
+
+                // Create the checkbox input element
+                let checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'btn-check';
+                checkbox.id = classGroup[userGroup];
+                checkbox.autocomplete = 'off';
+                checkbox.value=parseInt(userGroup);
+                checkbox.checked=true;
+
+                groupFilters.push(checkbox);
+
+                // Create the label element
+                let label = document.createElement('label');
+                label.className = 'btn btn-outline-success';
+                label.htmlFor = classGroup[userGroup];
+                label.textContent = classGroup[userGroup].toUpperCase();
+
+                function startFiltering(){
+                    let activeFilters=getCheckedCheckboxValues();
+                    participants_filtered=participants.filter(participant => activeFilters.includes(participant.userGroup));
+                    if(printButton.checked){
+                        renderParticipantCards();
+                    }
+
+                    if(tableButton.checked){
+                        renderParticipantTable();
+                    }
+                }
+
+                checkbox.addEventListener("change",function(){
+                    startFiltering();
+                });
+
+                filterContainer.appendChild(checkbox);
+                filterContainer.appendChild(label);
+            }
+            
+            let deselectAllButton=document.createElement("button");
+            let selectAllButton=document.createElement("button");
+
+            deselectAllButton.className="btn btn-secondary";
+            selectAllButton.className="btn btn-primary";
+            deselectAllButton.innerText="deselect all";
+            selectAllButton.innerText="select all";
+
+            deselectAllButton.addEventListener("click",function(){
+                groupFilters.forEach(checkbox => {
+                    checkbox.checked=false;
+                });
+                startFiltering();
+            });
+
+            selectAllButton.addEventListener("click",function(){
+                groupFilters.forEach(checkbox => {
+                    checkbox.checked=true;
+                });
+                startFiltering();
+            });
+
+            filterContainer.appendChild(deselectAllButton);
+            filterContainer.appendChild(selectAllButton);
+            
+        }
+
+        renderParticipantCards();
+        renderClassListButton();
+
+        printButton.addEventListener("change",function(){
+            renderParticipantCards();
+        });
+
+        tableButton.addEventListener("change",function(){
+            renderParticipantTable();
+        });
+    })});
+    
+    
+    
+</script>
+
+<html data-bs-theme="auto">
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>userkeys</title>
+        {%include 'htmlHeadTemplate.html'%}
+        <style>
+            .card-container {
+                    display: grid;
+                    grid-template-columns: repeat(3, 1fr);
+                    grid-template-rows: repeat(4, 1fr);
+                    gap: 0px;
+                    width: 100%;
+                    height: 100vh;
+                    padding: 10px;
+                    box-sizing: border-box;
+                }
+            
+            .pcard{
+                border: 1px solid #000;
+                padding: 10px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                height: 100%;
+                page-break-inside: avoid; 
+            }
+
+            .btn{
+                border-radius:50px;
+            }
+
+            .d-flex>*{
+                margin:0.2rem;
+            }
+
+            .copyButton{
+                cursor:pointer;
+
+            }
+
+            .copyButton:hover{
+                color:rgb(77, 151, 235) !important;
+                
+            }
+
+            .censored{
+                background-color: var(--bs-body-color);
+            }
+
+            @media print {
+                
+                .copyButton{
+                    display:none !important;
+                }
+
+                .card-container {
+                    page-break-inside: avoid;
+                }
+
+                #navigator{
+                    display:none !important;
+                }
+
+                body{
+                    color:#000 !important;
+                }
+
+                .censored{
+                    background-color: transparent;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        {%include 'teacherSidebar.html'%}
+        <div id="navigator" class="container-lg" style="margin-top:230px;">
+            <div class="d-flex justify-content-center align-items-center">
+                <input type="radio" class="btn-check" name="passLayout" id="print" autocomplete="off" checked>
+                <label class="btn btn-outline-primary" for="print"><i class="bi bi-postcard-fill"></i> card</label>
+
+                <input type="radio" class="btn-check " name="passLayout" id="table" autocomplete="off">
+                <label class="btn btn-outline-primary" for="table"><i class="bi bi-table"></i> table</label>
+            </div>
+
+
+            <div class="d-flex flex-wrap justify-content-center align-items-center" id="filterContainer">
+            </div>
+
+            <div class="d-flex justify-content-center align-items-center">
+                <button class="btn btn-primary" onclick="print()"><i class="bi bi-printer-fill"></i> print</button>
+            </div>
+
+            
+            
+
+        </div>
+        
+
+        <div id="participantContainer" class="container-lg">
+
+        </div>
+    </body>
+</html>

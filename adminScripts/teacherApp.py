@@ -11,6 +11,7 @@ from cmFunction.note import noteClass
 from cmFunction.essayRevision import cmEssayRevisionClass_EG,cmEssayRevisionClass_CG1
 from cmFunction.abilityTest import abilityTestClass,postTestClass, preTestClass
 from adminScripts.commonAdminFunction import getWritingStatus
+from cmFunction.commonFunction import fetchToDict
 import os
 import sys
 import json
@@ -75,6 +76,20 @@ def logout():
     teacherAdmin._logout()
     return redirect("/teacher/login?a80fvuvf80u-JCueudj=JKcido20dsdifjMXsdldo2fkfk(djfkllSD)ikdkfmCVj66ds78890--SDjdh2CSf3jjlasuoawui102h0ng2jg98n28nu8sdunc98un27y127y7yf78y389un89usduiji78hweihsduijuijfsduuihwef2389u89uerf89un2389un8unasduojnuojnfd89usdc189u1289u1289uunfvuojnwe89unojn")
 
+
+#student data
+@teacherApp.route("/studentData/userkeys",methods=["GET"])
+def renderUserKeyPage():
+    return render_template("participantData.html")
+
+@teacherApp.route("/studentData/userkeys/getData",methods=["GET"])
+def getStudentUserKey():
+    cur=current_app.config["database"].connection.cursor()
+    cur.execute(f"select username,realName,userGroup,userKey from cmuser")
+    allUser=cur.fetchall()
+    allUser=fetchToDict(cur,allUser,outputMany=True)
+
+    return jsonify(allUser)
 
 #pre-tests
 
