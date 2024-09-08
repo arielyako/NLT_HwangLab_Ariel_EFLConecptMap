@@ -71,8 +71,8 @@ def changeUserKey():
     #     classNum=user.split("_")[0]
     #     classNum=classNum.split("-")
     #     classNum="".join(classNum)
-
-    values=[()]
+    users=request.get_json()
+    values=[(user["userKey"],user["username"]) for user in users]
     cur=current_app.config["database"].connection.cursor()
     cur.executemany(f"update cmuser set userKey=%s where username=%s",(values))
     current_app.config["database"].connection.commit()

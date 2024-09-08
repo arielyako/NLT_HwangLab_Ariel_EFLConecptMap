@@ -312,7 +312,6 @@ class nodeClass:
             
             #get the node info
             cur.execute(f"select nodeInfo from cmexpertinfo where mapID=%s and nodeID=%s",(expertMapID,self.nodeID,))
-            current_app.config["database"].connection.commit()
             nodeInfo=cur.fetchone()
 
             if nodeInfo:
@@ -328,7 +327,7 @@ class nodeClass:
                     nodeInfo="node suggestion missing"
 
             cur.execute(f"insert into nodeclickhistory (username,expertMapID,nodeID) values(%s,%s,%s)",(username,expertMapID,self.nodeID,))
-            
+            current_app.config["database"].connection.commit()
             return jsonify({"nodeInfo":nodeInfo})
         
         except OperationalError as e:
