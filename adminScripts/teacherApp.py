@@ -10,9 +10,10 @@ from cmFunction.conceptMap import nodeClass, expertConceptMapClass, conceptMapCl
 from cmFunction.note import noteClass
 from cmFunction.essayRevision import cmEssayRevisionClass_EG,cmEssayRevisionClass_CG1
 from cmFunction.abilityTest import abilityTestClass,postTestClass, preTestClass
-
+from adminScripts.commonAdminFunction import getWritingStatus
 import os
 import sys
+import json
 
 # Get the current script's directory
 current_directory = os.path.dirname(os.path.realpath(__file__))
@@ -140,6 +141,24 @@ def albumCheck():
     return album._teacherBrowse(userGroupFilter)
 
 
+
+#writing activities
+
+@teacherApp.route("/writing/checkStatus",methods=["GET"])
+def renderWritingCheckPage():
+    return render_template("teacherTool.html",filters=["userGroup"],scripts="writingStatus")
+
+@teacherApp.route("/writing/checkStatus/getData",methods=["POST"])
+def writingCheck():
+    userGroupFilter=request.form.get("userGroupFilter")
+    essayTopic=request.args.get("topic")
+
+    print(userGroupFilter)
+    print(essayTopic)
+
+    studentWritingStatus=getWritingStatus(userGroupFilter,essayTopic)
+        
+    return studentWritingStatus
 
     
 

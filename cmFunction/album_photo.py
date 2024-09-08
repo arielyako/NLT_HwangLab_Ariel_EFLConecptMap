@@ -226,13 +226,13 @@ class cmAlbumClass:
             userGroupFilter=json.loads(userGroupFilter)
 
             if len(userGroupFilter)==0:
-                return jsonify({"studentStatus":[]})
+                return jsonify({"studentAlbumStatus":[]})
             
             userGroupFilter=tuple(userGroupFilter)
             filterQuery=f" where userGroup in %s"
             queryParams.append(userGroupFilter)
 
-        query=f"""select lj1.username,workingCount,count(goodAlb.username) as goodCount from (select usr.username, count(workingAlb.username) as workingCount FROM (select * from cmuser{filterQuery}) as usr
+        query=f"""select lj1.username,workingCount,count(goodAlb.username) as goodCount from (select usr.username, count(workingAlb.albumID) as workingCount FROM (select * from cmuser{filterQuery}) as usr
         LEFT JOIN cmalbum as workingAlb ON usr.username=workingAlb.username GROUP BY usr.username) as lj1
         LEFT JOIN (select * FROM cmalbum where status='good') as goodAlb ON lj1.username=goodAlb.username GROUP BY lj1.username"""
         cur=current_app.config['database'].connection.cursor()

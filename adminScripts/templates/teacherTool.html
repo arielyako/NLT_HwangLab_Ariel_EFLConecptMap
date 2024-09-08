@@ -51,6 +51,13 @@
                 var renderFunction = albumStatus;
                 renderFunction(activeFilter);
             </script>
+
+        {%elif scripts=='writingStatus'%}
+            <script src="{{ url_for('teacherApp.static', filename='javascripts/writing.js') }}"></script>
+            <script>
+                var renderFunction = writingStatus;
+                renderFunction(activeFilter);
+            </script>
         {%endif%}
 
         
@@ -76,6 +83,16 @@
                     'not graded':0
                 }
                 renderCheckBoxFilter(renderFunction,filterText="filter by graded status ",filterName="isGraded",options=gradeStatuses);
+            </script>
+            {%endif%}
+            {%if filter=='topics'%}
+            <script>
+                var topics={
+                    '1':1,
+                    '2':2,
+                    '3':3
+                }
+                renderCheckBoxFilter(renderFunction,filterText="filter by topic ",filterName="topic",options=topics);
             </script>
             {%endif%}
         {%endfor%}
