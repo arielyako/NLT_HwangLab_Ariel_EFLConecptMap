@@ -11,6 +11,7 @@ from PIL import Image
 from tqdm import tqdm
 import jsons
 import json
+import uuid
 
 rootFolder=configFile.fileStorageConfig["rootFolder"]
 
@@ -175,8 +176,10 @@ class cmAlbumClass:
     def _uploadPhoto(self,photoFile):
         try:
             #uplod to file storage
-            timestamp=datetime.datetime.now().strftime("%Y%m%d%H%M%S")
-            filename=f"{session['username']}-cmphoto-{timestamp}.{photoFile.filename.split('.')[1]}"
+            # timestamp=datetime.datetime.now().strftime("%Y%m%d%H%M%S")
+            # filename=f"{session['username']}-cmphoto-{timestamp}.{photoFile.filename.split('.')[-1]}"
+            uniqueName=str(uuid.uuid4())
+            filename=f"{session['username']}_{uniqueName}.{photoFile.filename.split('.')[-1]}"
             photoFile.save(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig["photoStorage"],filename))
 
             #generte image description
