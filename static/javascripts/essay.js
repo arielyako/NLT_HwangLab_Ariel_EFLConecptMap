@@ -157,7 +157,7 @@ function finalizeEssay(){
             url: '/writingActivity1/finalize', 
             type: 'POST', 
             data: { 'essayContent': essayContentCleaned, 'essayTitle':essayTitle }, 
-            success: function() {
+            success: function() {9
                 document.getElementById('toastContainer').innerHTML="";
                 notify("success, redirecting... ",background="bg-success");
                 setTimeout(function () {
@@ -189,7 +189,6 @@ function addParagraph(placeholderP=false,paragraphContent=null){
 
     p.addEventListener("input",function(){
         countWords();
-        checkFinalizeAvailability();
     });
 
     p.addEventListener("keydown",function(e){
@@ -296,11 +295,20 @@ function clearEssay(){
     });
 }
 
+
 function checkFinalizeAvailability(){
-    var essayTitle=workedEssayTitle.innerText.trim();
-    if(numWordsOfEssayContent>=150&&essayTitle!==null&&essayTitle!==""&&selectedAlbumID!==null){
+    try{
+        var essayTitle=workedEssayTitle.textContent.trim();
         var preFinalizeButton=document.getElementById("preFinalizeButton");
-        preFinalizeButton.disabled=false;
+
+        if(numWordsOfEssayContent>=90&&essayTitle!==null&&essayTitle!==""&&selectedAlbumID!==null){
+            preFinalizeButton.disabled=false;
+        }
+        else{
+            preFinalizeButton.disabled=true;
+        }
+    }catch(error){
+        notify(error,"bg-danger text-white");
     }
 }
 

@@ -1,6 +1,6 @@
 appInfo={
     "appName":"Ligmap",
-    "appVersion":"beta.1.0"
+    "appVersion":"beta.1.0.11"
 }
 
 flaskAppConfig={"secretKey":"","dbReActivationPin":""}
