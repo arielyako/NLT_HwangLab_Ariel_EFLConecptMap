@@ -143,6 +143,8 @@ class expertConceptMapClass:
     def generateMap(self):
         #generate the first node
 
+
+
         topLevelConceptMap={ "name": self.expertEssay.referenceEssay.essayTitle, "children": [ {"name": subtitle} for subtitle in self.expertEssay.subtitles] }
         joinedEssay="\n\n".join(self.expertEssay.expertEssayContent)
 
@@ -230,7 +232,7 @@ the output should comply with this format: {json_format}"""
             ],
             temperature=0.5,
             top_p=1,
-            max_tokens=3072,
+            max_tokens=5120,
             stream=True
         )
 
@@ -269,6 +271,7 @@ the output should comply with this format: {json_format}"""
         #query the database
         try:
             self.expertEssay._new_load()
+            print(self.expertEssay.referenceEssay.essayTitle)
             
 
             cur=current_app.config["database"].connection.cursor()
@@ -289,7 +292,10 @@ the output should comply with this format: {json_format}"""
                 current_app.config["database"].connection.commit()
 
                 #generate and save info to nodeInfo
-                self.generateNodeInfo()
+                try:
+                    self.generateNodeInfo()
+                except:
+                    pass
             else:
                 self.mapID=expertConceptMap["mapID"]
                 self.mapData=json.loads(expertConceptMap["mapData"])

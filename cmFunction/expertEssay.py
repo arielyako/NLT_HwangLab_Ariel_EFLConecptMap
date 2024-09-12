@@ -36,7 +36,10 @@ class cmExpertEssayClass:
     def _generateExpertEssay_llama3(self):
         self.referenceEssay._load()
 
-        essayTopic=self.referenceEssay.essayTitle
+        essayTitle=self.referenceEssay.essayTitle
+
+        essayTopicCode=self.referenceEssay.essayTopic
+        essayTopic= configFile.experimentalConfig["topics"][essayTopicCode]["topicName"]
         pictureContext=[]
         for photo in self.referenceEssay.album.photos.values():
             if photo.photoDescription_byStudent:
@@ -49,11 +52,12 @@ class cmExpertEssayClass:
         # jsonFormat=json.dumps(jsonFormat)
                 
         prompt=f"""let's make an good essay for the example to EFL learners who are about to learn how to write an essay.
-The learner wants to make 400 words essay titled {essayTopic}.
+The learner wants to make 400 words essay titled {essayTitle}.
+the main theme of the essay is about {essayTopic}.
 There are few context that should be followed not in ordered list: {pictureContext}
 please create the essay with this JSON format: {jsonFormat}
 note that the essay should consist of 5 to 6 paragraphs. You need to think the content between introduction and conclusion. Please arrange the context in an order to make the essay look professional. You are allowed to combine some context into a paragraph if there are too many contexts."""
-        
+
         client = OpenAI(
         base_url = configFile.LLMConfig["baseURL"],
         api_key = configFile.LLMConfig["APIKey"]
@@ -79,7 +83,6 @@ note that the essay should consist of 5 to 6 paragraphs. You need to think the c
 
         # Extract the JSON string
         json_string = output[start:end]
-        print(json_string)
         expertEssayStructure=json.loads(json_string)
 
         subtitles=[expertEssayComponent["subtitle"] for expertEssayComponent in expertEssayStructure]
@@ -133,7 +136,6 @@ note that the essay should consist of 5 to 6 paragraphs. You need to think the c
         allChain=SequentialChain(chains=[chain1,chain2],input_variables=["topic","context"],output_variables=["structure","expertEssay"])
         outputFromGPT = allChain(inputToGPT)
         
-        print("generation finished")
         return outputFromGPT
 
     def _loadReferenceEssay(self,essayID):
@@ -189,7 +191,7 @@ note that the essay should consist of 5 to 6 paragraphs. You need to think the c
             cur.close()
             expertEssay=expertEssayContainer
         
-
+            self.referenceEssay._load()
             #if there is no, do generation function
             if expertEssay is None:
                 #specify which function to be used to generate the expert essay
@@ -197,7 +199,6 @@ note that the essay should consist of 5 to 6 paragraphs. You need to think the c
 
                 #assigning variables
                 subtitles,info,expertEssayContent=expertEssayGenerator()
-                print(subtitles,info,expertEssayContent)
 
                 cur=current_app.config['database'].connection.cursor()
                 cur.execute(f"insert into cmexpertessay (essayID,subtitles,info,expertEssayContent) values(%s,%s,%s,%s);",(self.referenceEssay.essayID,json.dumps(subtitles),json.dumps(info),json.dumps(expertEssayContent),))

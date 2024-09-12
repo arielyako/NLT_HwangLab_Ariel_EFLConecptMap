@@ -175,5 +175,9 @@ def writingCheck():
         
     return studentWritingStatus
 
+
+#concept map reset
+
+
     
 

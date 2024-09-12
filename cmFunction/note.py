@@ -291,7 +291,6 @@ You need to follow this json format to give feedback:
                 content[freeNote["noteSectionID"]]["freeNote"]=freeNote["freeNoteContent"]
             
             # content=list(content.values())
-            print(content)
             self.noteContent=content
             return jsonify(json.dumps(self.noteContent))
         
@@ -301,8 +300,6 @@ You need to follow this json format to give feedback:
     def _saveFreeNote(self,sectionID=None,freeNoteContent=None):
         #TODO: just make insert query to the database
         try:
-            print(sectionID)
-            print(freeNoteContent)
 
             cur=current_app.config["database"].connection.cursor()
             cur.execute(f"update freenote set freeNoteContent=%s where noteSectionID=%s",(freeNoteContent,sectionID,))
