@@ -48,7 +48,7 @@ experimentalConfig={
     "topics":{
         1:{
             "topicName":"School culinary adventure",
-            "scaffoldingForCG":["introduction","The seller","the taste","the reciepe","conclusion"]
+            "scaffoldingForCG":["introduction","The shop / menu 1","the food / menu 2","the taste / menu 3", "other information / menu 4-n","conclusion"]
         },
         2:{
             "topicName":"Indonesia Independence Day Celebration",
@@ -91,7 +91,8 @@ experimentalConfig={
         {"name":"help","url":"/help","bs-icon":"bi bi-question-circle"},
         {"name":"Google Translate","url":"https://translate.google.com/","bs-icon":"bi bi-translate"},
         {"name":"Youtube, for music","url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","bs-icon":"bi bi-youtube"},
-        {"name":"Basic Grammars","url":"https://www.talkenglish.com/grammar/grammar.aspx","bs-icon":"bi bi-question-circle"}
+        {"name":"Basic Grammars","url":"https://www.talkenglish.com/grammar/grammar.aspx","bs-icon":"bi bi-question-circle"},
+        {"name":"Google Classroom","url":"https://classroom.google.com/c/NzEwMjc5Mjg0NjUx?cjc=tvo2zvd","bs-icon":"bi bi-google"}
     ],
     "scoringRubric":{"fullName":["taskAchievement","coherenceCohesion","lexicalResource","grammar","overall"],"abbreviation":['T.A','C.C.','L.R.','gra.']}
 }

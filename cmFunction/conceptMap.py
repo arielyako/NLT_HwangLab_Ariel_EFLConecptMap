@@ -138,7 +138,10 @@ class conceptMapClass:
 class expertConceptMapClass:
     def __init__(self,**kwargs):
         self.mapID=None
-        self.expertEssay=cmExpertEssayClass()
+        if "essayID" in kwargs:
+            self.expertEssay=cmExpertEssayClass(essayID=kwargs["essayID"])
+        else:
+            self.expertEssay=cmExpertEssayClass()
     
     def generateMap(self):
         #generate the first node
@@ -232,7 +235,7 @@ the output should comply with this format: {json_format}"""
             ],
             temperature=0.5,
             top_p=1,
-            max_tokens=5120,
+            max_tokens=4096,
             stream=True
         )
 
@@ -332,8 +335,10 @@ class nodeClass:
                 else:
                     nodeInfo="node suggestion missing"
 
-            cur.execute(f"insert into nodeclickhistory (username,expertMapID,nodeID) values(%s,%s,%s)",(username,expertMapID,self.nodeID,))
-            current_app.config["database"].connection.commit()
+            if username is not None:
+                cur.execute(f"insert into nodeclickhistory (username,expertMapID,nodeID) values(%s,%s,%s)",(username,expertMapID,self.nodeID,))
+                current_app.config["database"].connection.commit()
+                
             return jsonify({"nodeInfo":nodeInfo})
         
         except OperationalError as e:

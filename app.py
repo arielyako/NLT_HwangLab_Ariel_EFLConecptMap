@@ -8,7 +8,7 @@ from cmFunction.commonFunction import errorHandler
 from adminScripts.teacherApp import teacherApp
 from adminScripts.api import adminApp
 from student import studentApp
-
+import os
 
 mainApp = Flask(__name__)
 mainApp.config['SECRET_KEY']=configFile.flaskAppConfig["secretKey"]
@@ -61,6 +61,10 @@ def frontEndErrorCatcher():
     error=request.form.get("message")
     print(error)
     return Response(status=204)
+
+@mainApp.route('/cmphotos/<filename>')
+def retreiveImage(filename):
+    return send_from_directory(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig["photoStorage"]), filename)
 
 mainApp.register_blueprint(studentApp)
 mainApp.register_blueprint(teacherApp,url_prefix="/teacher")

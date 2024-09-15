@@ -147,10 +147,10 @@ function renderNotes(
     var noteContainerMobile=document.getElementById("note-pane-mob");
 
     noteContainerDesktop.innerHTML="";
-    noteContainerMobile.innerHTML="";
+    try{noteContainerMobile.innerHTML="";} catch{}
     
     renderNotesHandler(noteContainerDesktop,workedNoteSection,workedNoteSectionCloneDesktop);
-    renderNotesHandler(noteContainerMobile,workedNoteSection,workedNoteSectionCloneMobile);
+    try{renderNotesHandler(noteContainerMobile,workedNoteSection,workedNoteSectionCloneMobile);} catch{}
 }
 
 function createAINoteLabel(){
@@ -313,13 +313,13 @@ function changeEssayTitle(essayTitle){
 
 function loadDraftEssay(draftEssayContent){
 
-    document.getElementById("essay-tab").disabled=false;
+    try{document.getElementById("essay-tab").disabled=false;} catch{}
 
     var draftEssayContainer=document.getElementById("essay-pane");
     var draftEssayContainerMobile=document.getElementById("essay-pane-mob");
 
     draftEssayContainer.innerHTML="";
-    draftEssayContainerMobile.innerHTML="";
+    try{draftEssayContainerMobile.innerHTML="";} catch{}
 
     draftEssayContent=draftEssayContent.split("\n");
 
@@ -328,12 +328,13 @@ function loadDraftEssay(draftEssayContent){
             let p=document.createElement("p");
             p.innerText=paragraph;
             draftEssayContainer.appendChild(p.cloneNode(true));
-            draftEssayContainerMobile.appendChild(p.cloneNode(true));
+            try{draftEssayContainerMobile.appendChild(p.cloneNode(true));} catch{}
         }
     })
 
     draftEssayContainer.appendChild(document.createElement("br"));
-    draftEssayContainerMobile.appendChild(document.createElement("br"));
+
+    try{draftEssayContainerMobile.appendChild(document.createElement("br"));} catch{}
     
 }
 
@@ -347,7 +348,7 @@ function loadNotes(
     workedNoteContentClones={};
 
     //enable the button
-    document.getElementById("note-tab").disabled=false;
+    try{document.getElementById("note-tab").disabled=false;} catch{}
 
     //prepare for clone container
     containers.forEach(function(container){

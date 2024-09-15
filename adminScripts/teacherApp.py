@@ -175,6 +175,74 @@ def writingCheck():
         
     return studentWritingStatus
 
+@teacherApp.route("/finalWritingEG/browse",methods=["GET"])
+def renderBrowseEG():
+    return render_template("teacherRevisionBrowse.html")
+
+@teacherApp.route("/finalWritingCG/browse",methods=["GET"])
+def renderBrowseCG():
+    return render_template("teacherRevisionBrowse.html")
+
+@teacherApp.route("/finalWritingEG/browse/getData",methods=["GET"])
+def browseEG():
+    try:
+        cmEssayRevision=cmEssayRevisionClass_EG()
+    except:
+        return jsonify({"items":[],"allowAddNew":False})
+
+    return cmEssayRevision._peerBrowse(topRecommendation=False)
+
+@teacherApp.route("/finalWritingCG/browse/getData",methods=["GET"])
+def browseCG():
+    try:
+        cmEssayRevision=cmEssayRevisionClass_CG1()
+    except:
+        return jsonify({"items":[],"allowAddNew":False})
+
+    return cmEssayRevision._peerBrowse(topRecommendation=False)
+
+@teacherApp.route("/finalWritingEG/<essayRevisionID>",methods=["GET"])
+def teacherEssayRevisionEG(essayRevisionID):
+    cmEssayRevision=cmEssayRevisionClass_EG(essayRevisionID=essayRevisionID)
+    return render_template("writingCycle.html",ID=essayRevisionID,userType="EG")
+
+@teacherApp.route("/finalWritingEG/<essayRevisionID>/load/getData",methods=["GET"])
+def teacherEssayRevisionEGLoad(essayRevisionID):
+    cmEssayRevision=cmEssayRevisionClass_EG(essayRevisionID=essayRevisionID)
+    
+    return cmEssayRevision._load(allowWrite=False)
+
+@teacherApp.route("/finalWritingEG/<essayRevisionID>/loadConceptMap",methods=["GET"])
+def teacherEssayRevisionLoadCM(essayRevisionID):
+    cmEssayRevision=cmEssayRevisionClass_EG(essayRevisionID=essayRevisionID)
+    cmEssayRevision._load(allowWrite=False)
+    draftEssayID=cmEssayRevision.draftEssay.essayID
+    conceptMap=conceptMapClass(essayID=draftEssayID)
+    return conceptMap._new_load()
+
+@teacherApp.route("/finalWritingEG/<essayRevisionID>/loadExpertConceptMap",methods=["GET"])
+def teacherEssayRevisionLoadECM(essayRevisionID):
+    cmEssayRevision=cmEssayRevisionClass_EG(essayRevisionID=essayRevisionID)
+    cmEssayRevision._load(allowWrite=False)
+    draftEssayID=cmEssayRevision.draftEssay.essayID
+    expertConceptMap=expertConceptMapClass(essayID=draftEssayID)
+    return expertConceptMap._new_load()
+
+@teacherApp.route("/finalWritingEG/<essayRevisionID>/getMapInfo",methods=["POST"])
+def getMapInfo(essayRevisionID):
+    selectedID=request.form.get('nodeID')
+    selectedMapID=request.form.get('mapID')
+    node=nodeClass(selectedID)
+    return node._loadInfo(None,selectedMapID)
+
+@teacherApp.route("/finalWritingCG/<essayRevisionID>",methods=["GET"])
+def teacherEssayRevisionCG(essayRevisionID):
+    return render_template("writingCycle.html",ID=essayRevisionID,userType="CG")
+
+@teacherApp.route("/finalWritingCG/<essayRevisionID>/load/getData",methods=["GET"])
+def teacherEssayRevisionCGLoad(essayRevisionID):
+    cmEssayRevision=cmEssayRevisionClass_CG1(essayRevisionID=essayRevisionID)
+    return cmEssayRevision._load(allowWrite=False)
 
 #concept map reset
 

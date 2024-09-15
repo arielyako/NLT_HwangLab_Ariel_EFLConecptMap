@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="shortcut icon" href="{{url_for('static',filename='resources/icons/kokona.ico')}}"/>
+    <title>writing #{{ID}} - {{config.appName}}</title>
+    <script src="{{url_for('static',filename='javascripts/browser.js')}}"></script>
+    <script src="https://d3js.org/d3.v5.min.js"></script>
+    <script src="{{ url_for('static', filename='javascripts/d3CTreemapper.js') }}"></script>
+    <script src="{{ url_for('static', filename='javascripts/expertEssay.js') }}"></script>
+    <script src="{{ url_for('static', filename='javascripts/conceptMap.js') }}"></script>
+    <script src="{{url_for('static',filename='javascripts/essayRevision.js')}}"></script>
+    <script src="{{url_for('static',filename='javascripts/photoViewingWindow.js')}}"></script>
+    {%include "htmlHeadTemplate.html"%}
+</head>
+<body class="bg-secondary-subtle">
+    {% include "teacherSidebar.html" %}
+
+    <div class="container-xxl px-0 px-md-3 px-lg-0" style="margin-top:180px;">
+
+        <div class="bg-body-secondary rounded-md-4 p-0 position-relative mb-4" style="height:300px;">
+            <img id="essayPhotoContainer" src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?fm=jpg&w=3000&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxleHBsb3JlLWZlZWR8N3x8fGVufDB8fHx8fA%3D%3D" class="object-fit-cover w-100 h-100 rounded-md-4">
+            <div class="position-absolute w-100 h-100 top-0 rounded-md-4" style="background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.479) 30%, rgba(0, 0, 0, 0.692) 100%);">
+                <div class="p-3 h-100 d-flex flex-column justify-content-between">
+                    <div class="bg-body align-self-start rounded-pill p-2 px-4"><i class="bi bi-eye-fill" ></i> <span id="viewCount">0</span></div>
+                    <div class="text-white">
+                        <h3 id="essayTitleContainer"></h3>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="position-absolute w-100 h-100 top-0 rounded-md-4 d-none opacity-0" id="photoLoadingStateContainer" style="background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.61) 20%, rgba(0, 0, 0, 0.507) 62%); transition:all 0.2s ease-in-out">
+                <div class="p-3 h-100 d-flex flex-column justify-content-center align-items-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                      </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion " id="accordionPanelsStayOpenExample">
+
+
+            <div class="accordion-item rounded-4 border-0 mb-4">
+              <h2 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#albumDraft" aria-expanded="true" aria-controls="albumDraft">
+                  Album and draft
+                </button>
+              </h2>
+              <div id="albumDraft" class="accordion-collapse collapse show">
+                <div class="accordion-body bg-secondary-subtle">
+                  <div class="row">
+                    <div class="col-md-6 p-2">
+                        <div class="bg-body p-3 rounded-4 overflow-auto bento-md" style="height:784px;">
+                            <div class="rounded-4 rounded-bottom-0 w-100 carousel slide"  data-bs-touch="true" id="photoCarousel" style="transition: transform 2s ease, opacity .01s ease-out" >
+                                <div class="carousel-inner w-100 bg-dark rounded-4 rounded-bottom-0" id="carouselInner" style="height:400px">
+                                    
+                                </div>
+                                <button class="carousel-control-prev"  type="button" data-bs-target="#photoCarousel" data-bs-slide="prev">
+                                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Previous</span>
+                                </button>
+                                <button class="carousel-control-next" type="button" data-bs-target="#photoCarousel" data-bs-slide="next">
+                                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Next</span>
+                                </button>
+                            </div>
+                            <div class="bg-body rounded-4 rounded-top-0 p-3">
+                                <span class="text-secondary user-select-none fs-6 fw-lighter">
+                                    photo description
+                                </span>
+                                <p class="overflow-auto" id="captionContainer" style="height:4lh">
+            
+                                </p>
+                            </div>
+            
+                            <div class="row p-3 rounded-4 mt-3 d-flex justify-content-center overflow-auto" style="height:134px;" id="imageListContainer">
+            
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 p-2">
+                        <div class="bg-body p-3 rounded-4 overflow-auto bento-md" id="essay-pane" style="height:784px;">
+
+                        </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+            {%if userType=='EG'%}
+                <div class="accordion-item rounded-4 border-0 mb-4">
+                  <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#conceptMaps" aria-expanded="true" aria-controls="conceptMaps">
+                      Concept Maps
+                    </button>
+                  </h2>
+                  <div id="conceptMaps" class="accordion-collapse collapse show">
+                    <div class="accordion-body bg-secondary-subtle">
+                      <div class="row">
+                        <div class="col-md-6 p-2">
+                            <div class="rounded-4 bg-body p-2 ps-4 rounded-bottom-0">Student's</div>
+                            <div class="bg-body p-3 rounded-4 rounded-top-0 mapContainer" id="mapContainer">
+                                <div class="d-flex flex-fill h-100 justify-content-center align-items-center" id="mapPlaceholder1"><span class="spinner-border" aria-hidden="true" style="width:70px;height:70px;"></span></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 p-2">
+                            <div class="rounded-4 bg-body p-2 ps-4 rounded-bottom-0">AI Expert's</div>
+                            <div class="bg-body p-3 rounded-4 rounded-top-0 mapContainer" id="mapContainer2">
+                                <div class="d-flex flex-fill h-100 justify-content-center align-items-center" id="mapPlaceholder2"><span class="spinner-border" aria-hidden="true" style="width:70px;height:70px;"></span></div>
+                            </div>
+                        </div>
+                      </div>
+                        <div class="row bg-body my-md-2 rounded-md-3 nodeInfo overflow-auto p-3" id="nodeInfoContainer">
+                            <div class="d-flex h-100 justify-content-center align-items-center">
+                                <p class="text-center fs-5"><kbd>Click</kbd> or <kbd>tap</kbd> on the <b>node</b> in expert map to to see AI's suggestion to students</p>
+                            </div>
+
+                      </div>
+                    </div>
+                  </div>
+                </div>
+            {%endif%}
+
+
+            <div class="accordion-item rounded-4 border-0 mb-4">
+                <h2 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#noteRevision" aria-expanded="true" aria-controls="noteRevision">
+                    Note and Revision
+                </button>
+                </h2>
+                <div id="noteRevision" class="accordion-collapse collapse show">
+                <div class="accordion-body bg-secondary-subtle">
+                    <div class="row">
+                    <div class="col-md-6 p-2">
+                        <div class="bg-body p-4 rounded-4 overflow-auto bento-md" style="height:80vh;" id="note-pane">
+                            <div class="d-flex flex-column w-100 h-100 justify-content-center align-items-center">
+                                {%if userType=='EG'%}
+                                <img src="https://stickershop.line-scdn.net/stickershop/v1/sticker/605235433/android/sticker.png" style="height:200px; width:auto;">
+                                <span class="fs-5 mt-3 w-50 text-center">
+                                    Click on the paragraph to see student's note
+                                </span>
+                                {%else%}
+                                <img src="https://cdn.donmai.us/original/55/fe/__koyuki_blue_archive_drawn_by_seseren__55fe15ddd3c10a23a05e967342dfd5d9.gif" style="height:200px; width:auto;">
+                                <span class="fs-5 mt-3 w-50 text-center">
+                                    feature disabled on this class
+                                </span>
+                                {%endif%}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 p-2" >
+                        <div class="bg-body p-3 rounded-4 overflow-auto bento-md" style="height:80vh;" id="essayContentContainer">
+
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                </div>
+            </div>
+
+
+          </div>
+    </div>
+
+    <script type="text/javascript">
+        loadRevisedEssay().then(function(){
+            // countWords();
+        });
+        loadConceptMap();
+        loadExpertConceptMap();
+    </script>
+
+</body>
+
+
+</html>

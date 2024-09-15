@@ -1,7 +1,7 @@
 function loadConceptMap(){
     return new Promise((resolve,reject)=>{
         $.ajax({
-            url:"/ConceptMapInteractionAI/loadConceptMap",
+            url:window.location.pathname+"/loadConceptMap",
             method:"GET",
             success:function(response){
                 document.getElementById("mapPlaceholder1").remove();
@@ -20,7 +20,7 @@ function loadConceptMap(){
 function loadExpertConceptMap(){
     return new Promise((resolve,reject)=>{
         $.ajax({
-            url:"/ConceptMapInteractionAI/loadExpertConceptMap",
+            url:window.location.pathname+"/loadExpertConceptMap",
             method:"GET",
             success:function(response){
                 document.getElementById("mapPlaceholder2").remove();

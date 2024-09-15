@@ -63,11 +63,6 @@ def activityLogging_():
         activityLogging(logDetail)
 
 
-@studentApp.route('/cmphotos/<filename>')
-def retreiveImage(filename):
-    return send_from_directory(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig["photoStorage"]), filename)
-
-
 
 
 
@@ -354,12 +349,12 @@ def loadEssay_conceptMapInteractionAI():
     cmEssay._load()
     return jsonify({'essayTitle':cmEssay.essayTitle,"essayContent":cmEssay.essayContent,"essayCover":cmEssay.album.coverPhoto})
 
-@studentApp.route('/ConceptMapInteractionAI/loadConceptMap',methods=["GET","POST"])
+@studentApp.route('/conceptMapInteractionAI/loadConceptMap',methods=["GET","POST"])
 def loadConceptMap():
     conceptMap=conceptMapClass()
     return conceptMap._new_load()
 
-@studentApp.route('/ConceptMapInteractionAI/loadExpertConceptMap',methods=["GET","POST"])
+@studentApp.route('/conceptMapInteractionAI/loadExpertConceptMap',methods=["GET","POST"])
 def loadExpertConceptMap():
     expertConceptMap=expertConceptMapClass()
     return expertConceptMap._new_load()
@@ -369,7 +364,7 @@ def loadExpertEssay():
     expertEssay=cmExpertEssayClass()
     return expertEssay._new_load()
 
-@studentApp.route("/ConceptMapInteractionAI/getMapInfo",methods=["POST"])
+@studentApp.route("/conceptMapInteractionAI/getMapInfo",methods=["POST"])
 def getMapInfo():
     selectedID=request.form.get('nodeID')
     selectedMapID=request.form.get('mapID')

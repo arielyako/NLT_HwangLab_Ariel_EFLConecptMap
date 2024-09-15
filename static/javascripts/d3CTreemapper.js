@@ -347,7 +347,7 @@ svg.attr("transform", d3.event.transform)
 
             if(expert){
                 $.ajax({
-                    url:"/ConceptMapInteractionAI/getMapInfo",
+                    url:window.location.pathname+"/getMapInfo",
                     type:"POST",
                     data:{"mapID":mapID,"nodeID":nodeID},
                     success: function(response) {
