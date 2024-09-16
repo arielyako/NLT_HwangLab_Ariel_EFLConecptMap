@@ -87,6 +87,16 @@ def changeUserType():
     cur.executemany(f"update cmuser set userType=%s where userGroup in %s",(values))
     cur.close()
 
+@adminApp.route("/getPreTestData",methods=["GET"])
+def getpreTestData():
+    cur=current_app.config["database"].connection.cursor()
+    cur.execute("select * from cmpretest_score")
+    preTestData=cur.fetchall()
+    preTestData=fetchToDict(cur,preTestData,outputMany=True)
+
+    return jsonify(preTestData)
+
+
 @adminApp.route("/login")
 def login():
     return render_template("login.html")

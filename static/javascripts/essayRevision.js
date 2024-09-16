@@ -454,6 +454,7 @@ function loadHandler(response){
     var saveButton = document.getElementById("saveButton");
     var finalizeButton = document.getElementById("preFinalizeButton");
     var photoViewingWindowButton=document.getElementById("photoViewingWindowButton");
+    
 
     if(response["draftEssay"]!==null){
         var essayTitle=response["draftEssay"]["essayTitle"];
@@ -478,8 +479,13 @@ function loadHandler(response){
 
     var essayRevisionContent=response["essayRevisionContent"];
     var smartNotes=null;
+
     if("smartNotes" in response){
-       smartNotes=response["smartNotes"];
+        smartNotes=response["smartNotes"];
+        if(allowWrite){
+            var syncNoteButton=document.getElementById('syncNoteButton');
+            syncNoteButton.disabled=false;
+        }
     }
 
     if(essayRevisionContent!==null){
@@ -889,8 +895,43 @@ function increaseViewCount(){
         },
         error:function(){
 
+        },
+        complete:function(){
+
         }
     });
+}
+
+function syncNote(){
+    var syncButton=document.getElementById("syncNoteButton");
+    let syncButtonInner=syncButton.innerHTML;
+    
+    syncButton.addEventListener('click',function(){
+        syncButton.disabled=true;
+        syncButton.innerHTML=`<div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Loading...</span></div>`;
+        $.ajax({
+            url:window.location.pathname+"/syncNote",
+            type:"GET",
+            success:function(response){
+                loadNotes(response);
+                let noteContainers=["note-pane","note-pane-mob"]
+                for(let noteContainer of noteContainers){
+                    let noteContainerDOM=document.getElementById(noteContainer);
+                    noteContainerDOM.innerHTML=`<div class="p-3 h-100 d-flex flex-column justify-content-center align-items-center"><h1><i class="bi bi-journal-text"></i></h1><p class="text-center">Note has just been synced. Start to write in the scaffolding to see your notes</p></div>`;
+                }
+                
+                notify("note synced","bg-success text-white");
+            },
+            error:function(jqXHR){
+                notify("error: "+jqXHR.responseText,"bg-danger text-white");
+            },
+            complete:function(){
+                syncButton.disabled=false;
+                syncButton.innerHTML=syncButtonInner;
+            }
+            
+        })
+    })
 }
 
 function updateViewCount(updateType,number=1){

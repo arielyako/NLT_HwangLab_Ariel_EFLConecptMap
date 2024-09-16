@@ -110,6 +110,9 @@
 
             {%-if allowWrite-%}
             <a class="btn btn-outline-primary w-md-auto m-1" id="peerEssayLink" href="/friendEssay/browse" target="_blank" title="Friend's essay"><i class="bi bi-person-lines-fill"></i><span class="d-md-none"> Friend's essay</span></a>
+            {%if session['userType']=='EG'%}
+            <button class="btn btn-secondary w-md-auto m-1" id="syncNoteButton" type="button" disabled title="sync notes"><i class="bi bi-arrow-repeat"></i><span class="d-md-none"> sync notes</span></button>
+            {%endif%}
             <button class="btn btn-outline-primary w-md-auto m-1" id="saveButton" type="button" disabled><i class="bi bi-floppy-fill" title="save"></i> Save</button>
             <button class="btn btn-primary w-md-auto m-1" type="button" id="preFinalizeButton" data-bs-toggle="modal" data-bs-target="#finalizeConfirmationModal" disabled><i class="bi bi-check-circle-fill"></i> Finalize</button>
             {%-endif-%}
@@ -233,6 +236,7 @@
             countWords();
             haveUnsavedCheck();
             finalizeRevision();
+            syncNote();
         });
     </script>
     {%-else-%}

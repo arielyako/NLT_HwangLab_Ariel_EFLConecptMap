@@ -478,6 +478,13 @@ def essayRevisionFinalize():
     response=cmEssayRevision._finalize()
     return response
 
+@studentApp.route("/essayRevision/syncNote",methods=["GET"])
+def essayRevisionSyncNote():
+    cmEssayRevision=cmEssayRevisionClass_EG()
+    cmEssayRevision._load()
+    newNote=cmEssayRevision.constructSmartNotes()
+    return jsonify(newNote)
+
 
 #peer browsing
 @studentApp.route("/friendEssay/browse",methods=["GET"])
