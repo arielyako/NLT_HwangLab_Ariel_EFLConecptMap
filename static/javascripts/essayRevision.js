@@ -171,7 +171,7 @@ function createAINoteLabel(){
     input.checked=false;
     input.className = "form-check-input";
     div2.className = "ms-3";
-    span1.className = span2.className = span3.className = "text-secondary fw-lighter";
+    span1.className = span2.className = span3.className = "text-secondary fw-lighter ";
     span1.textContent = "Question";
     span2.textContent = "Answer";
     span3.textContent = "Response";
@@ -194,10 +194,11 @@ function createAINoteLabel(){
 function getContent(p,noteContent,contentType){
     if(noteContent[contentType]!==null && noteContent[contentType].trim()!==""){
         p.textContent=noteContent[contentType].trim();
+        p.className="user-select-none";
     }
     else{
         p.textContent=contentPlaceholders[contentType];
-        p.className="text-secondary fw-lighter"
+        p.className="text-secondary fw-lighter user-select-none"
     }
 }
 
@@ -231,7 +232,7 @@ function createNoteLabel(noteID,noteContent,checkStatus,noteType){
         let span3 = document.createElement('span');
         let p3 = document.createElement('p');
         
-        span1.className = span2.className = span3.className = "text-secondary fw-lighter";
+        span1.className = span2.className = span3.className = "text-secondary fw-lighter user-select-none";
 
         span1.textContent = "Question";
         span2.textContent = "Answer";
@@ -482,9 +483,10 @@ function loadHandler(response){
 
     if("smartNotes" in response){
         smartNotes=response["smartNotes"];
+
         if(allowWrite){
-            var syncNoteButton=document.getElementById('syncNoteButton');
-            syncNoteButton.disabled=false;
+            try {var syncNoteButton=document.getElementById('syncNoteButton');
+            syncNoteButton.disabled=false;} catch{}
         }
     }
 

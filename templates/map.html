@@ -165,6 +165,14 @@
             });
         };
 
+        document.addEventListener('paste', function(e) {
+            // Prevent the default paste action
+            e.preventDefault();
+
+            // Additional handling code here
+            notify("paste disabled",background="bg-danger");
+        });
+
     </script>
 
 

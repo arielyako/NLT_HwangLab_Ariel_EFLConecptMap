@@ -13,9 +13,10 @@ function createAINote(question){
     let responseSpan=document.createElement("span");
     responseSpan.innerText="Response";
 
-    questionSpan.className=responseSpan.className=answerSpan.className="text-secondary fw-lighter";
+    questionSpan.className=responseSpan.className=answerSpan.className="text-secondary fw-lighter user-select-none";
 
     let questionP=document.createElement("p");
+    questionP.className="user-select-none";
     questionP.innerText=question["question"];
 
     interactionContainer.appendChild(questionSpan);
@@ -36,7 +37,7 @@ function createAINote(question){
     sendButton.innerHTML=`<i class="bi bi-send-fill"></i>`;
     sendButton.disabled=true;
 
-    let response=document.createElement("div"); response.className="mx-2 my-2";
+    let response=document.createElement("div"); response.className="mx-2 my-2 rounded-4 border-success";
 
     let responseP=document.createElement("p");
 
