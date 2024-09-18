@@ -17,7 +17,7 @@ def fetchToDict(cur,fetch,outputMany=False):
                 d[col[0]] = obj[i]
         container.append(d)
     if outputMany==False:
-        if len(container)==1:
+        if len(container)>=1:
             container=container[0]
         elif len(container)==0:
             return None

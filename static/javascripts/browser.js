@@ -610,7 +610,9 @@ function renderEmptyBrowser(browserContainer,allowAdNew,withError,jqXHR){
 }
 
 function renderPeerEssayList(browserContainer,items){
-    for(let essay of items){
+    let batchNumber=1;
+    for(let index=0;index<=40;index++){
+        let essay=items[index];
         let essayCard=createEssayLink(essay);
         browserContainer.appendChild(essayCard);
     }

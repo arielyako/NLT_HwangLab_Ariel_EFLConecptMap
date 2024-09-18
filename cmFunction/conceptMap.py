@@ -281,6 +281,8 @@ the output should comply with this format: {json_format}"""
             cur.execute(f"select mapID,mapData from cmexpert where expertEssayID=%s",(self.expertEssay.expertEssayID,))
             expertConceptMap=cur.fetchall()
             expertConceptMapContainer=fetchToDict(cur,expertConceptMap,outputMany=False)
+
+            print(expertConceptMapContainer)
             
             expertConceptMap=expertConceptMapContainer
 

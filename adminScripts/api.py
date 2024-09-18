@@ -90,7 +90,12 @@ def changeUserType():
 @adminApp.route("/getPreTestData",methods=["GET"])
 def getpreTestData():
     cur=current_app.config["database"].connection.cursor()
-    cur.execute("select * from cmpretest_score")
+    cur.execute(f"""SELECT * FROM cmpretest_score
+                    left join (select cmpretest.pretestID,cmuser.userType,cmuser.username from cmpretest
+                            left join cmuser
+                            on cmpretest.username=cmuser.username
+                            ) as preTest_User
+                    on cmpretest_score.pretestID=preTest_User.pretestID""")
     preTestData=cur.fetchall()
     preTestData=fetchToDict(cur,preTestData,outputMany=True)
 

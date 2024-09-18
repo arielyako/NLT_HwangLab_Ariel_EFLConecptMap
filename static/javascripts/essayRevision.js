@@ -24,6 +24,7 @@ function createParagraphScaffolding(sectionID,subtitle,paragraphContent){
     // Create the h6 element
     let h6 = document.createElement('h6');
     h6.textContent = subtitle;
+    h6.setAttribute("translate","no");
 
     // Append the h6 to the header div
     headerDiv.appendChild(h6);
@@ -297,6 +298,10 @@ function loadParagraphScaffolding(essayRevisionContent){
         let paragraphDiv=createParagraphScaffolding(sectionID,subtitle,paragraphContent);
         container.append(paragraphDiv);
         workedEssayContent[sectionID]=paragraphDiv;
+
+        workedEssayContent[sectionID]={};
+        workedEssayContent[sectionID]['subtitle']=section["subtitle"];
+        workedEssayContent[sectionID]['paragraph']=paragraphDiv;
     });
 }
 
@@ -749,13 +754,15 @@ function countWords() {
 function getCurrentEssayContent(){
     var currentEssayContent=[]
     for(let sectionID in workedEssayContent){
-        let paragraphContent=workedEssayContent[sectionID].childNodes[1].textContent;
+        // let paragraphContent=workedEssayContent[sectionID].childNodes[1].textContent;
+        let paragraphContent=workedEssayContent[sectionID]['paragraph'].childNodes[1].textContent;
         
         if(paragraphContent==contentPlaceholders["paragraph"]){
             paragraphContent=null;
         }
         
-        let subtitle=workedEssayContent[sectionID].childNodes[0].childNodes[0].textContent;
+        // let subtitle=workedEssayContent[sectionID].childNodes[0].childNodes[0].textContent;
+        let subtitle=workedEssayContent[sectionID]['subtitle'];
         currentEssayContent.push({
             "sectionID":sectionID,
             "subtitle":subtitle,
