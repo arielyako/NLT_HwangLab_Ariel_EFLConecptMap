@@ -735,7 +735,7 @@ function finalizeRevision(){
 function countWords() {
     var allWords=0;
     for(let sectionID in workedEssayContent){
-        let paragraphContent=workedEssayContent[sectionID].childNodes[1].textContent;
+        let paragraphContent=workedEssayContent[sectionID]['paragraph'].childNodes[1].textContent;
         let count=0;
         if(paragraphContent!=="type the paragraph here..."){
             words=paragraphContent.trim().split(" ");

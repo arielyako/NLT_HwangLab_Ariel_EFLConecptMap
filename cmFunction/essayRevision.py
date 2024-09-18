@@ -68,9 +68,43 @@ class cmEssayRevisionClass:
         try:
             table=self.tableName
             cur=current_app.config["database"].connection.cursor()
-            # cur.execute(f"select * from cmessay_version where essayID IN (select essayID from cmessay where username=%s)  order by lastModified desc",(session["username"],))
-            #cur.execute(f"select * from cmessay a join ( select *, row_number() over (partition by essayID order by lastModified desc) as rn from cmessay_version) b on a.essayID=b.essayID where b.rn=1 and a.username=%s and a.essayStatus in %s order by b.lastModified desc",(session["username"],essayStatus,))
-            query=f"""SELECT cmessayrevision.essayRevisionID as essayID, cmessay_version.essayTitle, cmessay.albumID, cmphoto.photoDirectory, cmessayrevision.essayRevisionContent as essayContent,cmessayrevision.essayStatus, cmessayrevision.lastModified, cmuser.realName as author, cmessayrevision.viewCount FROM (select * from {table}) as cmessayrevision LEFT JOIN cmessay ON cmessay.essayID = cmessayrevision.draftEssayID LEFT JOIN ( SELECT essayID, essayTitle FROM ( SELECT essayID, essayTitle, lastModified, ROW_NUMBER() OVER(PARTITION BY essayID ORDER BY lastModified DESC) as rn FROM cmessay_version ) tmp WHERE rn = 1 ) cmessay_version ON cmessay.essayID = cmessay_version.essayID LEFT JOIN cmphoto ON cmessay.albumID = cmphoto.albumID AND cmphoto.cover = 'True' LEFT JOIN cmuser ON cmessayrevision.username=cmuser.username order by cmessayrevision.viewCount DESC"""
+            # SELECT 
+            #     cmessayrevision.essayRevisionID as essayID, 
+            #     cmessay_version.essayTitle, 
+            #     cmessay.albumID, 
+            #     cmphoto.photoDirectory, 
+            #     cmessayrevision.essayRevisionContent as essayContent,
+            #     cmessayrevision.essayStatus, 
+            #     cmessayrevision.lastModified, 
+            #     cmuser.realName as author, 
+            #     cmessayrevision.viewCount 
+            # FROM 
+            #     (select * from cmessayrevision) as cmessayrevision 
+            # LEFT JOIN 
+            #     cmessay ON cmessay.essayID = cmessayrevision.draftEssayID 
+            # LEFT JOIN 
+            #     ( 
+            #         SELECT essayID, essayTitle 
+            #         FROM 
+            #         ( 
+            #             SELECT essayID, essayTitle, lastModified, 
+            #             ROW_NUMBER() OVER(PARTITION BY essayID ORDER BY lastModified DESC) as rn 
+            #             FROM cmessay_version 
+            #         ) tmp 
+            #         WHERE rn = 1 
+            #     ) cmessay_version ON cmessay.essayID = cmessay_version.essayID 
+            # LEFT JOIN 
+            #     cmphoto ON cmessay.albumID = cmphoto.albumID AND cmphoto.cover = 'True' 
+            # LEFT JOIN 
+            #     cmuser ON cmessayrevision.username = cmuser.username 
+            # WHERE 
+            #     cmessay_version.essayTitle IS NOT NULL and cmessay.albumID is not null
+            # ORDER BY 
+            #     cmessayrevision.viewCount DESC;
+
+            query=f"""SELECT cmessayrevision.essayRevisionID as essayID, cmessay_version.essayTitle, cmessay.albumID, cmphoto.photoDirectory, cmessayrevision.essayRevisionContent as essayContent,cmessayrevision.essayStatus, cmessayrevision.lastModified, cmuser.realName as author, cmessayrevision.viewCount FROM (select * from {table}) as cmessayrevision LEFT JOIN cmessay ON cmessay.essayID = cmessayrevision.draftEssayID LEFT JOIN ( SELECT essayID, essayTitle FROM ( SELECT essayID, essayTitle, lastModified, ROW_NUMBER() OVER(PARTITION BY essayID ORDER BY lastModified DESC) as rn FROM cmessay_version ) tmp WHERE rn = 1 ) cmessay_version ON cmessay.essayID = cmessay_version.essayID LEFT JOIN cmphoto ON cmessay.albumID = cmphoto.albumID AND cmphoto.cover = 'True' LEFT JOIN cmuser ON cmessayrevision.username=cmuser.username order by cmessayrevision.viewCount DESC
+            
+            """
             if topRecommendation:
                 limit=configFile.experimentalConfig["topRecommendationLimit"]+1
                 query=query+" limit %s"
