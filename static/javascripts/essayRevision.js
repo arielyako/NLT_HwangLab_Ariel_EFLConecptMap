@@ -3,6 +3,7 @@ var workedEssayContent={};
 var workedNoteContent={};
 var workedNoteContentClones={};
 var allowWrite=true;
+var activeRevision;
 
 var contentPlaceholders={
     "question":"there is no question available",
@@ -532,6 +533,7 @@ function loadRevisedEssay(){
                 allowWrite=response["allowWrite"];
                 loadHandler(response);
                 loadEssayLinkForPeer(response["essayRevisionID"]);
+                activeRevision=response['essayRevisionID'];
                 resolve(selectedDraftID);
             },
             error: function(jqXHR, textStatus, errorThrown) {
@@ -658,6 +660,7 @@ function saveRevisionHandler(){
             type:"POST",
             data:{
                 "draftEssayID":selectedDraftID,
+                "essayRevisionID":activeRevision,
                 "currentEssayRevisionContent":JSON.stringify(currentEssayContent),
                 "currentNoteContent":JSON.stringify(currentNoteContent)
             },
@@ -713,7 +716,8 @@ function finalizeRevision(){
             var finalizingNotifiction=notify(`<div class="spinner-border me-3" role="status"></div><span class="">   finalizing...</span>`,autoHide=false);
             $.ajax({
                 url:"/essayRevision/finalize",
-                type:"GET",
+                type:"POST",
+                data:{"essayRevisionID":activeRevision},
                 success:function(){
                     finalizingNotifiction.hide();
                     notify("finalizing success","bg-text-success");

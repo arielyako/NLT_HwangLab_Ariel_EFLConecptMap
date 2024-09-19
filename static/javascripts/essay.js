@@ -2,6 +2,8 @@ var selectedAlbumID=null;
 var workedEssayTitle=null;
 var numWordsOfEssayContent=0;
 
+var activeEssay;
+
 function loadTopicOption(){
 
     return $.ajax({
@@ -36,7 +38,7 @@ function setTopic(){
         $.ajax({
             url:"/writingActivity1/selectTopic",
             type:"POST",
-            data:{"selectedTopic":selectedTopic},
+            data:{"selectedTopic":selectedTopic,'essayID':activeEssay},
             success:function(){
                 notify("essay topic changed");
             },
@@ -119,7 +121,7 @@ function saveEssayHandler(){
         $.ajax({ 
             url: '/writingActivity1/save', 
             type: 'POST', 
-            data: { 'essayContent': essayContentCleaned, 'essayTitle':essayTitle}, 
+            data: { 'essayContent': essayContentCleaned, 'essayTitle':essayTitle, 'essayID':activeEssay}, 
             success: function() { 
                 saveLoadingNotification.hide();
                 notify("saved",background="bg-success");
@@ -156,7 +158,7 @@ function finalizeEssay(){
         $.ajax({ 
             url: '/writingActivity1/finalize', 
             type: 'POST', 
-            data: { 'essayContent': essayContentCleaned, 'essayTitle':essayTitle }, 
+            data: { 'essayContent': essayContentCleaned, 'essayTitle':essayTitle ,'essayID':activeEssay}, 
             success: function() {9
                 document.getElementById('toastContainer').innerHTML="";
                 notify("success, redirecting... ",background="bg-success");
@@ -217,6 +219,7 @@ function loadEssay(){
         url:"writingActivity1/load/getData",
         type:"GET",
         success:function(response){
+            activeEssay=response["essayID"];
             //empty the body
             essayWritingBody.innerHTML="";
             essayWritingBody.contentEditable="plaintext-only";
@@ -345,7 +348,7 @@ function selectAlbum(){
         $.ajax({
             url:'/writingActivity1/selectAlbum',
             type: 'POST',
-            data: {'selectedAlbumID':albumID},
+            data: {'selectedAlbumID':albumID,'essayID':activeEssay},
             success: function(FlaskResponse){
                 albumSelectWindow.modal('hide');
                 // selectButton.disabled=false;
