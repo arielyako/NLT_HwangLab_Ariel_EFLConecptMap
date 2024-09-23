@@ -25,7 +25,7 @@ class cmEssayRevisionClass:
     def __init__(self,**kwargs):
         self.mysql=current_app.config["database"]
 
-        if "essayRevisionID" in kwargs:
+        if "essayRevisionID" in kwargs and kwargs["essayRevisionID"] is not None:
             self.essayRevisionID=kwargs["essayRevisionID"]
         elif "activeEssayRevision" in session:
             self.essayRevisionID=session["activeEssayRevision"]
@@ -102,7 +102,39 @@ class cmEssayRevisionClass:
             # ORDER BY 
             #     cmessayrevision.viewCount DESC;
 
-            query=f"""SELECT cmessayrevision.essayRevisionID as essayID, cmessay_version.essayTitle, cmessay.albumID, cmphoto.photoDirectory, cmessayrevision.essayRevisionContent as essayContent,cmessayrevision.essayStatus, cmessayrevision.lastModified, cmuser.realName as author, cmessayrevision.viewCount FROM (select * from {table}) as cmessayrevision LEFT JOIN cmessay ON cmessay.essayID = cmessayrevision.draftEssayID LEFT JOIN ( SELECT essayID, essayTitle FROM ( SELECT essayID, essayTitle, lastModified, ROW_NUMBER() OVER(PARTITION BY essayID ORDER BY lastModified DESC) as rn FROM cmessay_version ) tmp WHERE rn = 1 ) cmessay_version ON cmessay.essayID = cmessay_version.essayID LEFT JOIN cmphoto ON cmessay.albumID = cmphoto.albumID AND cmphoto.cover = 'True' LEFT JOIN cmuser ON cmessayrevision.username=cmuser.username order by cmessayrevision.viewCount DESC
+            query=f"""SELECT 
+                cmessayrevision.essayRevisionID as essayID, 
+                cmessay_version.essayTitle, 
+                cmessay.albumID, 
+                cmphoto.photoDirectory, 
+                cmessayrevision.essayRevisionContent as essayContent,
+                cmessayrevision.essayStatus, 
+                cmessayrevision.lastModified, 
+                cmuser.realName as author, 
+                cmessayrevision.viewCount 
+            FROM 
+                (select * from {table}) as cmessayrevision 
+            LEFT JOIN 
+                cmessay ON cmessay.essayID = cmessayrevision.draftEssayID 
+            LEFT JOIN 
+                ( 
+                    SELECT essayID, essayTitle 
+                    FROM 
+                    ( 
+                        SELECT essayID, essayTitle, lastModified, 
+                        ROW_NUMBER() OVER(PARTITION BY essayID ORDER BY lastModified DESC) as rn 
+                        FROM cmessay_version 
+                    ) tmp 
+                    WHERE rn = 1 
+                ) cmessay_version ON cmessay.essayID = cmessay_version.essayID 
+            LEFT JOIN 
+                cmphoto ON cmessay.albumID = cmphoto.albumID AND cmphoto.cover = 'True' 
+            LEFT JOIN 
+                cmuser ON cmessayrevision.username = cmuser.username 
+            WHERE 
+                cmessay_version.essayTitle IS NOT NULL and cmessay.albumID is not null
+            ORDER BY 
+                cmessayrevision.viewCount DESC
             
             """
             if topRecommendation:
@@ -183,9 +215,11 @@ class cmEssayRevisionClass:
             self.viewCount=int(essayRevision["viewCount"])
             self.username=essayRevision["username"]
 
-            if essayRevision["essayStatus"]=="revision_finalized":
-                if allowWrite:
-                    self._unfinalize()
+            self.essayStatus=essayRevision["essayStatus"]
+
+            # if essayRevision["essayStatus"]=="revision_finalized":
+            #     if allowWrite:
+            #         self._unfinalize()
 
             response=jsons.dump(self)
             response["allowWrite"]=allowWrite
@@ -222,10 +256,35 @@ class cmEssayRevisionClass:
 
             if currentNoteContent is not None and len(currentNoteContent_json)>0:
                 cur.execute(f"insert into {table}_version (essayRevisionID,draftEssayID,essayRevisionContent,smartNote) values (%s,%s,%s,%s)",(self.essayRevisionID,draftEssayID,currentEssayRevisionContent,currentNoteContent))
-                cur.execute(f"update {table} set draftEssayID=%s,essayRevisionContent=%s,smartNote=%s,lastModified=CURRENT_TIMESTAMP() where essayRevisionID=%s",(draftEssayID,currentEssayRevisionContent,currentNoteContent,self.essayRevisionID,))
+                cur.execute(f"""
+                    UPDATE {table} 
+                    SET 
+                        draftEssayID = %s,
+                        essayRevisionContent = %s,
+                        smartNote = %s,
+                        lastModified = CURRENT_TIMESTAMP(),
+                        essayStatus = CASE 
+                            WHEN essayStatus = 'revision_finalized' THEN 'revision_working' 
+                            ELSE essayStatus 
+                        END
+                    WHERE 
+                        essayRevisionID = %s
+                """, (draftEssayID, currentEssayRevisionContent, currentNoteContent, self.essayRevisionID))
             else:
                 cur.execute(f"insert into {table}_version (essayRevisionID,draftEssayID,essayRevisionContent) values (%s,%s,%s)",(self.essayRevisionID,draftEssayID,currentEssayRevisionContent))
-                cur.execute(f"update {table} set draftEssayID=%s,essayRevisionContent=%s,lastModified=CURRENT_TIMESTAMP() where essayRevisionID=%s",(draftEssayID,currentEssayRevisionContent,self.essayRevisionID,))
+                cur.execute(f"""
+                    UPDATE {table} 
+                    SET 
+                        draftEssayID = %s,
+                        essayRevisionContent = %s,
+                        lastModified = CURRENT_TIMESTAMP(),
+                        essayStatus = CASE 
+                            WHEN essayStatus = 'revision_finalized' THEN 'revision_working' 
+                            ELSE essayStatus 
+                        END
+                    WHERE 
+                        essayRevisionID = %s
+                """, (draftEssayID, currentEssayRevisionContent, self.essayRevisionID))
 
             current_app.config["database"].connection.commit()
 

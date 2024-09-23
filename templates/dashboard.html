@@ -19,13 +19,12 @@
         </div>
     </div>
 
-    {%if session["preTestDone"]%}
+    {%if session["preTestDone"] and not session["postTestDone"]%}
     <div class="container-lg mt-5">  
         <div class="row mt-5 mx-3">
             <div class="row">
                 <h2>Learning activities</h2>
             </div>
-            
             <div class="row px-0 card-group">
                 {%- for activity in config.learningActivities -%}
                 {%- if session.userType in activity['participants'] -%}
@@ -119,7 +118,7 @@
                                 </div>
                                 <div class="modal-footer">
                                   <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">cancel</button>
-                                  <a class="btn btn-primary" href="/{{ test }}-test" >go to pre-test</a>
+                                  <a class="btn btn-primary" href="/{{ test }}-test" >go to {{test}}-test</a>
                                 </div>
                               </div>
                             </div>
@@ -135,6 +134,9 @@
                             {%for tool in config.tools%}
                                 <a class="btn rounded-4 bg-body d-flex align-items-center justify-content-center fs-2 bg-highliter" style="height:100px;width:100px;" href="{{tool['url']}}" title="{{tool['name']}}" target="_blank"><i class="{{tool['bs-icon']}}"></i></a>
                             {%endfor%}
+                            {%if session.userType=='EG' and session['postTestDone']%}
+                            <a class="btn rounded-4 bg-body d-flex align-items-center justify-content-center fs-2 bg-highliter" style="height:100px;width:100px;" href="#" title="post-survey" target="_blank"><i class="bi bi-person-raised-hand"></i></a>
+                            {%-endif-%}
                         </div>
                     </div>
                 </div>

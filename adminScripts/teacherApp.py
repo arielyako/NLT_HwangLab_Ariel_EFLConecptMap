@@ -246,6 +246,34 @@ def teacherEssayRevisionCGLoad(essayRevisionID):
 
 #concept map reset
 
+#post-test
+@teacherApp.route("/post-test/checkStatus",methods=["GET"])
+def renderPosttestPage():
+    return render_template("teacherTool.html",filters=["userGroup"],scripts="preTestStatus")
+
+@teacherApp.route("/post-test/checkStatus/getStatus",methods=["POST"])
+def postTestCheckStatus():
+    preTest=preTestClass()
+    userGroupFilter=request.form.get("userGroupFilter")
+    return preTest._checkStudentStatus(userGroupFilter)
+
+@teacherApp.route("/post-test/checkStatus/reset",methods=["POST"])
+def resetpostTest():
+    resetUsername=request.form.get("username")
+    preTest=preTestClass()
+    return preTest._reset(resetUsername)
+
+@teacherApp.route("/post-test/open",methods=["GET"])
+def renderPosttestOpenerPage():
+    userGroups={1:"12A",2:"12B",3:"12C",4:"12D",5:"12E",6:"12F",7:"12G"}
+    return render_template("postTestOpener.html",userGroups=userGroups)
+
+@teacherApp.route("/post-test/open/fuuga",methods=["GET"])
+def PosttestOpen():
+    openedClass=""
+    return render_template("postTestOpener.html")
+
+
 
     
 

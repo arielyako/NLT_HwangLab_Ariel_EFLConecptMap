@@ -51,6 +51,12 @@ def checkPreTestStat():
             return Response(status=403)
         return redirect("/pre-test")
 
+@studentApp.before_request
+def checkPostTestStat():
+    if "postTestDone" in session and session["postTestDone"] and request.path not in ["/","/logout"] and not request.path.startswith('/static') and not request.path.startswith("/cmphotos") and not request.path.startswith("/help") and not request.path.startswith("/about"):
+        if request.path.startswith("/friendEssay"):
+            return Response(status=403)
+        return abort(403)
 
 @studentApp.before_request
 def activityLogging_():
@@ -73,8 +79,15 @@ def activityLogging_():
 #user and home
 @studentApp.route('/')
 def home():
-    abilityTest=abilityTestClass()
-    abilityTestStatus=abilityTest.getAbilityTestStatus()
+    # abilityTest=abilityTestClass()
+    # abilityTestStatus=abilityTest.getAbilityTestStatus()
+
+    preTest=preTestClass()
+    preTestStatus=preTest._checkOpenStatus()
+    postTest=postTestClass()
+    postTestStatus=postTest._checkOpenStatus(userGroup=session["userGroup"],username=session["username"])
+
+    abilityTestStatus=preTestStatus|postTestStatus
 
     return render_template("dashboard.html",abilityTestStatus=abilityTestStatus)
 
@@ -477,7 +490,7 @@ def essayRevisionSave():
     response=cmEssayRevision._save(draftEssayID,currentEssayRevisionContent,currentNoteContent)
     return response
 
-@studentApp.route("/essayRevision/finalize",methods=["GET"])
+@studentApp.route("/essayRevision/finalize",methods=["POST"])
 def essayRevisionFinalize():
     activeRevision=request.form.get('essayRevisionID')
     cmEssayRevision=cmEssayRevisionClass[session["userType"]](essayRevisionID=activeRevision)
@@ -562,27 +575,28 @@ def preTestSubmit():
 
 @studentApp.route("/post-test",methods=["GET"])
 def postTestRender():
-    if current_app.config["postTestOpen"] and session["postTestDone"]==False:
+    postTest=postTestClass()
+    postTest._checkOpenStatus(userGroup=session["userGroup"],username=session["username"])
+    if not session["postTestDone"] and postTest.postTestOpen:
         return render_template("abilityTest.html",testType="post-test")
     else:
-        return redirect("/")
+        return abort(403)
 
 @studentApp.route("/post-test/getWritingPrompt",methods=["GET"])
 def postTestWritingPrompt():
-    if current_app.config["postTestOpen"] and session["postTestDone"]==False:
-        postTest=postTestClass()
-        return postTest._getWritingPrompt()
-    else:
-        return redirect("/")
+    postTest=postTestClass()
+    return postTest._getWritingPrompt()
 
 @studentApp.route("/post-test/submit",methods=["POST"])
 def postTestSubmit():
-    if current_app.config["postTestOpen"] and session["postTestDone"]==False:
+    postTest=postTestClass()
+    postTest._checkOpenStatus(userGroup=session["userGroup"],username=session["username"])
+    if not session["postTestDone"] and postTest.postTestOpen:
         essayContent=request.form.get("essayContent")
-        preTest=preTestClass()
-        return preTest._submitEssay(essayContent)
+        return postTest._submitEssay(essayContent)
     else:
         return redirect("/")
+    
 
 @studentApp.route("/help",methods=["GET"])
 def help():

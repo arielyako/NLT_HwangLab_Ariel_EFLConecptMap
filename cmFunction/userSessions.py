@@ -28,6 +28,7 @@ class cmUserClass():
                 session['userType']=activeUser[1]
                 session["preTestDone"]=activeUser[3]
                 session["postTestDone"]=activeUser[4]
+                session["userGroup"]=activeUser[5]
                 
                 self.username=activeUser[0]
                 return jsonify({"loggedIn":True,"realName":activeUser[2]})

@@ -205,6 +205,22 @@ class preTestClass(abilityTestClass):
         if "preTestID" in kwargs:
             self.ID=kwargs["preTestID"]
 
+    def _checkOpenStatus(self):
+        abilityTestStatus={}
+
+        abilityTestStatus["preTestDone"]={"text":"done","class":"text-primary"} if session["preTestDone"] else {"text":"not done","class":"text-secondary"}
+        abilityTestStatus["preTestOpen"]={"text":"open","class":"text-primary"} if current_app.config["preTestOpen"] else {"text":"closed","class":"text-secondary"}
+
+        if not session["preTestDone"] and current_app.config["preTestOpen"]:
+            abilityTestStatus["preTestLinkState"]=None
+        else:
+            abilityTestStatus["preTestLinkState"]="disabled"
+        
+        abilityTestStatus["preTestPhoto"]="preTest3.webp"
+        
+
+        return abilityTestStatus
+
     def _getWritingPrompt_content(self):
         self.photos={1:{"photoDirectory":"preTest1.jpg","photoDescription_byModel":"coffee farmers are harvesting coffee cherries"},2:{"photoDirectory":"preTest2.webp","photoDescription_byModel":"coffee beans are being milled"},3:{"photoDirectory":"preTest3.webp","photoDescription_byModel":"coffee being served to the customers"}}
         self.instruction="The photos above showed the major steps of coffee from seed to cup. Describe the process in at least 150 words."
@@ -218,6 +234,57 @@ class postTestClass(abilityTestClass):
         self.doneField="postTestDone"
 
     def _getWritingPrompt_content(self):
-        self.photos={1:{"photoDirectory":"/cmphotos/preTest1","photoDescription_byModel":"coffee farmers are harvesting coffee cherries"},2:{"photoDirectory":"/cmphotos/preTest2","photoDescription_byModel":"coffee beans are being milled"},3:{"photoDirectory":"/cmphotos/preTest3","photoDescription_byModel":"coffee being served to the customers"}}
+        self.photos={1:{"photoDirectory":"/cmphotos/postTest1","photoDescription_byModel":"coffee farmers are harvesting coffee cherries"},2:{"photoDirectory":"/cmphotos/postTest2","photoDescription_byModel":"coffee beans are being milled"},3:{"photoDirectory":"/cmphotos/postTest3","photoDescription_byModel":"coffee being served to the customers"}}
         self.instruction="The photos above showed the major steps of coffee from seed to cup. Describe the process in at least 150 words."
         self.timeLimit=configFile.experimentalConfig["postTestTimeLimit"]
+
+    def _checkOpenStatus(self,userGroup,username):
+        #check if the group is open
+        cur=current_app.config['database'].connection.cursor()
+        cur.execute(f"select postTestOpen from cmusergroup where userGroup=%s",(userGroup,))
+        userGroupOpen=cur.fetchone()[0]
+
+        #check if the student is egligible
+        topics=configFile.experimentalConfig["topics"]
+        
+        topicQueries=[f"SUM(CASE WHEN essayTopic = {topic} THEN 1 ELSE 0 END) as topic{topic}" for topic in topics]
+        topicQueriesMerged=", ".join(topicQueries)
+
+        query=f"""
+           SELECT 
+                {topicQueriesMerged}
+            FROM 
+                cmessayrevision
+            LEFT JOIN 
+                (SELECT essayID, essayTopic FROM cmessay) as cmessay
+            ON 
+                cmessay.essayID = cmessayrevision.draftEssayID
+            WHERE 
+                essayStatus = 'revision_finalized'
+                AND username = %s;
+            """
+        
+        cur.execute(query,(username,))
+        userTopicProgress=cur.fetchall()
+        print(userTopicProgress)
+        userTopicProgress=fetchToDict(cur,userTopicProgress,outputMany=False)
+
+        userTopicDone=[True if count>0 else False for count in userTopicProgress.values()]
+
+        allTopicFinished=all(userTopicDone)
+        print(allTopicFinished)
+        print(userGroupOpen)
+        self.postTestOpen=all([userGroupOpen,allTopicFinished])
+
+        abilityTestStatus={}
+        abilityTestStatus["postTestDone"]={"text":"done","class":"text-primary"} if session["postTestDone"] else {"text":"not done","class":"text-secondary"}
+        abilityTestStatus["postTestOpen"]={"text":"open","class":"text-primary"} if self.postTestOpen else {"text":"closed","class":"text-secondary"}
+
+        if not session["postTestDone"] and self.postTestOpen:
+            abilityTestStatus["postTestLinkState"]=None
+        else:
+            abilityTestStatus["postTestLinkState"]="disabled"
+
+        abilityTestStatus["postTestPhoto"]="postTest3.jpg"
+
+        return abilityTestStatus

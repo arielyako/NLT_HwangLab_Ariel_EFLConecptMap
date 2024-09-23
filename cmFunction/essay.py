@@ -50,6 +50,10 @@ class cmEssayClass:
             essayContent=self._cleanText(essayContent)
             cur=current_app.config["database"].connection.cursor()
             cur.execute(f"insert into cmessay_version (essayID,essayTitle,essayContent) values (%s, %s, %s)",(self.essayID,essayTitle,essayContent))
+            # cur.execute(f"update cmessay set essayStatus=CASE 
+            #                 WHEN essayStatus = 'finalized' THEN 'working' 
+            #                 ELSE essayStatus
+            #             END")
             current_app.config["database"].connection.commit()
             cur.close()
             return Response(status=204)

@@ -39,7 +39,7 @@ mainApp.config["appVersion"]=configFile.appInfo["appVersion"]
 mainApp.config["learningActivities"]=configFile.experimentalConfig["learningActivities"]
 
 mainApp.config["preTestOpen"]=configFile.experimentalConfig["preTestOpen"]
-mainApp.config["postTestOpen"]=configFile.experimentalConfig["postTestOpen"]
+# mainApp.config["postTestOpen"]=configFile.experimentalConfig["postTestOpen"]
 
 mainApp.config["tools"]=configFile.experimentalConfig["tools"]
 

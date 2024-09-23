@@ -177,9 +177,9 @@ function finalizeEssay(){
     });
 }
 
-function addParagraph(placeholderP=false,paragraphContent=null){
+function addParagraph(placeholderP=false,paragraphContent=null,allowContent=true){
     var p=document.createElement("p");
-    p.setAttribute("contenteditable",true);
+    p.setAttribute("contenteditable",allowContent);
     p.className="m-0 mb-3"
     p.classList.add("essay-paragraph");
 
@@ -222,7 +222,7 @@ function loadEssay(){
             activeEssay=response["essayID"];
             //empty the body
             essayWritingBody.innerHTML="";
-            essayWritingBody.contentEditable="plaintext-only";
+            // essayWritingBody.contentEditable="plaintext-only";
 
             //change title
             let essayTitleText=response["essayTitle"];
@@ -235,10 +235,27 @@ function loadEssay(){
             if(response["album"]!==null){
                 let photoDirectory=response["album"]["coverPhoto"];
                 essayCover.style.backgroundImage = 'linear-gradient(180deg,rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.55)), url(' + photoDirectory + ')';
+                essayWritingBody.contentEditable="plaintext-only";
+            }
+            else{
+                let instructionDiv=document.createElement('div');
+                instructionDiv.className="d-flex flex-column justify-content-center align-items-center w-100 h-100";
+
+                let instructionImg=document.createElement('img');
+                instructionImg.src="https://storage.googleapis.com/sticker-prod/J4AagQnWMPrpcgB9S4Iu/19.webp";
+                instructionImg.style.height='200px';
+                instructionImg.style.width='auto';
+
+                let instructionMessage=document.createElement('p');
+                instructionMessage.textContent="link an album first";
+                instructionDiv.appendChild(instructionImg);
+                instructionDiv.appendChild(instructionMessage);
+                
+                essayWritingBody.appendChild(instructionDiv);;
             }
 
             //change the paragraph contents
-            if(essayContent!==null){
+            if(essayContent!==null&&essayContent.trim()!==""){
                 essayContent=essayContent.split("\n");
                 essayContent.forEach(function(paragraphContent){
                     paragraphContent=paragraphContent.trim();
@@ -248,7 +265,11 @@ function loadEssay(){
                 });
             }
             else{
-                essayWritingBody.appendChild(addParagraph(placeholderP=true));
+                if(response["album"]!==null){
+                    essayWritingBody.appendChild(addParagraph(placeholderP=true));
+                }
+                else{
+                }
             }
             
             if(response["album"]!==null){
@@ -336,6 +357,8 @@ function countWords() {
 }
 
 function selectAlbum(){
+    var essayWritingBody=document.getElementById("essayContent");
+    
     var selectButton=document.getElementById("selectAlbum");
     var preFinalizeButton=document.getElementById("preFinalizeButton");
     var essayCover=document.getElementById("essayCover")
@@ -374,6 +397,12 @@ function selectAlbum(){
                 showPhotoViewingWindowButton.disabled=false;
 
                 selectedAlbumID=albumID;
+
+                essayWritingBody.contentEditable="plaintext-only";
+                essayWritingBody.innerHTML="";
+                essayWritingBody.appendChild(addParagraph(placeholderP=true));
+
+                saveEssayHandler();
                 
             },
             error:function(jqXHR){
