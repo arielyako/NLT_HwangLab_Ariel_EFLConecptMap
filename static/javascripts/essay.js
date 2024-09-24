@@ -230,16 +230,38 @@ function loadEssay(){
             essayTitle.contentEditable="plaintext-only";
             essayTitle.innerText=essayTitleText;
 
-            //change the essay cover
+            
             let essayContent=response["essayContent"];
+
             if(response["album"]!==null){
+                //change the essay cover
                 let photoDirectory=response["album"]["coverPhoto"];
                 essayCover.style.backgroundImage = 'linear-gradient(180deg,rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.55)), url(' + photoDirectory + ')';
                 essayWritingBody.contentEditable="plaintext-only";
+
+                //change the paragraph contents
+                if(essayContent!==null&&essayContent.trim()!==""){
+                    essayContent=essayContent.split("\n");
+                    essayContent.forEach(function(paragraphContent){
+                        paragraphContent=paragraphContent.trim();
+                        if(paragraphContent!==null&&paragraphContent!==""){
+                            essayWritingBody.appendChild(addParagraph(placeholderP=false,paragraphContent=paragraphContent));
+                        }
+                    });
+                }
+                else{
+                    essayWritingBody.appendChild(addParagraph(placeholderP=true));
+                }
+
+                //render photos in the window
+                // renderPhotos("photoViewingWindowBody",'photoViewingWindowLabel',response["album"]);
+                createCarousel(response["album"]["photos"],response["album"]["albumName"]);
+                selectedAlbumID=response["album"]["albumID"];
+                showPhotoViewingWindowButton.disabled=false;
             }
             else{
                 let instructionDiv=document.createElement('div');
-                instructionDiv.className="d-flex flex-column justify-content-center align-items-center w-100 h-100";
+                instructionDiv.className="d-flex flex-column justify-content-center align-items-center w-100 h-100 m-0";
 
                 let instructionImg=document.createElement('img');
                 instructionImg.src="https://storage.googleapis.com/sticker-prod/J4AagQnWMPrpcgB9S4Iu/19.webp";
@@ -248,36 +270,11 @@ function loadEssay(){
 
                 let instructionMessage=document.createElement('p');
                 instructionMessage.textContent="link an album first";
+                instructionMessage.className="mt-2 fs-5"
                 instructionDiv.appendChild(instructionImg);
                 instructionDiv.appendChild(instructionMessage);
                 
-                essayWritingBody.appendChild(instructionDiv);;
-            }
-
-            //change the paragraph contents
-            if(essayContent!==null&&essayContent.trim()!==""){
-                essayContent=essayContent.split("\n");
-                essayContent.forEach(function(paragraphContent){
-                    paragraphContent=paragraphContent.trim();
-                    if(paragraphContent!==null&&paragraphContent!==""){
-                        essayWritingBody.appendChild(addParagraph(placeholderP=false,paragraphContent=paragraphContent));
-                    }
-                });
-            }
-            else{
-                if(response["album"]!==null){
-                    essayWritingBody.appendChild(addParagraph(placeholderP=true));
-                }
-                else{
-                }
-            }
-            
-            if(response["album"]!==null){
-            //render photos in the window
-                // renderPhotos("photoViewingWindowBody",'photoViewingWindowLabel',response["album"]);
-                createCarousel(response["album"]["photos"],response["album"]["albumName"]);
-                selectedAlbumID=response["album"]["albumID"];
-                showPhotoViewingWindowButton.disabled=false;
+                essayWritingBody.appendChild(instructionDiv);
             }
             
             //change option based on the actual essay topic
@@ -512,7 +509,7 @@ function loadOptions(){
 
 function createAlbumSelectThumbnail(album,checkedStat=false){
     let label=document.createElement("label");
-    label.className="col-12 col-xl-3 col-lg-4 col-md-6 p-2";
+    label.className="col-12 col-xl-3 col-lg-4 col-md-6 p-2 rounded-md-4";
     label.style="height:300px;";
     let input=document.createElement("input");
     input.type="radio";

@@ -81,15 +81,19 @@ def activityLogging_():
 def home():
     # abilityTest=abilityTestClass()
     # abilityTestStatus=abilityTest.getAbilityTestStatus()
+    try:
+        preTest=preTestClass()
+        preTestStatus=preTest._checkOpenStatus()
+        postTest=postTestClass()
+        postTestStatus=postTest._checkOpenStatus(userGroup=session["userGroup"],username=session["username"])
 
-    preTest=preTestClass()
-    preTestStatus=preTest._checkOpenStatus()
-    postTest=postTestClass()
-    postTestStatus=postTest._checkOpenStatus(userGroup=session["userGroup"],username=session["username"])
+        abilityTestStatus=preTestStatus|postTestStatus
 
-    abilityTestStatus=preTestStatus|postTestStatus
-
-    return render_template("dashboard.html",abilityTestStatus=abilityTestStatus)
+        return render_template("dashboard.html",abilityTestStatus=abilityTestStatus)
+    except:
+        cmUser=cmUserClass()
+        cmUser._logout()
+        return redirect("/login")
 
     
 @studentApp.route("/login",methods=["GET"])

@@ -135,7 +135,6 @@ class cmEssayRevisionClass:
                 cmessay_version.essayTitle IS NOT NULL and cmessay.albumID is not null
             ORDER BY 
                 cmessayrevision.viewCount DESC
-            
             """
             if topRecommendation:
                 limit=configFile.experimentalConfig["topRecommendationLimit"]+1

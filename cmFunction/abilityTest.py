@@ -247,7 +247,7 @@ class postTestClass(abilityTestClass):
         #check if the student is egligible
         topics=configFile.experimentalConfig["topics"]
         
-        topicQueries=[f"SUM(CASE WHEN essayTopic = {topic} THEN 1 ELSE 0 END) as topic{topic}" for topic in topics]
+        topicQueries=[f"COALESCE(SUM(CASE WHEN essayTopic = {topic} THEN 1 ELSE 0 END), 0) as topic{topic}" for topic in topics]
         topicQueriesMerged=", ".join(topicQueries)
 
         query=f"""
@@ -288,3 +288,18 @@ class postTestClass(abilityTestClass):
         abilityTestStatus["postTestPhoto"]="postTest3.jpg"
 
         return abilityTestStatus
+    
+        # abilityTestStatus={}
+
+        # abilityTestStatus["postTestDone"]={"text":"done","class":"text-primary"} if session["postTestDone"] else {"text":"not done","class":"text-secondary"}
+        # abilityTestStatus["postTestOpen"]={"text":"open","class":"text-primary"} if current_app.config["postTestOpen"] else {"text":"closed","class":"text-secondary"}
+
+        # if not session["postTestDone"] and current_app.config["postTestOpen"]:
+        #     abilityTestStatus["postTestLinkState"]=None
+        # else:
+        #     abilityTestStatus["postTestLinkState"]="disabled"
+        
+        # abilityTestStatus["postTestPhoto"]="postTest3.webp"
+        
+
+        # return abilityTestStatus

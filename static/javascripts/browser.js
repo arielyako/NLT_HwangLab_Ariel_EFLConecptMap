@@ -96,11 +96,11 @@ function baseAlbum(album){
     let buttonReplacement=document.createElement("div");
     buttonReplacement.className="card border-2 rounded-md-4 radioReplacement h-100";
     let image=document.createElement("img");
-    image.className="card-img cover-img";
+    image.className="card-img cover-img rounded-md-4";
     image.src=photoDirectory;
     image.loading="lazy";
     let imageOverlay=document.createElement("div");
-    imageOverlay.className="card-img-overlay overlay-selected d-flex align-items-end ";
+    imageOverlay.className="card-img-overlay overlay-selected d-flex align-items-end rounded-md-4";
     let albumTextContainer=document.createElement("div");
     let title=document.createElement("h5");
     title.className="text-white overflow-hidden";
@@ -275,6 +275,8 @@ function basePeerEssayCard(essay){
     authorLabelSpan.innerHTML=`<i class="bi bi-person-circle"></i> author`;
     authorLabelSpan.className="text-secondary";
     var authorComponent=document.createElement("p");
+    authorComponent.className="fade-overflow overflow-hidden";
+    authorComponent.style.height="1.7lh";
     authorComponent.innerText=author;
 
     peerInfo.appendChild(authorLabelSpan);
@@ -330,7 +332,7 @@ function createEssayCard(essay){
 
 function createAlbumCard(album){
     var outerDiv = document.createElement("div");
-    outerDiv.className = "col-xl-3 col-lg-4 col-md-6 col-sm-12 radioReplacement";
+    outerDiv.className = "col-xl-3 col-lg-4 col-md-6 col-sm-12 radioReplacement rounded-md-4";
     outerDiv.style.height="300px";
     outerDiv.style.cursor="pointer";
 
@@ -609,14 +611,69 @@ function renderEmptyBrowser(browserContainer,allowAdNew,withError,jqXHR){
     browserContainer.appendChild(div);
 }
 
-function renderPeerEssayList(browserContainer,items){
-    let batchNumber=1;
-    for(let index=0;index<=40;index++){
-        let essay=items[index];
-        let essayCard=createEssayLink(essay);
-        browserContainer.appendChild(essayCard);
+// function renderPeerEssayList(browserContainer,items){
+//     let batchNumber=1;
+
+//     for(let index=0;index<=40;index++){
+//         let essay=items[index];
+//         let essayCard=createEssayLink(essay);
+//         browserContainer.appendChild(essayCard);
+//     }
+// }
+function renderPeerEssayList(browserContainer, items) {
+    let batchNumber = 1;
+    const batchSize = 20;
+
+    function renderBatch() {
+        // Remove the button container before rendering new items
+        const buttonContainer = document.getElementById('buttonContainer');
+        if (buttonContainer) {
+            browserContainer.removeChild(buttonContainer);
+        }
+
+        const startIndex = (batchNumber - 1) * batchSize;
+        const endIndex = batchNumber * batchSize;
+        for (let index = startIndex; index < endIndex && index < items.length; index++) {
+            let essay = items[index];
+            let essayCard = createEssayLink(essay);
+            if (essayCard instanceof Node) {
+                browserContainer.appendChild(essayCard);
+            } else {
+                console.error('createEssayLink did not return a valid DOM node:', essayCard);
+            }
+        }
+        batchNumber++;
+
+        // Re-append the button container if there are more items to load
+        if (startIndex + batchSize < items.length) {
+            browserContainer.appendChild(createButtonContainer());
+        } else {
+            console.log('No more items to load.');
+        }
     }
+
+    // Create the button container with the "Load More" button
+    function createButtonContainer() {
+        const buttonContainer = document.createElement('div');
+        buttonContainer.id = 'buttonContainer';
+        buttonContainer.className = 'row d-flex align-items-center justify-content-center p-3 mt-3';
+
+        const loadMoreButton = document.createElement('button');
+        loadMoreButton.id = 'loadMoreButton';
+        loadMoreButton.className='btn btn-secondary opacity-50 w-auto px-5'
+        loadMoreButton.textContent = 'Load More';
+        loadMoreButton.addEventListener('click', renderBatch);
+
+        buttonContainer.appendChild(loadMoreButton);
+        return buttonContainer;
+    }
+
+    // Initial render
+    renderBatch();
 }
+
+
+
 
 function browse(){
     var browserContainer=document.getElementById("browserContainer");
