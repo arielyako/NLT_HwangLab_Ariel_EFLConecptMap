@@ -622,7 +622,7 @@ function renderEmptyBrowser(browserContainer,allowAdNew,withError,jqXHR){
 // }
 function renderPeerEssayList(browserContainer, items) {
     let batchNumber = 1;
-    const batchSize = 20;
+    const batchSize = 12;
 
     function renderBatch() {
         // Remove the button container before rendering new items

@@ -564,7 +564,7 @@ def preTestRender():
 def preTestWritingPrompt():
     if current_app.config["preTestOpen"] and session["preTestDone"]==False:
         preTest=preTestClass()
-        return preTest._getWritingPrompt()
+        return preTest._getWritingPrompt(session['username'])
     else:
         return redirect("/")
 
@@ -589,7 +589,7 @@ def postTestRender():
 @studentApp.route("/post-test/getWritingPrompt",methods=["GET"])
 def postTestWritingPrompt():
     postTest=postTestClass()
-    return postTest._getWritingPrompt()
+    return postTest._getWritingPrompt(session['username'])
 
 @studentApp.route("/post-test/submit",methods=["POST"])
 def postTestSubmit():

@@ -31,19 +31,28 @@
         <script src="{{ url_for('teacherApp.static', filename='javascripts/preTest.js') }}"></script>
         {%if scripts=='preTestStatus'%}
             <script>
+                function getPreTestStatus(activeFilter){
+                    getAbilityTestStatus(activeFilter,"pre")
+                }
                 var renderFunction = getPreTestStatus;
                 renderFunction(activeFilter);
             </script>
+
         {%elif scripts=='preTestBrowse'%}
             {%include 'essayModal.html'%}
             <script src="{{ url_for('teacherApp.static', filename='javascripts/score.js') }}"></script>
             <script>
+                function preTestBrowse(activeFilter){
+                    testBrowse(activeFilter,"pre")
+                }
                 var renderFunction = preTestBrowse;
-                var getCurrentActiveFunction = getCurrentActivePreTest;
+                var getCurrentActiveFunction = getCurrentActiveTest;
                 renderFunction(activeFilter);
                 // submitEssayScore("/teacher/pre-test/submitScore",getCurrentActiveFunction);
             </script>
         {%elif scripts=='preTestScoreRecap'%}
+
+
 
         {%elif scripts=='albumStatus'%}
             <script src="{{ url_for('teacherApp.static', filename='javascripts/album.js') }}"></script>
@@ -52,12 +61,39 @@
                 renderFunction(activeFilter);
             </script>
 
+
+
         {%elif scripts=='writingStatus'%}
             <script src="{{ url_for('teacherApp.static', filename='javascripts/writing.js') }}"></script>
             <script>
                 var renderFunction = writingStatus;
                 renderFunction(activeFilter);
             </script>
+
+
+        {%elif scripts=='postTestStatus'%}
+        <script>
+            function postTestStatus(activeFilter){
+                getAbilityTestStatus(activeFilter,"post")
+            }
+            var renderFunction = postTestStatus;
+            renderFunction(activeFilter);
+        </script>
+
+        {%elif scripts=='postTestBrowse'%}
+        {%include 'essayModal.html'%}
+        <script src="{{ url_for('teacherApp.static', filename='javascripts/score.js') }}"></script>
+        <script>
+            function postTestBrowse(activeFilter){
+                testBrowse(activeFilter,"post")
+            }
+            var renderFunction = postTestBrowse;
+            var getCurrentActiveFunction = getCurrentActiveTest;
+            renderFunction(activeFilter);
+            // submitEssayScore("/teacher/pre-test/submitScore",getCurrentActiveFunction);
+        </script>
+
+
         {%endif%}
 
         

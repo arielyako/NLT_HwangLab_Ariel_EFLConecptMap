@@ -7,7 +7,7 @@
     </head>
     <body class="bg-secondary-subtle">
         {%include "teacherSidebar.html"%}
-        <div class="container-sm">
+        <div class="container-sm" style="margin-top:120px;">
             <div class="row" id="container">
                 <script>
                     const data = {1: "12A", 2: "12B", 3: "12C", 4: "12D", 5: "12E", 6: "12F", 7: "12G"};
@@ -19,9 +19,11 @@
                         colDiv.className = 'col-lg-3 col-md-4 col-6 p-2';
             
                         const innerDiv = document.createElement('div');
-                        innerDiv.className = 'bg-body rounded-4 p-5';
+                        innerDiv.className = 'bg-body rounded-4 p-5 d-flex flex-column justify-content-center align-items-center';
             
-                        const valueText = document.createTextNode(value);
+                        let valueText = document.createElement('p');
+                        valueText.textContent=value;
+                        valueText.className="fs-4"
                         innerDiv.appendChild(valueText);
             
                         const input = document.createElement('input');
@@ -31,13 +33,21 @@
                         input.autocomplete = 'off';
 
                         input.addEventListener("change",function(){
+                            $.ajax({
+                                url:"/teacher/post-test/open/openAGroup",
+                                contentType: 'application/json',
+                                type:"PUT",
+                                data:JSON.stringify({"openPostTest":input.checked,"userGroup":key}),
+                                success:function(){
 
+                                }
+                            })
                         });
 
                         innerDiv.appendChild(input);
             
                         const label = document.createElement('label');
-                        label.className = 'btn btn-outline-primary';
+                        label.className = 'btn btn-outline-success';
                         label.htmlFor = `userGroup${key}`;
                         label.textContent = 'Open';
                         innerDiv.appendChild(label);

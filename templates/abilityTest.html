@@ -24,7 +24,7 @@
     </script>
     <div class="container-xxl" style="margin-top: 80px;">
         <div class="row">
-            <div class="col-md-7 p-2 bento-md d-flex flex-column justify-content-center" style="height:90vh">
+            <div class="col-md-7 p-2 bento-md d-flex flex-column justify-content-center">
                 <div class="rounded-4 rounded-bottom-0 w-100 carousel slide"  data-bs-touch="true" id="photoCarousel" style="transition: transform 2s ease, opacity .01s ease-out" >
                     <div class="carousel-inner w-100 bg-dark rounded-4 rounded-bottom-0" id="carouselInner" style="height:400px">
                         
@@ -42,7 +42,7 @@
                     <span class="text-secondary user-select-none fs-6 fw-lighter">
                         photo description
                     </span>
-                    <p id="captionContainer">
+                    <p class="overflow-auto" id="captionContainer" style="height:4lh;">
 
                     </p>
                 </div>
@@ -51,14 +51,15 @@
 
                 </div>
 
-                <div class="row p-3 bg-body rounded-4 mt-3 d-flex justify-content-center" id="writingPromptContainer">
+                <div class="row p-3 bg-body rounded-4 mt-3 d-flex justify-content-center mb-5" id="writingPromptContainer">
                     
                 </div>
 
                 
     
             </div>
-            <div class="col-md-5 p-2 ps-md-4 d-flex flex-column justify-content-center bento-md flex-wrap" style="height:85vh">
+            <div class="col-md-5 p-2 ps-md-4 d-flex flex-column justify-content-center bento-md flex-wrap">
+                <p class="px-2 fs-6 text-secondary"><i class="bi bi-exclamation-circle"></i> press <kbd>Enter</kbd> or <kbd>Return</kbd> to make a new paragraph</p>
                 <div class="rounded-4 w-100 p-3 bg-body overflow-y-scroll bento-md" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" contenteditable="true" style="height:50vh;min-height:30vh" id="essayWritingBody" translate="no"><p class="essay-paragraph" placeholder="write paragraph here..."></p></div>
 
                 <div class="d-flex flex-wrap bg-body rounded-4 p-3 px-4 mt-3 w-100">

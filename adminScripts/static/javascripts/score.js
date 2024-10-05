@@ -17,7 +17,9 @@ function submitEssayScore(requestURL,getCurrentActiveFunction,scoringRubric,scor
     //     for(let rubric of scoringRubric){
     //         scoreFields[rubric]=document.getElementById(rubric)
     //     }
-        
+        // let scoringModal = new bootstrap.Modal(document.getElementById('scoringModal'));
+        // console.log(scoringModal);
+
         submitButton.addEventListener("click",function(){
             console.log("sub");
             let submitButtonInner=submitButton.innerHTML;
@@ -33,8 +35,6 @@ function submitEssayScore(requestURL,getCurrentActiveFunction,scoringRubric,scor
                 }
             }
 
-            // let scoringModal = new bootstrap.Modal(document.getElementById('scoringModal'),null);
-
             $.ajax({
                 url:requestURL,
                 type:"POST",
@@ -43,8 +43,9 @@ function submitEssayScore(requestURL,getCurrentActiveFunction,scoringRubric,scor
                     gradeButton.style.cursor="pointer";
                     gradeButton.className="text-primary";
                     gradeButton.textContent=scores["overall"];
-                    notify("score submitte","bg-success text-white");
-                    // scoringModal.hide();
+                    notify("score submitted","bg-success text-white");
+                    
+                    $("#scoringModal").modal("hide");
                 },
                 error:function(){
 

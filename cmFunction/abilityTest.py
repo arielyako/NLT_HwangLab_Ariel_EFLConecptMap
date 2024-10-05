@@ -23,9 +23,9 @@ class abilityTestClass:
         self.score:float=None
         
 
-    def _getWritingPrompt(self):
+    def _getWritingPrompt(self,username):
         try:
-            self._getWritingPrompt_content()
+            self._getWritingPrompt_content(username)
             return jsonify({"photos":self.photos,"instruction":self.instruction,"timeLimit":self.timeLimit})
         except Exception as e:
             return errorHandler(e)
@@ -149,7 +149,7 @@ class abilityTestClass:
         #SELECT testTable.*,scoreTable.* FROM cmpretest as testTable LEFT JOIN (SELECT * FROM cmpretest_score WHERE raterUsername='teacher01') AS scoreTable ON testTable.pretestID=scoreTable.pretestID WHERE testTable.pretestID=15;
 
 
-        cur.execute(f"SELECT testTable.pretestID,testTable.essayContent,testTable.dateSubmitted, scoreTable.taskAchievement,scoreTable.coherenceCohesion,scoreTable.lexicalResource,scoreTable.grammar,scoreTable.overall FROM {self.studentTestTableName} as testTable LEFT JOIN (SELECT * FROM {self.studentTestTableName}_score WHERE raterUsername=%s) AS scoreTable ON testTable.{self.idField}=scoreTable.{self.idField} WHERE testTable.pretestID=%s;",(raterUsername,self.ID,))
+        cur.execute(f"SELECT testTable.{self.idField},testTable.essayContent,testTable.dateSubmitted, scoreTable.taskAchievement,scoreTable.coherenceCohesion,scoreTable.lexicalResource,scoreTable.grammar,scoreTable.overall FROM {self.studentTestTableName} as testTable LEFT JOIN (SELECT * FROM {self.studentTestTableName}_score WHERE raterUsername=%s) AS scoreTable ON testTable.{self.idField}=scoreTable.{self.idField} WHERE testTable.{self.idField}=%s;",(raterUsername,self.ID,))
         testContent=cur.fetchall()
         testContent=fetchToDict(cur,testContent,outputMany=False)
         cur.close()
@@ -221,27 +221,63 @@ class preTestClass(abilityTestClass):
 
         return abilityTestStatus
 
-    def _getWritingPrompt_content(self):
+    def _getWritingPrompt_content(self,username):
         self.photos={1:{"photoDirectory":"preTest1.jpg","photoDescription_byModel":"coffee farmers are harvesting coffee cherries"},2:{"photoDirectory":"preTest2.webp","photoDescription_byModel":"coffee beans are being milled"},3:{"photoDirectory":"preTest3.webp","photoDescription_byModel":"coffee being served to the customers"}}
         self.instruction="The photos above showed the major steps of coffee from seed to cup. Describe the process in at least 150 words."
         self.timeLimit=configFile.experimentalConfig["preTestTimeLimit"]
 
 class postTestClass(abilityTestClass):
-    def __init__(self):
+    def __init__(self,**kwargs):
         super().__init__()
         self.studentTestTableName="cmposttest"
         self.timeLimit=None
         self.doneField="postTestDone"
+        self.idField="posttestID"
 
-    def _getWritingPrompt_content(self):
-        self.photos={1:{"photoDirectory":"/cmphotos/postTest1","photoDescription_byModel":"coffee farmers are harvesting coffee cherries"},2:{"photoDirectory":"/cmphotos/postTest2","photoDescription_byModel":"coffee beans are being milled"},3:{"photoDirectory":"/cmphotos/postTest3","photoDescription_byModel":"coffee being served to the customers"}}
-        self.instruction="The photos above showed the major steps of coffee from seed to cup. Describe the process in at least 150 words."
+        if "postTestID" in kwargs:
+            self.ID=kwargs["postTestID"]
+
+    def _getWritingPrompt_content(self,username):
+        query=f"""
+            SELECT * FROM `posttesttopic` WHERE testTopicID=(
+                select postTestTopic from cmusergroup where userGroup=(
+                    select userGroup from cmuser where username=%s
+                )
+            );
+        """
+
+        cur=current_app.config['database'].connection.cursor()
+        cur.execute(query,(username,))
+        postTestTopic=cur.fetchall()
+        postTestTopic=fetchToDict(cur,postTestTopic,outputMany=False)
+
+        self.photos={n:{"photoDirectory":postTestTopic["photo"+str(n)],"photoDescription_byModel":postTestTopic["photo"+str(n)+"Caption"]} for n in [1,2,3]}
+
+        self.instruction=postTestTopic["instruction"]
+
+    
+
+
+        # self.photos={1:{"photoDirectory":"/cmphotos/postTest1","photoDescription_byModel":"coffee farmers are harvesting coffee cherries"},2:{"photoDirectory":"/cmphotos/postTest2","photoDescription_byModel":"coffee beans are being milled"},3:{"photoDirectory":"/cmphotos/postTest3","photoDescription_byModel":"coffee being served to the customers"}}
+        # self.instruction="The photos above showed the major steps of coffee from seed to cup. Describe the process in at least 150 words."
         self.timeLimit=configFile.experimentalConfig["postTestTimeLimit"]
+    
+    def _open(self,userGroup,openPostTest):
+        cur=current_app.config['database'].connection.cursor()
+        cur.execute(f"update cmusergroup set postTestOpen=%s where userGroup=%s",(openPostTest,userGroup,))
+        current_app.config['database'].connection.commit()
 
+        return Response(status=204)
+    
+    def _getOpenStatus(self):
+        cur=current_app.config['database'].connection.cursor()
+        cur.execute(f"select * from cmusergroup")
+        pass
+    
     def _checkOpenStatus(self,userGroup,username):
         #check if the group is open
         cur=current_app.config['database'].connection.cursor()
-        cur.execute(f"select postTestOpen from cmusergroup where userGroup=%s",(userGroup,))
+        cur.execute(f"select postTestOpen from cmusergroup where userGroup=(select userGroup from cmuser where username=%s)",(username,))
         userGroupOpen=cur.fetchone()[0]
 
         #check if the student is egligible
@@ -266,14 +302,11 @@ class postTestClass(abilityTestClass):
         
         cur.execute(query,(username,))
         userTopicProgress=cur.fetchall()
-        print(userTopicProgress)
         userTopicProgress=fetchToDict(cur,userTopicProgress,outputMany=False)
 
         userTopicDone=[True if count>0 else False for count in userTopicProgress.values()]
 
         allTopicFinished=all(userTopicDone)
-        print(allTopicFinished)
-        print(userGroupOpen)
         self.postTestOpen=all([userGroupOpen,allTopicFinished])
 
         abilityTestStatus={}

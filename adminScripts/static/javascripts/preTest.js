@@ -1,6 +1,8 @@
-var activePreTestID;
+var activeTestID;
 
-function createStatusCard(studentStatus){
+function createStatusCard(studentStatus,type){
+    let doneField={"pre-test":"preTestDone","post-test":"postTestDone"};
+
     let card=document.createElement("div");
     card.className="col-12 col-lg-3 col-md-4 col-sm-6 d-flex flex-column justify-content-center align-items-center border rounded-4 p-3";
     let usernameSpan=document.createElement("span");
@@ -14,18 +16,21 @@ function createStatusCard(studentStatus){
     let icon=`<i class="bi bi-exclamation-circle-fill"></i>`
     doneStatusSpan.className="text-danger fs-3";
     doneStatusSpan.title="not done";
-    if(studentStatus['preTestDone']){
+
+    if(studentStatus[type+'TestDone']){
         icon=`<i class="bi bi-check-circle-fill"></i>`
         doneStatusSpan.classList.remove("text-danger");
         doneStatusSpan.classList.add("text-success");
         doneStatusSpan.title="submitted";
     }
+
+
     doneStatusSpan.innerHTML=icon;
 
     let resetButton=document.createElement("button");
     resetButton.innerHTML=`reset`;
     resetButton.className="btn-sm btn rounded-pill btn-danger ms-2 collapse";
-    resetButton.disabled=!studentStatus['preTestDone'];
+    resetButton.disabled=!studentStatus[type+'TestDone'];
     resetButton.id="reset-"+studentStatus["username"];
 
     let resetButtonCover=document.createElement("button");
@@ -41,7 +46,7 @@ function createStatusCard(studentStatus){
         resetButton.disabled=true;
         resetButton.innerHTML=`<div class="spinner-border" role="status"><span class="sr-only">Loading...</span></div>`;
         $.ajax({
-            url:"/teacher/pre-test/checkStatus/reset",
+            url:"/teacher/"+type+"-test/checkStatus/reset",
             method:"POST",
             data:{"username":studentStatus['username']},
             success:function(){
@@ -70,7 +75,7 @@ function createStatusCard(studentStatus){
     return card;
 }
 
-function createEssayViewer(essayContent,scores,gradeButton){
+function createEssayViewer(essayContent,scores,gradeButton,type){
     let modalBody=document.getElementById("modalBody");
     let wordCounter=document.getElementById("wordCount");
     modalBody.innerHTML="";
@@ -119,21 +124,21 @@ function createEssayViewer(essayContent,scores,gradeButton){
 
         submitButtonContainer.appendChild(submitButton);
 
-        submitEssayScore("/teacher/pre-test/submitScore",getCurrentActivePreTest,scoringRubric,scoreFields,submitButton,gradeButton);
+        submitEssayScore("/teacher/"+type+"-test/submitScore",getCurrentActiveTest,scoringRubric,scoreFields,submitButton,gradeButton);
 
-    })
+    });
 }
 
-function loadPreTest(preTestID,gradeButton){
-    activePreTestID=preTestID;
+function loadTest(testID,gradeButton,type){
+    activeTestID=testID;
     $.ajax({
-        url:"/teacher/pre-test/load",
+        url:"/teacher/"+type+"-test/load",
         type:"POST",
-        data:{"preTestID":preTestID},
+        data:{"testID":testID},
         success:function(response){
             let essayContent=response["essayContent"];
             let scores=response["scores"];
-            createEssayViewer(essayContent,scores,gradeButton);
+            createEssayViewer(essayContent,scores,gradeButton,type);
         },
         error:function(jqXHR){
 
@@ -141,11 +146,11 @@ function loadPreTest(preTestID,gradeButton){
     })
 }
 
-function getCurrentActivePreTest(){
-    return activePreTestID;
+function getCurrentActiveTest(){
+    return activeTestID;
 }
 
-function createPreTestTable(preTestData){
+function createTestTable(testData,type){
 
     // Create the table element
     let table = document.createElement('table');
@@ -155,7 +160,7 @@ function createPreTestTable(preTestData){
     let thead = document.createElement('thead');
     let headerRow = document.createElement('tr');
     headerRow.className="sticky-top";
-    let headers = ['pretestID', 'content', 'score'];
+    let headers = [type+'testID', 'content', 'score'];
 
     headers.forEach(headerText => {
         let th = document.createElement('th');
@@ -168,14 +173,14 @@ function createPreTestTable(preTestData){
     // Create the table body
     let tbody = document.createElement('tbody');
 
-    for(let preTestDatum of preTestData ?? []){
+    for(let preTestDatum of testData ?? []){
         let row = document.createElement('tr');
 
         let preTestIDColumn=document.createElement('td');
         let essayContentColumn=document.createElement('td');
         let scoreColumn=document.createElement('td');
 
-        preTestIDColumn.textContent=preTestDatum["pretestID"];
+        preTestIDColumn.textContent=preTestDatum[type+"testID"];
         essayContentColumn.textContent=preTestDatum["essayContent"]+"...";
 
         let gradeButton=document.createElement("a");
@@ -199,7 +204,7 @@ function createPreTestTable(preTestData){
         
 
         gradeButton.addEventListener("click",function(){
-            loadPreTest(preTestDatum["pretestID"],gradeButton);
+            loadTest(preTestDatum[type+"testID"],gradeButton,type);
         });
 
         row.appendChild(preTestIDColumn);
@@ -219,7 +224,38 @@ function createPreTestTable(preTestData){
 
 
 
-function getPreTestStatus(activeFilter){
+// function getTestStatus(activeFilter,type){
+//     let activeUserGroups;
+
+//     if("userGroup" in activeFilter){
+//         activeUserGroups=activeFilter["userGroup"];
+//         activeUserGroups=JSON.stringify(activeUserGroups);
+//     }
+//     else{
+//         activeUserGroups=null;
+//     }
+
+//     dataContainer.innerHTML="";
+//     return $.ajax({
+//         url:"/teacher/"+type+"-test/checkStatus/getStatus",
+//         type:"POST",
+//         data:{'userGroupFilter':activeUserGroups},
+//         success:function(response){
+//             dataContainer.innerHTML="";
+//             let cardContainer=document.createElement("div");
+//             cardContainer.className="row";
+//             for(studentStatus of response["studentStatus"]){
+//                 cardContainer.appendChild(createStatusCard(studentStatus));
+//             }
+//             dataContainer.appendChild(cardContainer);
+//         },
+//         error:function(){
+
+//         }
+//     })
+// }
+
+function getAbilityTestStatus(activeFilter,type){
     let activeUserGroups;
 
     if("userGroup" in activeFilter){
@@ -232,7 +268,7 @@ function getPreTestStatus(activeFilter){
 
     dataContainer.innerHTML="";
     return $.ajax({
-        url:"/teacher/pre-test/checkStatus/getStatus",
+        url:"/teacher/"+type+"-test/checkStatus/getStatus",
         type:"POST",
         data:{'userGroupFilter':activeUserGroups},
         success:function(response){
@@ -240,7 +276,7 @@ function getPreTestStatus(activeFilter){
             let cardContainer=document.createElement("div");
             cardContainer.className="row";
             for(studentStatus of response["studentStatus"]){
-                cardContainer.appendChild(createStatusCard(studentStatus));
+                cardContainer.appendChild(createStatusCard(studentStatus,type));
             }
             dataContainer.appendChild(cardContainer);
         },
@@ -254,7 +290,7 @@ function getPreTestStatus(activeFilter){
 //browsing
 //scoring
 
-function preTestBrowse(activeFilter){
+function testBrowse(activeFilter,type){
     let activeGradedStatus;
 
     if("isGraded" in activeFilter){
@@ -267,14 +303,14 @@ function preTestBrowse(activeFilter){
 
     dataContainer.innerHTML="";
     return $.ajax({
-        url:"/teacher/pre-test/browse/getData",
+        url:"/teacher/"+type+"-test/browse/getData",
         type:"POST",
         data:{"gradedFilter":activeGradedStatus},
         success:function(response){
             dataContainer.innerHTML="";
             console.log(response);
-            let preTestTable=createPreTestTable(response);
-            dataContainer.appendChild(preTestTable);
+            let testTable=createTestTable(response,type);
+            dataContainer.appendChild(testTable);
         },
         error:function(){
 

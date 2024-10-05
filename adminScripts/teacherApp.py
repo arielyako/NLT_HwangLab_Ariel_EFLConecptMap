@@ -129,7 +129,7 @@ def preTestBrowse():
 
 @teacherApp.route("/pre-test/load",methods=["POST"])
 def loadPreTest():
-    preTestID=request.form.get("preTestID")
+    preTestID=request.form.get("testID")
     preTest=preTestClass(preTestID=preTestID)
     return preTest._load()
 
@@ -141,6 +141,29 @@ def scorePreTest():
     print(scores)
     return preTest._submitScore(scores)
 
+@teacherApp.route("/post-test/browse",methods=["GET"])
+def renderposttestBrowsePage():
+    return render_template("teacherTool.html",filters=["isGraded"],scripts="postTestBrowse")
+
+@teacherApp.route("/post-test/browse/getData",methods=["POST"])
+def postTestBrowse():
+    postTest=postTestClass()
+    gradedFilter=request.form.get("gradedFilter")
+    return postTest._teacherBrowse(session["username"],gradedFilter)
+
+@teacherApp.route("/post-test/load",methods=["POST"])
+def loadpostTest():
+    postTestID=request.form.get("testID")
+    postTest=postTestClass(postTestID=postTestID)
+    return postTest._load()
+
+@teacherApp.route("/post-test/submitScore",methods=["POST"])
+def scorepostTest():
+    postTestID=request.form.get("activeID")
+    postTest=postTestClass(postTestID=postTestID)
+    scores=request.form.get("scores")
+    print(scores)
+    return postTest._submitScore(scores)
 
 #album
 
@@ -247,33 +270,42 @@ def teacherEssayRevisionCGLoad(essayRevisionID):
 #concept map reset
 
 #post-test
-@teacherApp.route("/post-test/checkStatus",methods=["GET"])
-def renderPosttestPage():
-    return render_template("teacherTool.html",filters=["userGroup"],scripts="preTestStatus")
-
-@teacherApp.route("/post-test/checkStatus/getStatus",methods=["POST"])
-def postTestCheckStatus():
-    preTest=preTestClass()
-    userGroupFilter=request.form.get("userGroupFilter")
-    return preTest._checkStudentStatus(userGroupFilter)
-
-@teacherApp.route("/post-test/checkStatus/reset",methods=["POST"])
-def resetpostTest():
-    resetUsername=request.form.get("username")
-    preTest=preTestClass()
-    return preTest._reset(resetUsername)
-
 @teacherApp.route("/post-test/open",methods=["GET"])
 def renderPosttestOpenerPage():
     userGroups={1:"12A",2:"12B",3:"12C",4:"12D",5:"12E",6:"12F",7:"12G"}
     return render_template("postTestOpener.html",userGroups=userGroups)
 
-@teacherApp.route("/post-test/open/fuuga",methods=["GET"])
+@teacherApp.route("/post-test/open/getOpenStatus",methods=["GET"])
+def postTestGetOpenStatus():
+    postTest=postTestClass()
+    return postTest._getOpenStatus()
+
+@teacherApp.route("/post-test/open/openAGroup",methods=["PUT"])
 def PosttestOpen():
-    openedClass=""
-    return render_template("postTestOpener.html")
+    response=request.get_json()
+    userGroup=response["userGroup"]
+    openPostTest=response["openPostTest"]
 
+    print(userGroup,type(openPostTest))
 
+    postTest=postTestClass()
+    return postTest._open(userGroup,openPostTest)
+
+@teacherApp.route("/post-test/checkStatus",methods=["GET"])
+def renderposttestPage():
+    return render_template("teacherTool.html",filters=["userGroup"],scripts="postTestStatus")
+
+@teacherApp.route("/post-test/checkStatus/getStatus",methods=["POST"])
+def postTestCheckStatus():
+    postTest=postTestClass()
+    userGroupFilter=request.form.get("userGroupFilter")
+    return postTest._checkStudentStatus(userGroupFilter)
+
+@teacherApp.route("/post-test/checkStatus/reset",methods=["POST"])
+def resetpostTest():
+    resetUsername=request.form.get("username")
+    postTest=postTestClass()
+    return postTest._reset(resetUsername)
 
     
 
