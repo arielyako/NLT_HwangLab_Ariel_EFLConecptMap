@@ -1,7 +1,7 @@
 var submitButton;
 var essayWritingBody;
 var essayContent;
-var strikeCountdown = 45;
+var strikeCountdown = 15;
 var testInterval={ value: null };;
 var leavingPageInterval={ value: null };
 var essayContentReady=false;
@@ -33,9 +33,10 @@ function submitTest() {
                 window.location.replace("/");
             },100);
         },
-        error: function () {
+        error: function (jqXHR) {
             leaveFromSubmit=false;
             buttonFinishLoadingState(submitButtonLoading, false);
+            notify("failed to save essay: "+jqXHR.responseText,"bg-danger text-white");
         },
         complete: function () {
 

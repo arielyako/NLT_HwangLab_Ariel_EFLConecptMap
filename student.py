@@ -71,11 +71,6 @@ def activityLogging_():
 
 
 
-
-
-
-
-
 #user and home
 @studentApp.route('/')
 def home():
@@ -85,7 +80,7 @@ def home():
         preTest=preTestClass()
         preTestStatus=preTest._checkOpenStatus()
         postTest=postTestClass()
-        postTestStatus=postTest._checkOpenStatus(userGroup=session["userGroup"],username=session["username"])
+        postTestStatus=postTest._checkOpenStatus(userGroup=session["userGroup"],username=session["username"],userType=session["userType"])
 
         abilityTestStatus=preTestStatus|postTestStatus
 
@@ -580,7 +575,7 @@ def preTestSubmit():
 @studentApp.route("/post-test",methods=["GET"])
 def postTestRender():
     postTest=postTestClass()
-    postTest._checkOpenStatus(userGroup=session["userGroup"],username=session["username"])
+    postTest._checkOpenStatus(userGroup=session["userGroup"],username=session["username"],userType=session["userType"])
     if not session["postTestDone"] and postTest.postTestOpen:
         return render_template("abilityTest.html",testType="post-test")
     else:
@@ -594,12 +589,12 @@ def postTestWritingPrompt():
 @studentApp.route("/post-test/submit",methods=["POST"])
 def postTestSubmit():
     postTest=postTestClass()
-    postTest._checkOpenStatus(userGroup=session["userGroup"],username=session["username"])
+    postTest._checkOpenStatus(userGroup=session["userGroup"],username=session["username"],userType=session["userType"])
     if not session["postTestDone"] and postTest.postTestOpen:
         essayContent=request.form.get("essayContent")
         return postTest._submitEssay(essayContent)
     else:
-        return redirect("/")
+        return "Request forbidden, post-test has been closed",403
     
 
 @studentApp.route("/help",methods=["GET"])

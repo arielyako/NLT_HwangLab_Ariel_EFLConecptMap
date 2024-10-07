@@ -274,11 +274,16 @@ class postTestClass(abilityTestClass):
         cur.execute(f"select * from cmusergroup")
         pass
     
-    def _checkOpenStatus(self,userGroup,username):
+    def _checkOpenStatus(self,userGroup,username,userType):
         #check if the group is open
         cur=current_app.config['database'].connection.cursor()
         cur.execute(f"select postTestOpen from cmusergroup where userGroup=(select userGroup from cmuser where username=%s)",(username,))
         userGroupOpen=cur.fetchone()[0]
+
+        if userType=="CG1":
+            suffx="_cg1"
+        else:
+            suffx=""
 
         #check if the student is egligible
         topics=configFile.experimentalConfig["topics"]
@@ -290,11 +295,11 @@ class postTestClass(abilityTestClass):
            SELECT 
                 {topicQueriesMerged}
             FROM 
-                cmessayrevision
+                cmessayrevision{suffx}
             LEFT JOIN 
                 (SELECT essayID, essayTopic FROM cmessay) as cmessay
             ON 
-                cmessay.essayID = cmessayrevision.draftEssayID
+                cmessay.essayID = cmessayrevision{suffx}.draftEssayID
             WHERE 
                 essayStatus = 'revision_finalized'
                 AND username = %s;
