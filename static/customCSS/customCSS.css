@@ -322,6 +322,10 @@ div[contenteditable]:empty:before {
     cursor:text;
 }
 
+.abilityEssay-paragraph:focus{
+    border-color: #3cc8ffc5 !important;
+}
+
 .save-popup {
     position: fixed;
     height: 50px;

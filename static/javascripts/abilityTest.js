@@ -154,7 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
         countWords();
         if(essayWritingBody.innerHTML==null||essayWritingBody.innerHTML==""){
             let p=document.createElement("p");
-            p.className="essay-paragraph";
+            p.className="essay-paragraph p-3 rounded-4 border";
             p.setAttribute("placeholder","start writing here...");
             essayWritingBody.appendChild(p);
             p.focus();

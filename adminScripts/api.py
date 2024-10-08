@@ -102,6 +102,20 @@ def getpreTestData():
     return jsonify(preTestData)
 
 
+@adminApp.route("/getPostTestData",methods=["GET"])
+def getPostTestData():
+    cur=current_app.config["database"].connection.cursor()
+    cur.execute(f"""SELECT * FROM cmposttest_score
+                    left join (select cmposttest.posttestID,cmuser.userType,cmuser.username from cmposttest
+                            left join cmuser
+                            on cmposttest.username=cmuser.username
+                            ) as postTest_User
+                    on cmposttest_score.posttestID=postTest_User.posttestID""")
+    postTestData=cur.fetchall()
+    postTestData=fetchToDict(cur,postTestData,outputMany=True)
+
+    return jsonify(postTestData)
+
 @adminApp.route("/login")
 def login():
     return render_template("login.html")
