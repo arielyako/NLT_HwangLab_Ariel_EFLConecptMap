@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 28, 2024 at 12:49 PM
+-- Generation Time: Oct 13, 2024 at 01:17 PM
 -- Server version: 10.4.27-MariaDB
 -- PHP Version: 8.2.0
 
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `test`
+-- Database: `ligmap`
 --
 
 -- --------------------------------------------------------
@@ -114,6 +114,22 @@ CREATE TABLE `cmessayrevision_cg1` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `cmessayrevision_cg1_score`
+--
+
+CREATE TABLE `cmessayrevision_cg1_score` (
+  `essayRevisionID` int(11) DEFAULT NULL,
+  `raterUsername` char(32) DEFAULT NULL,
+  `taskAchievement` int(11) DEFAULT NULL,
+  `coherenceCohesion` int(11) DEFAULT NULL,
+  `lexicalResource` int(11) DEFAULT NULL,
+  `grammar` int(11) DEFAULT NULL,
+  `overall` float DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `cmessayrevision_cg1_version`
 --
 
@@ -145,9 +161,11 @@ CREATE TABLE `cmessayrevision_cg1_view` (
 CREATE TABLE `cmessayrevision_score` (
   `essayRevisionID` int(11) DEFAULT NULL,
   `raterUsername` char(32) DEFAULT NULL,
+  `taskAchievement` int(11) DEFAULT NULL,
   `coherenceCohesion` int(11) DEFAULT NULL,
   `lexicalResource` int(11) DEFAULT NULL,
-  `grammar` int(11) DEFAULT NULL
+  `grammar` int(11) DEFAULT NULL,
+  `overall` float DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 -- --------------------------------------------------------
@@ -185,9 +203,11 @@ CREATE TABLE `cmessayrevision_view` (
 CREATE TABLE `cmessay_score` (
   `essayID` int(11) DEFAULT NULL,
   `raterUsername` char(32) DEFAULT NULL,
+  `taskAchievement` int(11) DEFAULT NULL,
   `coherenceCohesion` int(11) DEFAULT NULL,
   `lexicalResource` int(11) DEFAULT NULL,
-  `grammar` int(11) DEFAULT NULL
+  `grammar` int(11) DEFAULT NULL,
+  `overall` float DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 -- --------------------------------------------------------
@@ -293,9 +313,11 @@ CREATE TABLE `cmposttest` (
 CREATE TABLE `cmposttest_score` (
   `posttestID` int(11) DEFAULT NULL,
   `raterUsername` char(32) DEFAULT NULL,
+  `taskAchievement` int(11) DEFAULT NULL,
   `coherenceCohesion` int(11) DEFAULT NULL,
   `lexicalResource` int(11) DEFAULT NULL,
-  `grammar` int(11) DEFAULT NULL
+  `grammar` int(11) DEFAULT NULL,
+  `overall` float DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 -- --------------------------------------------------------
@@ -320,9 +342,11 @@ CREATE TABLE `cmpretest` (
 CREATE TABLE `cmpretest_score` (
   `pretestID` int(11) DEFAULT NULL,
   `raterUsername` char(32) DEFAULT NULL,
+  `taskAchievement` int(11) DEFAULT NULL,
   `coherenceCohesion` int(11) DEFAULT NULL,
   `lexicalResource` int(11) DEFAULT NULL,
-  `grammar` int(11) DEFAULT NULL
+  `grammar` int(11) DEFAULT NULL,
+  `overall` float DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 -- --------------------------------------------------------
@@ -344,17 +368,13 @@ CREATE TABLE `cmuser` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `essayrevision_cg`
+-- Table structure for table `cmusergroup`
 --
 
-CREATE TABLE `essayrevision_cg` (
-  `essayRevisionID` int(11) NOT NULL,
-  `draftEssayID` int(11) DEFAULT NULL,
-  `essayRevisionContent` text DEFAULT NULL,
-  `lastModified` timestamp NOT NULL DEFAULT current_timestamp(),
-  `essayStatus` text DEFAULT NULL,
-  `username` varchar(32) DEFAULT NULL,
-  `viewCount` int(11) NOT NULL DEFAULT 0
+CREATE TABLE `cmusergroup` (
+  `userGroup` int(11) NOT NULL,
+  `postTestOpen` tinyint(1) NOT NULL,
+  `postTestTopic` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 -- --------------------------------------------------------
@@ -372,18 +392,6 @@ CREATE TABLE `freenote` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `ipwhitelist`
---
-
-CREATE TABLE `ipwhitelist` (
-  `id` int(11) NOT NULL,
-  `username` char(32) DEFAULT NULL,
-  `deviceIP` char(16) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `nodeclickhistory`
 --
 
@@ -392,6 +400,23 @@ CREATE TABLE `nodeclickhistory` (
   `expertMapID` int(11) DEFAULT NULL,
   `nodeID` varchar(255) DEFAULT NULL,
   `clickTimeStamp` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `posttesttopic`
+--
+
+CREATE TABLE `posttesttopic` (
+  `testTopicID` int(11) NOT NULL,
+  `photo1` text DEFAULT NULL,
+  `photo2` text DEFAULT NULL,
+  `photo3` text DEFAULT NULL,
+  `photo1Caption` text DEFAULT NULL,
+  `photo2Caption` text DEFAULT NULL,
+  `photo3Caption` text DEFAULT NULL,
+  `instruction` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 -- --------------------------------------------------------
@@ -467,6 +492,14 @@ ALTER TABLE `cmessayrevision_cg1`
   ADD KEY `username` (`username`);
 
 --
+-- Indexes for table `cmessayrevision_cg1_score`
+--
+ALTER TABLE `cmessayrevision_cg1_score`
+  ADD UNIQUE KEY `essayRevisionID_2` (`essayRevisionID`,`raterUsername`),
+  ADD KEY `essayRevisionID` (`essayRevisionID`),
+  ADD KEY `raterUsername` (`raterUsername`);
+
+--
 -- Indexes for table `cmessayrevision_cg1_version`
 --
 ALTER TABLE `cmessayrevision_cg1_version`
@@ -484,7 +517,7 @@ ALTER TABLE `cmessayrevision_cg1_view`
 -- Indexes for table `cmessayrevision_score`
 --
 ALTER TABLE `cmessayrevision_score`
-  ADD KEY `essayRevisionID` (`essayRevisionID`),
+  ADD UNIQUE KEY `essayRevisionID` (`essayRevisionID`,`raterUsername`),
   ADD KEY `raterUsername` (`raterUsername`);
 
 --
@@ -505,7 +538,7 @@ ALTER TABLE `cmessayrevision_view`
 -- Indexes for table `cmessay_score`
 --
 ALTER TABLE `cmessay_score`
-  ADD KEY `essayID` (`essayID`),
+  ADD UNIQUE KEY `essayID` (`essayID`,`raterUsername`),
   ADD KEY `raterUsername` (`raterUsername`);
 
 --
@@ -560,7 +593,7 @@ ALTER TABLE `cmposttest`
 -- Indexes for table `cmposttest_score`
 --
 ALTER TABLE `cmposttest_score`
-  ADD KEY `posttestID` (`posttestID`),
+  ADD UNIQUE KEY `posttestID` (`posttestID`,`raterUsername`),
   ADD KEY `raterUsername` (`raterUsername`);
 
 --
@@ -574,21 +607,22 @@ ALTER TABLE `cmpretest`
 -- Indexes for table `cmpretest_score`
 --
 ALTER TABLE `cmpretest_score`
-  ADD KEY `pretestID` (`pretestID`),
-  ADD KEY `raterUsername` (`raterUsername`);
+  ADD UNIQUE KEY `pretestID` (`pretestID`,`raterUsername`) USING BTREE,
+  ADD KEY `raterUsername` (`raterUsername`) USING BTREE;
 
 --
 -- Indexes for table `cmuser`
 --
 ALTER TABLE `cmuser`
-  ADD PRIMARY KEY (`username`);
+  ADD PRIMARY KEY (`username`),
+  ADD KEY `userGroup` (`userGroup`);
 
 --
--- Indexes for table `essayrevision_cg`
+-- Indexes for table `cmusergroup`
 --
-ALTER TABLE `essayrevision_cg`
-  ADD PRIMARY KEY (`essayRevisionID`),
-  ADD KEY `draftEssayID` (`draftEssayID`);
+ALTER TABLE `cmusergroup`
+  ADD UNIQUE KEY `userGroup` (`userGroup`),
+  ADD KEY `topic` (`postTestTopic`);
 
 --
 -- Indexes for table `freenote`
@@ -597,18 +631,17 @@ ALTER TABLE `freenote`
   ADD KEY `noteSectionID` (`noteSectionID`);
 
 --
--- Indexes for table `ipwhitelist`
---
-ALTER TABLE `ipwhitelist`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `username` (`username`);
-
---
 -- Indexes for table `nodeclickhistory`
 --
 ALTER TABLE `nodeclickhistory`
   ADD KEY `username` (`username`),
   ADD KEY `expertMapID` (`expertMapID`);
+
+--
+-- Indexes for table `posttesttopic`
+--
+ALTER TABLE `posttesttopic`
+  ADD PRIMARY KEY (`testTopicID`);
 
 --
 -- Indexes for table `smartnote`
@@ -701,16 +734,10 @@ ALTER TABLE `cmpretest`
   MODIFY `pretestID` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `essayrevision_cg`
+-- AUTO_INCREMENT for table `posttesttopic`
 --
-ALTER TABLE `essayrevision_cg`
-  MODIFY `essayRevisionID` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `ipwhitelist`
---
-ALTER TABLE `ipwhitelist`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE `posttesttopic`
+  MODIFY `testTopicID` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `smartnote`
@@ -732,34 +759,47 @@ ALTER TABLE `smartnotesection`
 -- Constraints for table `ainote`
 --
 ALTER TABLE `ainote`
-  ADD CONSTRAINT `ainote_ibfk_1` FOREIGN KEY (`noteSectionID`) REFERENCES `smartnotesection` (`noteSectionID`);
+  ADD CONSTRAINT `ainote_ibfk_1` FOREIGN KEY (`noteSectionID`) REFERENCES `smartnotesection` (`noteSectionID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `cmalbum`
 --
 ALTER TABLE `cmalbum`
-  ADD CONSTRAINT `cmalbum_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`);
+  ADD CONSTRAINT `cmalbum_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `cmessay`
 --
 ALTER TABLE `cmessay`
-  ADD CONSTRAINT `cmessay_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`),
-  ADD CONSTRAINT `cmessay_ibfk_2` FOREIGN KEY (`albumID`) REFERENCES `cmalbum` (`albumID`);
+  ADD CONSTRAINT `cmessay_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `cmessay_ibfk_2` FOREIGN KEY (`albumID`) REFERENCES `cmalbum` (`albumID`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
 -- Constraints for table `cmessayrevision`
 --
 ALTER TABLE `cmessayrevision`
-  ADD CONSTRAINT `cmessayrevision_ibfk_1` FOREIGN KEY (`draftEssayID`) REFERENCES `cmessay` (`essayID`),
-  ADD CONSTRAINT `cmessayrevision_ibfk_2` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`);
+  ADD CONSTRAINT `cmessayrevision_ibfk_1` FOREIGN KEY (`draftEssayID`) REFERENCES `cmessay` (`essayID`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `cmessayrevision_ibfk_2` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `cmessayrevision_cg1`
+--
+ALTER TABLE `cmessayrevision_cg1`
+  ADD CONSTRAINT `draftReference` FOREIGN KEY (`draftEssayID`) REFERENCES `cmessay` (`essayID`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `usernameReference` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `cmessayrevision_cg1_score`
+--
+ALTER TABLE `cmessayrevision_cg1_score`
+  ADD CONSTRAINT `raterName` FOREIGN KEY (`raterUsername`) REFERENCES `cmadminteacher` (`username`),
+  ADD CONSTRAINT `revisionCG` FOREIGN KEY (`essayRevisionID`) REFERENCES `cmessayrevision_cg1` (`essayRevisionID`);
 
 --
 -- Constraints for table `cmessayrevision_cg1_version`
 --
 ALTER TABLE `cmessayrevision_cg1_version`
-  ADD CONSTRAINT `cmessayrevision_cg1_version_ibfk_1` FOREIGN KEY (`essayRevisionID`) REFERENCES `cmessayrevision_cg1` (`essayRevisionID`),
-  ADD CONSTRAINT `cmessayrevision_cg1_version_ibfk_2` FOREIGN KEY (`draftEssayID`) REFERENCES `cmessay` (`essayID`);
+  ADD CONSTRAINT `cmessayrevision_cg1_version_ibfk_1` FOREIGN KEY (`essayRevisionID`) REFERENCES `cmessayrevision_cg1` (`essayRevisionID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `cmessayrevision_cg1_view`
@@ -779,15 +819,14 @@ ALTER TABLE `cmessayrevision_score`
 -- Constraints for table `cmessayrevision_version`
 --
 ALTER TABLE `cmessayrevision_version`
-  ADD CONSTRAINT `cmessayrevision_version_ibfk_1` FOREIGN KEY (`essayRevisionID`) REFERENCES `cmessayrevision` (`essayRevisionID`),
-  ADD CONSTRAINT `cmessayrevision_version_ibfk_2` FOREIGN KEY (`draftEssayID`) REFERENCES `cmessay` (`essayID`);
+  ADD CONSTRAINT `cmessayrevision_version_ibfk_1` FOREIGN KEY (`essayRevisionID`) REFERENCES `cmessayrevision` (`essayRevisionID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `cmessayrevision_view`
 --
 ALTER TABLE `cmessayrevision_view`
-  ADD CONSTRAINT `cmessayrevision_view_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`),
-  ADD CONSTRAINT `cmessayrevision_view_ibfk_2` FOREIGN KEY (`essayRevisionID`) REFERENCES `cmessayrevision` (`essayRevisionID`);
+  ADD CONSTRAINT `cmessayrevision_view_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `cmessayrevision_view_ibfk_2` FOREIGN KEY (`essayRevisionID`) REFERENCES `cmessayrevision` (`essayRevisionID`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
 -- Constraints for table `cmessay_score`
@@ -800,82 +839,94 @@ ALTER TABLE `cmessay_score`
 -- Constraints for table `cmessay_version`
 --
 ALTER TABLE `cmessay_version`
-  ADD CONSTRAINT `cmessay_version_ibfk_1` FOREIGN KEY (`essayID`) REFERENCES `cmessay` (`essayID`);
+  ADD CONSTRAINT `cmessay_version_ibfk_1` FOREIGN KEY (`essayID`) REFERENCES `cmessay` (`essayID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `cmexpert`
 --
 ALTER TABLE `cmexpert`
-  ADD CONSTRAINT `cmexpert_ibfk_1` FOREIGN KEY (`expertEssayID`) REFERENCES `cmexpertessay` (`expertEssayID`);
+  ADD CONSTRAINT `cmexpert_ibfk_1` FOREIGN KEY (`expertEssayID`) REFERENCES `cmexpertessay` (`expertEssayID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `cmexpertessay`
 --
 ALTER TABLE `cmexpertessay`
-  ADD CONSTRAINT `cmexpertessay_ibfk_1` FOREIGN KEY (`essayID`) REFERENCES `cmessay` (`essayID`);
+  ADD CONSTRAINT `cmexpertessay_ibfk_1` FOREIGN KEY (`essayID`) REFERENCES `cmessay` (`essayID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `cmexpertinfo`
 --
 ALTER TABLE `cmexpertinfo`
-  ADD CONSTRAINT `cmexpertinfo_ibfk_1` FOREIGN KEY (`mapID`) REFERENCES `cmexpert` (`mapID`);
+  ADD CONSTRAINT `cmexpertinfo_ibfk_1` FOREIGN KEY (`mapID`) REFERENCES `cmexpert` (`mapID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `cmmain`
 --
 ALTER TABLE `cmmain`
-  ADD CONSTRAINT `cmmain_ibfk_1` FOREIGN KEY (`essayID`) REFERENCES `cmessay` (`essayID`);
+  ADD CONSTRAINT `cmmain_ibfk_1` FOREIGN KEY (`essayID`) REFERENCES `cmessay` (`essayID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `cmphoto`
 --
 ALTER TABLE `cmphoto`
-  ADD CONSTRAINT `cmphoto_ibfk_1` FOREIGN KEY (`albumID`) REFERENCES `cmalbum` (`albumID`);
+  ADD CONSTRAINT `cmphoto_ibfk_1` FOREIGN KEY (`albumID`) REFERENCES `cmalbum` (`albumID`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `cmposttest`
 --
 ALTER TABLE `cmposttest`
-  ADD CONSTRAINT `cmposttest_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`);
+  ADD CONSTRAINT `cmposttest_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `cmposttest_score`
 --
 ALTER TABLE `cmposttest_score`
-  ADD CONSTRAINT `cmposttest_score_ibfk_1` FOREIGN KEY (`posttestID`) REFERENCES `cmposttest` (`posttestID`),
-  ADD CONSTRAINT `cmposttest_score_ibfk_2` FOREIGN KEY (`raterUsername`) REFERENCES `cmadminteacher` (`username`);
+  ADD CONSTRAINT `cmposttest_score_ibfk_1` FOREIGN KEY (`posttestID`) REFERENCES `cmposttest` (`posttestID`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `cmposttest_score_ibfk_2` FOREIGN KEY (`raterUsername`) REFERENCES `cmadminteacher` (`username`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
 -- Constraints for table `cmpretest`
 --
 ALTER TABLE `cmpretest`
-  ADD CONSTRAINT `cmpretest_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`);
+  ADD CONSTRAINT `cmpretest_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `cmpretest_score`
 --
 ALTER TABLE `cmpretest_score`
-  ADD CONSTRAINT `cmpretest_score_ibfk_1` FOREIGN KEY (`pretestID`) REFERENCES `cmpretest` (`pretestID`),
-  ADD CONSTRAINT `cmpretest_score_ibfk_2` FOREIGN KEY (`raterUsername`) REFERENCES `cmadminteacher` (`username`);
+  ADD CONSTRAINT `cmpretest_score_ibfk_1` FOREIGN KEY (`pretestID`) REFERENCES `cmpretest` (`pretestID`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `cmpretest_score_ibfk_2` FOREIGN KEY (`raterUsername`) REFERENCES `cmadminteacher` (`username`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
--- Constraints for table `essayrevision_cg`
+-- Constraints for table `cmuser`
 --
-ALTER TABLE `essayrevision_cg`
-  ADD CONSTRAINT `essayrevision_cg_ibfk_1` FOREIGN KEY (`draftEssayID`) REFERENCES `cmessay` (`essayID`);
+ALTER TABLE `cmuser`
+  ADD CONSTRAINT `userGroup` FOREIGN KEY (`userGroup`) REFERENCES `cmusergroup` (`userGroup`);
 
 --
--- Constraints for table `ipwhitelist`
+-- Constraints for table `cmusergroup`
 --
-ALTER TABLE `ipwhitelist`
-  ADD CONSTRAINT `ipwhitelist_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmadminteacher` (`username`);
+ALTER TABLE `cmusergroup`
+  ADD CONSTRAINT `topic` FOREIGN KEY (`postTestTopic`) REFERENCES `posttesttopic` (`testTopicID`) ON DELETE SET NULL;
 
 --
 -- Constraints for table `nodeclickhistory`
 --
 ALTER TABLE `nodeclickhistory`
-  ADD CONSTRAINT `nodeclickhistory_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`),
-  ADD CONSTRAINT `nodeclickhistory_ibfk_2` FOREIGN KEY (`expertMapID`) REFERENCES `cmexpert` (`mapID`);
+  ADD CONSTRAINT `nodeclickhistory_ibfk_1` FOREIGN KEY (`username`) REFERENCES `cmuser` (`username`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `nodeclickhistory_ibfk_2` FOREIGN KEY (`expertMapID`) REFERENCES `cmexpert` (`mapID`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `smartnote`
+--
+ALTER TABLE `smartnote`
+  ADD CONSTRAINT `referenceEssay` FOREIGN KEY (`essayID`) REFERENCES `cmessay` (`essayID`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `smartnotesection`
+--
+ALTER TABLE `smartnotesection`
+  ADD CONSTRAINT `smartNoteReference` FOREIGN KEY (`noteID`) REFERENCES `smartnote` (`noteID`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

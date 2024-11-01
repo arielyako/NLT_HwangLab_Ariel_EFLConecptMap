@@ -307,5 +307,9 @@ def resetpostTest():
     postTest=postTestClass()
     return postTest._reset(resetUsername)
 
+
+@teacherApp.route("/scoreRecap",methods=["GET"])
+def scoreRecapPage():
+    return render_template("scoreRecap.html")
     
 

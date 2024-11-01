@@ -99,6 +99,8 @@ def getpreTestData():
     preTestData=cur.fetchall()
     preTestData=fetchToDict(cur,preTestData,outputMany=True)
 
+    cur.close()
+
     return jsonify(preTestData)
 
 
@@ -114,7 +116,37 @@ def getPostTestData():
     postTestData=cur.fetchall()
     postTestData=fetchToDict(cur,postTestData,outputMany=True)
 
+    cur.close()
+
     return jsonify(postTestData)
+
+@adminApp.route("/getNoPostTest",methods=["DELETE"])
+def getNoPostTest():
+    cur=current_app.config["database"].connection.cursor()
+    query=f"""select username from cmuser where postTestDone=0"""
+    cur.execute(query)
+    noPostTest=cur.fetchall()
+
+    cur.close()
+
+@adminApp.route("/removeParticipantData",methods=["DELETE"])
+def removeParticipantData():
+    cur=current_app.config["database"].connection.cursor()
+    #get the participant username
+    userDataQuery=f"""select username,userType from cmuser where username=%s"""
+
+    essayQuerry=f"""select essayID from cmessay where username=%s"""
+
+    query=f"""
+    select essayRevisionID from cmEssayRevision
+    """
+
+    pass
+
+@adminApp.route("/scoreRecapCalculate")
+def scoreRecapCalculate():
+    pass
+
 
 @adminApp.route("/login")
 def login():
