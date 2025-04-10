@@ -1,16 +1,21 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
 appInfo={
-    "appName":"Ligmap",
+    "appName":"LigMap",
     "appVersion":"beta.1.1.1"
 }
 
-flaskAppConfig={"secretKey":"","dbReActivationPin":""}
+flaskAppConfig={"secretKey":os.getenv('FLASK_SECURIY_KEY')}
 
 #database configurations
 databaseConfiguration={
-"dbHost":'',
-'dbUser':'',
-'password':'',
-'database':''
+"dbHost":os.getenv('LIGMAP_DB_HOST'),
+'dbUser':os.getenv('LIGMAP_DB_USER'),
+'password':os.getenv('LIGMAP_DB_PASS'),
+'database':os.getenv('LIGMAP_DB_NAME')
 }
 
 #models:
@@ -21,26 +26,49 @@ databaseConfiguration={
 #meta/llama-3.1-405b-instruct
 #meta/llama3-70b-instruct
 
-LLMConfig_depo={
+LLMSetup={
     "openAI":{
-        "APIKey":"",
-        "baseURL":"https://api.openai.com/v1",
-        "model":"gpt-4o"
+        "APIKey":os.getenv('LIGMAP_LLM_OPENAI_API_KEY'),
+        "model":{
+            "set":os.getenv('LIGMAP_LLM_MODEL_OPENAI'),
+            "default":"gpt-4o"
+        },
+        "baseURL":{
+            "set":os.getenv('LIGMAP_LLM_BASE_URL_OPENAI'),
+            "default":"https://api.openai.com/v1"
+        }
     },
     "nvidia":{
-        "APIKey":"",
-        "baseURL":"https://integrate.api.nvidia.com/v1",
-        "model":"meta/llama-3.1-405b-instruct"
+        "APIKey":os.getenv('LIGMAP_LLM_NVIDIA_API_KEY'),
+        "model":{
+            "set":os.getenv('LIGMAP_LLM_MODEL_NVIDIA'),
+            "default":"meta/llama-3.1-405b-instruct"
+        },
+        "baseURL":{
+            "set":os.getenv('LIGMAP_LLM_BASE_URL_OPENAI'),
+            "default":"https://integrate.api.nvidia.com/v1"
+        }
     }
 }
+
+LLMConfig_depo={}
+
+for service in LLMSetup:
+    LLMConfig_depo[service]={"APIKey":LLMSetup[service]["APIKey"]}
+    for i in ["model","baseURL"]:
+        if LLMSetup[service][i]["set"] is None or LLMSetup[service][i]["set"]=="auto":
+            LLMConfig_depo[service][i]=LLMSetup[service][i]["default"]
+        else:
+            LLMConfig_depo[service][i]=LLMSetup[service][i]["set"]
+
 
 #to change the API service, change the key in this
 LLMConfig=LLMConfig_depo["openAI"]
 
 fileStorageConfig={
-    "rootFolder":"",
-    "photoStorage":"",
-    "logFiles":""
+    "rootFolder":os.getenv('LIGMAP_STORAGE_ROOT'),
+    "photoStorage":os.getenv('LIGMAP_STORAGE__PHOTO') if os.getenv('LIGMAP_STORAGE__PHOTO') not in [None,"auto"] else "cmPhotos",
+    "logFiles":os.getenv('LIGMAP_STORAGE_LOG') if os.getenv('LIGMAP_STORAGE__PHOTO') not in [None,"auto"] else "logFiles"
 }
 
 experimentalConfig={
@@ -87,14 +115,14 @@ experimentalConfig={
     "postTestTimeLimit":20*60,
     "preTestOpen":True,
     "postTestOpen":False,
-     "tools":[
+    "tools":[
         {"name":"help","url":"/help","bs-icon":"bi bi-question-circle"},
         {"name":"Google Translate","url":"https://translate.google.com/","bs-icon":"bi bi-translate"},
         {"name":"Youtube, for music","url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","bs-icon":"bi bi-youtube"},
-        {"name":"Basic Grammars","url":"https://www.talkenglish.com/grammar/grammar.aspx","bs-icon":"bi bi-question-circle"},
+        {"name":"Basic Grammars","url":"https://www.talkenglish.com/grammar/grammar.aspx","bs-icon":"bi bi-journal-album"},
         {"name":"Google Classroom","url":"https://classroom.google.com/c/NzEwMjc5Mjg0NjUx?cjc=tvo2zvd","bs-icon":"bi bi-google"}
     ],
-    "scoringRubric":{"fullName":["taskAchievement","coherenceCohesion","lexicalResource","grammar","overall"],"abbreviation":['T.A','C.C.','L.R.','gra.']}
+    "scoringRubric":{"fullName":["taskAchievement","coherenceCohesion","lexicalResource","grammar","overall"],"abbreviation":['T.A','C.C.','L.R.','gra.','all.'],"manual":["taskAchievement","coherenceCohesion","lexicalResource","grammar"]}
 }
 
 visualConfig={

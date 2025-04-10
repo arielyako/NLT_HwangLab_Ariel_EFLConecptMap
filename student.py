@@ -51,12 +51,12 @@ def checkPreTestStat():
             return Response(status=403)
         return redirect("/pre-test")
 
-@studentApp.before_request
-def checkPostTestStat():
-    if "postTestDone" in session and session["postTestDone"] and request.path not in ["/","/logout"] and not request.path.startswith('/static') and not request.path.startswith("/cmphotos") and not request.path.startswith("/help") and not request.path.startswith("/about"):
-        if request.path.startswith("/friendEssay"):
-            return Response(status=403)
-        return abort(403)
+# @studentApp.before_request
+# def checkPostTestStat():
+#     if "postTestDone" in session and session["postTestDone"] and request.path not in ["/","/logout"] and not request.path.startswith('/static') and not request.path.startswith("/cmphotos") and not request.path.startswith("/help") and not request.path.startswith("/about"):
+#         if request.path.startswith("/friendEssay"):
+#             return Response(status=403)
+#         return abort(403)
 
 @studentApp.before_request
 def activityLogging_():

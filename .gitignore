@@ -1,8 +1,8 @@
 /models
 .pyc
 /static/bootstrap-5.3.2-dist
-cmFunction/configFile.py
 /.venv
 /.vscode
 runVenv_deploy.bat
 /__pycache__
+.env

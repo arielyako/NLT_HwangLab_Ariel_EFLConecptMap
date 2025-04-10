@@ -64,6 +64,7 @@ def frontEndErrorCatcher():
 
 @mainApp.route('/cmphotos/<filename>')
 def retreiveImage(filename):
+    print(configFile.fileStorageConfig["rootFolder"])
     return send_from_directory(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig["photoStorage"]), filename)
 
 mainApp.register_blueprint(studentApp)
