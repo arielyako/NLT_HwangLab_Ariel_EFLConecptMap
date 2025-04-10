@@ -27,22 +27,26 @@ mainApp.config["database"]=MySQL(mainApp)
 
 #file storage configuration
 mainApp.config['UPLOAD_FOLDER'] = configFile.fileStorageConfig["rootFolder"]
-
-
-
-print("app has been started")
-
+#check the storage folder
+if not os.path.exists(configFile.fileStorageConfig["rootFolder"]):
+    os.makedirs(configFile.fileStorageConfig["rootFolder"])
+    print('creating new root folder...')
+else:
+    print('data exist')
+for folder in ['photoStorage','logFiles']:
+    if not os.path.exists(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig[folder])):
+        os.makedirs(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig[folder]))
+        print(f'creating new {folder} folder...')
+    else:
+        print(f'{folder} exists')
 
 mainApp.config["appName"]=configFile.appInfo["appName"]
 mainApp.config["appVersion"]=configFile.appInfo["appVersion"]
 
 mainApp.config["learningActivities"]=configFile.experimentalConfig["learningActivities"]
-
 mainApp.config["preTestOpen"]=configFile.experimentalConfig["preTestOpen"]
 mainApp.config["postTestOpen"]=configFile.experimentalConfig["postTestOpen"]
-
 mainApp.config["tools"]=configFile.experimentalConfig["tools"]
-
 mainApp.config["scoringRubric"]=configFile.experimentalConfig["scoringRubric"]
 
 @mainApp.errorhandler(Exception)
@@ -64,7 +68,6 @@ def frontEndErrorCatcher():
 
 @mainApp.route('/cmphotos/<filename>')
 def retreiveImage(filename):
-    print(configFile.fileStorageConfig["rootFolder"])
     return send_from_directory(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig["photoStorage"]), filename)
 
 mainApp.register_blueprint(studentApp)
@@ -72,12 +75,5 @@ mainApp.register_blueprint(teacherApp,url_prefix="/teacher")
 mainApp.register_blueprint(adminApp,url_prefix="/api")
 
 
-# @mainApp.route("/adminTools/reenableDB")
-# def reEnableDB():
-#     print(type(request.args.get("passwd")))
-#     if request.args.get("passwd") and int(request.args.get("passwd"))==configFile.flaskAppConfig["dbReActivationPin"]:
-#         if "database" not in app.config or app.config["database"] is None:
-#             app.config["database"]=MySQL(app)
-#         return redirect("/")
-#     else:
-#         abort(403)
+if __name__ == '__main__':
+    mainApp.run(debug=False, host=os.environ.get('LIGMAP_HOST_IP', '0.0.0.0'))

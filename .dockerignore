@@ -1,5 +1,10 @@
-.pyc
-/static/bootstrap-5.3.2-dist
-cmFunction/configFile.py
-/.venv
-/.vscode
+.env
+__pycache__
+.venv
+.vscode
+Dockerfile
+.gitignore
+.dockerignore
+runVenv_deploy.bat
+runVenv_deploy.bat
+.git

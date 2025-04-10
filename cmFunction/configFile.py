@@ -1,4 +1,5 @@
 import os
+import platform
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -12,7 +13,7 @@ flaskAppConfig={"secretKey":os.getenv('FLASK_SECURIY_KEY')}
 
 #database configurations
 databaseConfiguration={
-"dbHost":os.getenv('LIGMAP_DB_HOST'),
+"dbHost":os.getenv('LIGMAP_DB_HOST','127.0.0.1'),
 'dbUser':os.getenv('LIGMAP_DB_USER'),
 'password':os.getenv('LIGMAP_DB_PASS'),
 'database':os.getenv('LIGMAP_DB_NAME')
@@ -26,49 +27,46 @@ databaseConfiguration={
 #meta/llama-3.1-405b-instruct
 #meta/llama3-70b-instruct
 
-LLMSetup={
+LLMConfig_depo={
     "openAI":{
         "APIKey":os.getenv('LIGMAP_LLM_OPENAI_API_KEY'),
-        "model":{
-            "set":os.getenv('LIGMAP_LLM_MODEL_OPENAI'),
-            "default":"gpt-4o"
-        },
-        "baseURL":{
-            "set":os.getenv('LIGMAP_LLM_BASE_URL_OPENAI'),
-            "default":"https://api.openai.com/v1"
-        }
+        "model":os.getenv('LIGMAP_LLM_MODEL_OPENAI',"gpt-4o"),
+        "baseURL":os.getenv('LIGMAP_LLM_BASE_URL_OPENAI',"https://api.openai.com/v1")
     },
     "nvidia":{
         "APIKey":os.getenv('LIGMAP_LLM_NVIDIA_API_KEY'),
-        "model":{
-            "set":os.getenv('LIGMAP_LLM_MODEL_NVIDIA'),
-            "default":"meta/llama-3.1-405b-instruct"
-        },
-        "baseURL":{
-            "set":os.getenv('LIGMAP_LLM_BASE_URL_OPENAI'),
-            "default":"https://integrate.api.nvidia.com/v1"
-        }
+        "model":os.getenv('LIGMAP_LLM_MODEL_NVIDIA','meta/llama-3.1-405b-instruct'),
+        "baseURL":os.getenv('LIGMAP_LLM_BASE_URL_OPENAI',"https://integrate.api.nvidia.com/v1")
     }
 }
-
-LLMConfig_depo={}
-
-for service in LLMSetup:
-    LLMConfig_depo[service]={"APIKey":LLMSetup[service]["APIKey"]}
-    for i in ["model","baseURL"]:
-        if LLMSetup[service][i]["set"] is None or LLMSetup[service][i]["set"]=="auto":
-            LLMConfig_depo[service][i]=LLMSetup[service][i]["default"]
-        else:
-            LLMConfig_depo[service][i]=LLMSetup[service][i]["set"]
-
-
 #to change the API service, change the key in this
 LLMConfig=LLMConfig_depo["openAI"]
 
+
+
+
+system = platform.system()
+
+if system == 'Windows':
+    # Get the user's home directory
+    home_dir = os.path.expanduser("~")
+    # Construct the path to AppData/Roaming
+    appdata_roaming = os.path.join(home_dir, 'AppData', 'Roaming',appInfo['appName'])
+elif system == 'Darwin':  # macOS
+    # Get the user's home directory
+    home_dir = os.path.expanduser("~")
+    # Construct the path to Library/Application Support
+    appdata_roaming = os.path.join(home_dir, 'Library', 'Application Support',appInfo['appName'])
+else:  # Assume Linux or other Unix-like OS
+    # Get the user's home directory
+    home_dir = os.path.expanduser("~")
+    # Construct the path to .config
+    appdata_roaming = os.path.join(home_dir, '.config',appInfo['appName'])
+
 fileStorageConfig={
-    "rootFolder":os.getenv('LIGMAP_STORAGE_ROOT'),
-    "photoStorage":os.getenv('LIGMAP_STORAGE__PHOTO') if os.getenv('LIGMAP_STORAGE__PHOTO') not in [None,"auto"] else "cmPhotos",
-    "logFiles":os.getenv('LIGMAP_STORAGE_LOG') if os.getenv('LIGMAP_STORAGE__PHOTO') not in [None,"auto"] else "logFiles"
+    "rootFolder":os.getenv('LIGMAP_STORAGE_ROOT',appdata_roaming),
+    "photoStorage":os.getenv('LIGMAP_STORAGE__PHOTO',"cmPhotos"),
+    "logFiles":os.getenv('LIGMAP_STORAGE_LOG',"logFiles")
 }
 
 experimentalConfig={
