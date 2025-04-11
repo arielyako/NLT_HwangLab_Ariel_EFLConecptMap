@@ -58,8 +58,7 @@ def home():
 @teacherApp.route("/login")
 def login():
     #securing
-    superSecretKey="JKcido20dsdifjMXsdldo2fkfk(djfkllSD)ikdkfmCVj66ds78890--SDjdh2CSf3jjlasuoawui102h0ng2jg98n28nu8sdunc98un27y127y7yf78y389un89usduiji78hweihsduijuijfsduuihwef2389u89uerf89un2389un8unasduojnuojnfd89usdc189u1289u1289uunfvuojnwe89unojn"
-    if request.args.get("a80fvuvf80u-JCueudj")==superSecretKey:
+    if request.args.get(configFile.teacherKey['tokenInputField'])==configFile.teacherKey['token']:
         return render_template("teacherLogin.html")
     else:
         abort(403)

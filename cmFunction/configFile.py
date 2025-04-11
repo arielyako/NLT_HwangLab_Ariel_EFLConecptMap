@@ -10,6 +10,7 @@ appInfo={
 }
 
 flaskAppConfig={"secretKey":os.getenv('FLASK_SECURIY_KEY')}
+teacherKey={"tokenInputField":os.getenv('LIGMAP_TEACHER_SECRET_KEY2','teacherToken'),"token":os.getenv('LIGMAP_TEACHER_SECRET_KEY1')}
 
 #database configurations
 databaseConfiguration={
