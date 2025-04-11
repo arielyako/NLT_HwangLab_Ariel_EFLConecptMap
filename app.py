@@ -3,7 +3,7 @@ from flask_mysqldb import MySQL
 from werkzeug.exceptions import HTTPException
 
 from cmFunction import configFile
-from cmFunction.commonFunction import errorHandler
+from cmFunction.commonFunction import errorHandler,initialDbCheck,initialFileStorageCheck
 
 from adminScripts.teacherApp import teacherApp
 from adminScripts.api import adminApp
@@ -23,22 +23,12 @@ mainApp.config['MYSQL_PASSWORD']=configFile.databaseConfiguration["password"]
 mainApp.config['MYSQL_DB']=configFile.databaseConfiguration["database"]
 
 mainApp.config["database"]=MySQL(mainApp)
-# app.config['SESSION_COOKIE_SAMESITE'] = "Lax"
+initialDbCheck()
 
 #file storage configuration
 mainApp.config['UPLOAD_FOLDER'] = configFile.fileStorageConfig["rootFolder"]
 #check the storage folder
-if not os.path.exists(configFile.fileStorageConfig["rootFolder"]):
-    os.makedirs(configFile.fileStorageConfig["rootFolder"])
-    print('creating new root folder...')
-else:
-    print('data exist')
-for folder in ['photoStorage','logFiles']:
-    if not os.path.exists(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig[folder])):
-        os.makedirs(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig[folder]))
-        print(f'creating new {folder} folder...')
-    else:
-        print(f'{folder} exists')
+initialFileStorageCheck()
 
 mainApp.config["appName"]=configFile.appInfo["appName"]
 mainApp.config["appVersion"]=configFile.appInfo["appVersion"]

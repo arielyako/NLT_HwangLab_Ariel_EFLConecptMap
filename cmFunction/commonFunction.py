@@ -5,6 +5,7 @@ import logging
 import os
 from flask import session, current_app
 import re
+import mysql.connector
 
 def fetchToDict(cur,fetch,outputMany=False):
     container=[]
@@ -99,3 +100,61 @@ def constructScore(dictWithScore):
     for rubric in scoringRubric:
         scores[rubric]=dictWithScore[rubric]
     return scores
+
+def initialFileStorageCheck():
+    if not os.path.exists(configFile.fileStorageConfig["rootFolder"]):
+        print('creating new root folder...')
+        os.makedirs(configFile.fileStorageConfig["rootFolder"])
+    else:
+        print('file storage check OK')
+    for folder in ['photoStorage','logFiles']:
+        if not os.path.exists(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig[folder])):
+            print(f'creating new {folder} folder...')
+            os.makedirs(os.path.join(configFile.fileStorageConfig["rootFolder"],configFile.fileStorageConfig[folder]))
+        else:
+            print(f'{folder} check OK')
+
+def initialDbCheck():
+    """
+    Connects to MySQL, checks if the database exists, creates it if not,
+    and executes queries from the SQL file.
+    """
+    dbName=configFile.databaseConfiguration["database"]
+    sql_file_path=os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', 'database', 'ligMapDB.sql')
+    mydb = None
+    try:
+        # Connect to MySQL without specifying a database initially
+        mydb = mysql.connector.connect(
+            host=configFile.databaseConfiguration["dbHost"],
+            user=configFile.databaseConfiguration["dbUser"],
+            password=configFile.databaseConfiguration["password"]
+        )
+        mycursor = mydb.cursor()
+
+        # Check if the database exists
+        mycursor.execute(f"SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = '{dbName}'")
+        result = mycursor.fetchone()
+
+        if not result:
+            print(f"Database '{dbName}' does not exist. Creating....")
+            mycursor.execute(f"CREATE DATABASE {dbName}")
+            mydb.database = dbName  # Switch to the newly created database
+            with open(sql_file_path, 'r') as f:
+                sql_content = f.read()
+                sql_commands = sql_content.split(';')
+                for command in sql_commands:
+                    command = command.strip()
+                    if command:
+                        mycursor.execute(command)
+                mydb.commit()
+                print("Queries executed successfully.")
+        else:
+            print(f"Database check OK")
+
+    except mysql.connector.Error as err:
+        print(f"Error: {err}")
+        print('running without database')
+    finally:
+        if mydb and mydb.is_connected():
+            mycursor.close()
+            mydb.close()

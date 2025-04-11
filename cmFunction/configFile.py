@@ -10,14 +10,14 @@ appInfo={
 }
 
 flaskAppConfig={"secretKey":os.getenv('FLASK_SECURIY_KEY')}
-teacherKey={"tokenInputField":os.getenv('LIGMAP_TEACHER_SECRET_KEY2','teacherToken'),"token":os.getenv('LIGMAP_TEACHER_SECRET_KEY1')}
+teacherKey={"tokenInputField":os.getenv('LIGMAP_TEACHER_SECRET_KEY2','teacherToken'),"token":os.getenv('LIGMAP_TEACHER_SECRET_KEY1','teacher')}
 
 #database configurations
 databaseConfiguration={
 "dbHost":os.getenv('LIGMAP_DB_HOST','127.0.0.1'),
 'dbUser':os.getenv('LIGMAP_DB_USER'),
 'password':os.getenv('LIGMAP_DB_PASS'),
-'database':os.getenv('LIGMAP_DB_NAME')
+'database':os.getenv('LIGMAP_DB_NAME','ligmapdb')
 }
 
 #models:
@@ -112,8 +112,8 @@ experimentalConfig={
     ],
     "preTestTimeLimit":20*60,
     "postTestTimeLimit":20*60,
-    "preTestOpen":True,
-    "postTestOpen":False,
+    "preTestOpen":True, #obsolete
+    "postTestOpen":False, #obsolete
     "tools":[
         {"name":"help","url":"/help","bs-icon":"bi bi-question-circle"},
         {"name":"Google Translate","url":"https://translate.google.com/","bs-icon":"bi bi-translate"},
