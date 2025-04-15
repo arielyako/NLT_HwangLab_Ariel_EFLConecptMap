@@ -3,7 +3,7 @@ This repository is made by [ArielP](https://github.com/arielyako) for **Master D
 
 ## Deployment
 ### Dependencies
-This system is dependent to MySQL for the database.
+This system is dependent to MySQL for the database. Internet connection is required to access contents from CDN.
 
 ### Setting Up Environment
 It is advised to create <code>.env</code> file for easier installation
