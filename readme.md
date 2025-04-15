@@ -3,22 +3,22 @@ This repository is made by [ArielP](https://github.com/arielyako) for **Master D
 
 ## Deployment
 ### Dependencies
-This system is dependent to MySQL for the database. Internet connection is required to access contents from CDN.
+This system is dependent to MySQL for the database.
 
 ### Setting Up Environment
 It is advised to create <code>.env</code> file for easier installation
 #### Required
-----------------------
+
 | Variables | description |
 |-----|-------------|
 | FLASK_SECURITY_KEY | Flask main API key, for API usage. |
 | LIGMAP_DB_USER | Username of MYSQL Database. |
 | LIGMAP_DB_PASS | Password of MYSQL Database. |
 | LIGMAP_LLM_OPENAI_API_KEY | LLM call API, such as OpenAI's API. Some functions such as concept map and QAR will not work without this. |
-----------------------------------
+
 
 #### Optional
--------------------------------------
+
 | Variables | Default | description |
 |-----------|---------|-------------|
 | LIGMAP_HOST_IP | 0.0.0.0 | where the system will be hosted, defaulted to open all IP. |
@@ -34,7 +34,7 @@ It is advised to create <code>.env</code> file for easier installation
 | LIGMAP_LLM_BASE_URL_NVIDIA | https://integrate.api.nvidia.com/v1 | Base URL for the hard backup API service. |
 | LIGMAP_TEACHER_SECRET_KEY1 | teacher | Secret token to access teacher system on /teacher/login?.... |
 | LIGMAP_TEACHER_SECRET_KEY2 | teacherToken | Args looked by the system to get the teacher's secret token. Set this up for more security. |
-----------------------
+
 
 *home directory is different for each OS, detailed here:
 - Windows: */AppData/Roaming/LigMap*
